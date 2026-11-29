@@ -36,9 +36,7 @@ SoloPi 是一个开源移动端自动化项目。SoloPiHarness 把对话、手�
 
 ### 实机演示
 
-视频展示微信副屏操作、联系人自动回复、聊天归档、自动记忆、录制回放和性能测试。横竖屏均为 **1 分 38 秒**，旁白为 1.6 倍速。
-
-[观看横屏 MP4](readme-assets/solopi-harness/demo-landscape.mp4) · [观看竖屏 MP4](readme-assets/solopi-harness/demo-portrait.mp4)
+[前往 SoloPi 官网观看实机演示](https://www.solopi.cn/)
 
 | 微信副屏悬浮窗 | 联系人回复设置 | 录屏历史 | 性能趋势图 |
 | --- | --- | --- | --- |
