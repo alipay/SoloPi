@@ -1,0 +1,2067 @@
+solopi-harness-apk/.gitignore
+  s_3728bca2519fa8::t_7ba0088132053f 1-20
+solopi-harness-apk/app/build.gradle.kts
+  s_3728bca2519fa8::t_4ecc00d96ceced 1-190
+solopi-harness-apk/app/proguard-rules.pro
+  s_3728bca2519fa8::t_226c5f1829e5fb 1-5
+solopi-harness-apk/app/src/androidTest/AndroidManifest.xml
+  s_3728bca2519fa8::t_a1aeff28620f0c 1-70
+solopi-harness-apk/app/src/androidTest/assets/legacy-empty-input-case.json
+  s_3728bca2519fa8::t_cd4dd588ef8932 1
+solopi-harness-apk/app/src/androidTest/assets/legacy-history/records/performance-fixture/cpu_app_1000_2000.csv
+  s_3728bca2519fa8::t_915e80a2b647ed 1-2
+solopi-harness-apk/app/src/androidTest/assets/legacy-history/replay/sample/info.json
+  s_3728bca2519fa8::t_3f817e38b8e8d7 1
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/a2a/A2ACredentialStoreTest.kt
+  s_3728bca2519fa8::t_21b82e9ba8e75c 1-40
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/cli/CliReceiverSizeInstrumentedTest.kt
+  s_3728bca2519fa8::t_28b666f9ada722 1-31
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/cli/HarnessArtifactThresholdInstrumentedTest.kt
+  s_3728bca2519fa8::t_1a4ae12051fb61 1-39
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/cli/HarnessEvidenceExporterInstrumentedTest.kt
+  s_3728bca2519fa8::t_f3111592e6dd6a 1-192
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/cli/HarnessImportStagerInstrumentedTest.kt
+  s_3728bca2519fa8::t_99cacab4edf3d7 1-92
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/cli/TestRepositoryImportInstrumentedTest.kt
+  s_3728bca2519fa8::t_144bcb139338f8 1-176
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/db/ChatMemoryStorageInstrumentedTest.kt
+  s_3728bca2519fa8::t_cec3b0a5a2b4de 1-81
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/db/MessagingArchiveInstrumentedTest.kt
+  s_3728bca2519fa8::t_adf6d9b5ca9811 1-49
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/db/PerformanceDatabaseMigrationInstrumentedTest.kt
+  s_3728bca2519fa8::t_1cba021e9dc523 1-437
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/db/PerformanceResetEventInstrumentedTest.kt
+  s_3728bca2519fa8::t_7bb028cf98d6bf 1-41
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/db/ReportSnapshotMigrationInstrumentedTest.kt
+  s_3728bca2519fa8::t_3db62824b9cabd 1-50
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/repository/PerformanceSessionRepositoryInstrumentedTest.kt
+  s_3728bca2519fa8::t_e254cd36da15ad 1-304
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/repository/ScreenRecordingConsentRaceInstrumentedTest.kt
+  s_3728bca2519fa8::t_d3fe86698476eb 1-95
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/repository/ScreenRecordingRepositoryInstrumentedTest.kt
+  s_3728bca2519fa8::t_753adf5655e6ea 1-66
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/repository/TestRunPerformanceAggregateInstrumentedTest.kt
+  s_3728bca2519fa8::t_46908bd40e623d 1-39
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/repository/ToolImageVisionInstrumentedTest.kt
+  s_3728bca2519fa8::t_3422ec7af295bc 1-176
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/data/repository/ToolScreenshotBudgeterInstrumentedTest.kt
+  s_3728bca2519fa8::t_315a4351a329b8 1-110
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/notificationdaily/DailyNotificationDatabaseInstrumentedTest.kt
+  s_3728bca2519fa8::t_cbe24b5b0cef07 1-153
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/notificationdaily/DailySummaryEndToEndInstrumentedTest.kt
+  s_3728bca2519fa8::t_f5985b9e39df8d 1-222
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/security/DebugProjectionPermissionProbeActivity.kt
+  s_3728bca2519fa8::t_016c7e0017e9ce 1-22
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/security/ExternalEntryPointProbeActivity.kt
+  s_3728bca2519fa8::t_d311553dbe2bc1 1-37
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/security/HistoryEvidencePermissionProbeActivity.kt
+  s_3728bca2519fa8::t_7d8cb1340cc09e 1-24
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/AlipayRecordingDiagnosticInstrumentedTest.kt
+  s_3728bca2519fa8::t_ae6a1ae61a34b3 1-139
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/AutomationModePersistenceInstrumentedTest.kt
+  s_3728bca2519fa8::t_ae91ccd0bfd908 1-113
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/DirectModeScrollInstrumentedTest.kt
+  s_3728bca2519fa8::t_df7ad4cdb4ed7c 1-83
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/DuplicateScrollFixtureActivity.kt
+  s_3728bca2519fa8::t_e56836d43ddf06 1-36
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/FixtureProbeInputMethodInstrumentedTest.kt
+  s_3728bca2519fa8::t_4fd2a544625208 1-374
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/GestureOutcomeInstrumentedTest.kt
+  s_3728bca2519fa8::t_b77d944570e56b 1-64
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/LiveInputProbeMain.kt
+  s_3728bca2519fa8::t_aa42c3e1ab08a2 1-56
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/LiveNavigationNextActivity.kt
+  s_3728bca2519fa8::t_040a7602b529ab 1-18
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/LiveTouchFixtureActivity.kt
+  s_3728bca2519fa8::t_381473428b2567 1-33
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/LocalScreenOcrInstrumentedTest.kt
+  s_3728bca2519fa8::t_248caebc0ed4b2 1-64
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/NodeScrollFallbackInstrumentedTest.kt
+  s_3728bca2519fa8::t_059b269116fbac 1-238
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/RecordingOverlayLifecycleInstrumentedTest.kt
+  s_3728bca2519fa8::t_e56019ff7ba9d3 1-1413
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/ReplayControlOverlayInstrumentedTest.kt
+  s_3728bca2519fa8::t_d3a2278c2194fc 1-146
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/ScrollFixtureActivity.kt
+  s_3728bca2519fa8::t_752cea49d9ed77 1-670
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryAccessibilityImeInstrumentedTest.kt
+  s_3728bca2519fa8::t_5752d0ad07094e 1-259
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryCropClickInstrumentedTest.kt
+  s_3728bca2519fa8::t_be93092a48fdd1 1-306
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryDisplayImeInstrumentedTest.kt
+  s_3728bca2519fa8::t_19cc3433388d14 1-239
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryDisplayInputInstrumentedTest.kt
+  s_3728bca2519fa8::t_51a31f70d573af 1-141
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryIncludeViewsInstrumentedTest.kt
+  s_3728bca2519fa8::t_6f6950e9eb514a 1-159
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryRetainedFocusInstrumentedTest.kt
+  s_3728bca2519fa8::t_0ab6a61974fb0c 1-581
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondarySendTransactionFixtureInstrumentedTest.kt
+  s_3728bca2519fa8::t_078b7efd6d85c8 1-256
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryStaticFrameInstrumentedTest.kt
+  s_3728bca2519fa8::t_410ec3e7e52c13 1-179
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryUnseenInputInstrumentedTest.kt
+  s_3728bca2519fa8::t_e465f930472ff1 1-419
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryVisualOcrEvidenceInstrumentedTest.kt
+  s_3728bca2519fa8::t_0fa4a9f63eb031 1-327
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryWechatAdoptDraftInstrumentedTest.kt
+  s_3728bca2519fa8::t_dea9082107b4cd 1-309
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryWechatComposerInstrumentedTest.kt
+  s_3728bca2519fa8::t_d9ba9d7f5f3742 1-112
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryWechatDraftOcrDiagnosticInstrumentedTest.kt
+  s_3728bca2519fa8::t_dfd1816cf2e717 1-381
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryWechatInputDiagnosticInstrumentedTest.kt
+  s_3728bca2519fa8::t_6417e3cedf83b2 1-301
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/SecondaryWechatWriteInstrumentedTest.kt
+  s_3728bca2519fa8::t_559a2eab0af356 1-271
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/TitleCropOcrScaleInstrumentedTest.kt
+  s_3728bca2519fa8::t_dd45daf603aeef 1-66
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/UiClickMatcherInstrumentedTest.kt
+  s_3728bca2519fa8::t_aa60c7994f5c0a 1-54
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/accessibility/UiTreeExtractorInstrumentedTest.kt
+  s_3728bca2519fa8::t_8fc8887bc5c269 1-335
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/adb/AdbConnectionLifecycleInstrumentedTest.kt
+  s_3728bca2519fa8::t_e2a87f4071d786 1-207
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/adb/LocalHelperStreamInstrumentedTest.kt
+  s_3728bca2519fa8::t_2e86564cbd0beb 1-31
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/agent/SecondaryReviewOverlayInstrumentedTest.kt
+  s_3728bca2519fa8::t_3cfe8911ec90cb 1-296
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/display/PendingIntentDisplayInstrumentedTest.kt
+  s_3728bca2519fa8::t_5df146398ef5f1 1-78
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/display/SecondaryDisplayReleaseInstrumentedTest.kt
+  s_3728bca2519fa8::t_d8470de415139f 1-90
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/notification/MessagingNotificationInstrumentedTest.kt
+  s_3728bca2519fa8::t_1cb4a5a099fce4 1-64
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/service/notification/WeChatNotificationInspectionTest.kt
+  s_3728bca2519fa8::t_097ce2e220b053 1-37
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/skill/NodeJsSkillTest.kt
+  s_3728bca2519fa8::t_7ec897a756d719 1-140
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/skill/PythonSkillTest.kt
+  s_3728bca2519fa8::t_f788183ddd6522 1-124
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/skill/builtin/OcrFrameComparisonInstrumentedTest.kt
+  s_3728bca2519fa8::t_e5fc5627efea20 1-53
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/skill/builtin/ScreenshotBitmapHashInstrumentedTest.kt
+  s_3728bca2519fa8::t_6ab8e562a7b26e 1-34
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/skill/builtin/SecondaryWechatGateInstrumentedTest.kt
+  s_3728bca2519fa8::t_8f36e15fb3e7ef 1-32
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/termux/RuntimeGovernanceInstrumentedTest.kt
+  s_3728bca2519fa8::t_75fb83ce22335d 1-77
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/termux/TermuxRuntimeTest.kt
+  s_3728bca2519fa8::t_e6ca5e09483b0d 1-294
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/BatchGestureClientInstrumentedTest.kt
+  s_3728bca2519fa8::t_64b31054a5b854 1-540
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/BatchGesturePlanInstrumentedTest.kt
+  s_3728bca2519fa8::t_856579d56e3462 1-243
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/BatteryTemperatureInstrumentedTest.kt
+  s_3728bca2519fa8::t_22b3b90e5fca1c 1-46
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ChildCpuAccountingInstrumentedTest.kt
+  s_3728bca2519fa8::t_85f570916ae8c2 1-42
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/CpuThermalProbeInstrumentedTest.kt
+  s_3728bca2519fa8::t_3ffd38e4e6f59c 1-48
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/DirectRecordingEventBoundaryInstrumentedTest.kt
+  s_3728bca2519fa8::t_e138c88f02b150 1-902
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/GeneratedEanInstrumentedTest.kt
+  s_3728bca2519fa8::t_855a79357ec504 1-93
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HardwareInputProbeMain.kt
+  s_3728bca2519fa8::t_f0d2f087037de1 1-61
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HarnessAdbFixtureInstrumentedTest.kt
+  s_3728bca2519fa8::t_9607488ca43fce 1-47
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HarnessImportInstrumentedTest.kt
+  s_3728bca2519fa8::t_f79ecf45e525ff 1-108
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HarnessReplayFixtureInstrumentedTest.kt
+  s_3728bca2519fa8::t_ea4219bc1664b0 1-264
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HarnessWorkflowInstrumentedTest.kt
+  s_3728bca2519fa8::t_ecd06d919792ad 1-513
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HistoryCliFixtureInstrumentedTest.kt
+  s_3728bca2519fa8::t_202b1fbb0a38a4 1-98
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/HistoryWorkflowInstrumentedTest.kt
+  s_3728bca2519fa8::t_e5173b8de6a7ab 1-439
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ImageForegroundDiagnosticInstrumentedTest.kt
+  s_3728bca2519fa8::t_088c786d0e4bf4 1-52
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ImageTemplateStepFactoryInstrumentedTest.kt
+  s_3728bca2519fa8::t_562d23b036f9cd 1-45
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyAccessibilitySearchProbeInstrumentedTest.kt
+  s_3728bca2519fa8::t_764751d620cef7 1-125
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyAlertInstrumentedTest.kt
+  s_3728bca2519fa8::t_3b0200ac09491b 1-296
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyBarcodeVariableInstrumentedTest.kt
+  s_3728bca2519fa8::t_aaf5e9a0b238e2 1-66
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyEmptyIdInstrumentedTest.kt
+  s_3728bca2519fa8::t_1fa68be7e8ee52 1-658
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyExportPageInstrumentedTest.kt
+  s_3728bca2519fa8::t_fc8a4b286f61d9 1-330
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyHideKeyboardInstrumentedTest.kt
+  s_3728bca2519fa8::t_82b5d0acc789b7 1-116
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyHistoryDocumentsInstrumentedTest.kt
+  s_3728bca2519fa8::t_77d1d69423c373 1-266
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyImageWaitInstrumentedTest.kt
+  s_3728bca2519fa8::t_2ad92bab25ce6f 1-159
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyKeyboardInputInstrumentedTest.kt
+  s_3728bca2519fa8::t_d1ebd8020b58aa 1-189
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyPerformanceSchemeInstrumentedTest.kt
+  s_3728bca2519fa8::t_26d7724aeebeaf 1-449
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyPerformanceVariableInstrumentedTest.kt
+  s_3728bca2519fa8::t_261da43180290c 1-127
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyRecordingVariableInstrumentedTest.kt
+  s_3728bca2519fa8::t_65de080a81d0d2 1-111
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyScreenshotBackupPageInstrumentedTest.kt
+  s_3728bca2519fa8::t_b794e40b2c05a8 1-105
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyScreenshotStorageInstrumentedTest.kt
+  s_3728bca2519fa8::t_53984860abeac1 1-394
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacySearchGuardInstrumentedTest.kt
+  s_3728bca2519fa8::t_d4065d057e3a11 1-576
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LegacyUnicodeInputInstrumentedTest.kt
+  s_3728bca2519fa8::t_a5593a3c882a5f 1-197
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveInputPeerInstrumentedTest.kt
+  s_3728bca2519fa8::t_3a0d48316f4e44 1-171
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveMultiCoordinatorInstrumentedTest.kt
+  s_3728bca2519fa8::t_9d7efc04c811dc 1-168
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveMultiInputPeerInstrumentedTest.kt
+  s_3728bca2519fa8::t_3ab3c28b898be6 1-90
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveMultiMotionEventInstrumentedTest.kt
+  s_3728bca2519fa8::t_1740fc81d417e6 1-111
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveMultiRawStreamInstrumentedTest.kt
+  s_3728bca2519fa8::t_1e1e6e050b0415 1-132
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveMultiRelayInstrumentedTest.kt
+  s_3728bca2519fa8::t_c6568aaf5b9cbb 1-70
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LivePeerEditableFixtureActivity.kt
+  s_3728bca2519fa8::t_1da7927737e092 1-27
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LivePeerTreeSafetyInstrumentedTest.kt
+  s_3728bca2519fa8::t_c2df8d74322ab8 1-47
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/LiveTouchRelayInstrumentedTest.kt
+  s_3728bca2519fa8::t_b6bc556fd5b847 1-79
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ManualResponseRecordingInstrumentedTest.kt
+  s_3728bca2519fa8::t_3ef1cdba91675f 1-171
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ManualTimingTreeSafetyInstrumentedTest.kt
+  s_3728bca2519fa8::t_7c1f8a267be087 1-75
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/MixedMultiTouchRecordingInstrumentedTest.kt
+  s_3728bca2519fa8::t_576cf0793b25ec 1-55
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/NetworkRecoveryStoreInstrumentedTest.kt
+  s_3728bca2519fa8::t_64e2253420d59d 1-57
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/NetworkStatsProbeInstrumentedTest.kt
+  s_3728bca2519fa8::t_e6ba6458096dd4 1-39
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/NetworkTrafficFixtureActivity.kt
+  s_3728bca2519fa8::t_667a9de37b6c9c 1-48
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceBatteryInstrumentedTest.kt
+  s_3728bca2519fa8::t_ec31533810c0f9 1-35
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceFrameFixtureActivity.kt
+  s_3728bca2519fa8::t_caa2d68cf61158 1-65
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceHardwareInstrumentedTest.kt
+  s_3728bca2519fa8::t_16261bb012f91b 1-502
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceHardwareProbeMain.kt
+  s_3728bca2519fa8::t_a77d41fe24d8d4 1-82
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceLiveWorkflowInstrumentedTest.kt
+  s_3728bca2519fa8::t_f2428b6c91c9bf 1-441
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceOverlayResponseInstrumentedTest.kt
+  s_3728bca2519fa8::t_b1e3692d4f9a0f 1-179
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformancePageFlowInstrumentedTest.kt
+  s_3728bca2519fa8::t_8e8d5a71ca5f24 1-392
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformancePreviewCliFixtureInstrumentedTest.kt
+  s_3728bca2519fa8::t_99b34e07df31de 1-111
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceRemoteAdbInstrumentedTest.kt
+  s_3728bca2519fa8::t_5bf3f3da168d1b 1-42
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceResetWorkflowInstrumentedTest.kt
+  s_3728bca2519fa8::t_8e20dfefe82c45 1-89
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceResponseFlowInstrumentedTest.kt
+  s_3728bca2519fa8::t_994b1cde04c666 1-95
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PerformanceWorkerFixtureActivity.kt
+  s_3728bca2519fa8::t_866c51c7aac1ff 1-33
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/PhoneAgentGateInstrumentedTest.kt
+  s_3728bca2519fa8::t_59e4510900b232 1-379
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/RawTouchCoordinateFixtureActivity.kt
+  s_3728bca2519fa8::t_684358b8181670 1-60
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/RawTouchCoordinateMapperInstrumentedTest.kt
+  s_3728bca2519fa8::t_5d44ccef3a7395 1-106
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/RawTouchStreamRegressionInstrumentedTest.kt
+  s_3728bca2519fa8::t_1b6eb758c8945b 1-54
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/RecordingPageFlowInstrumentedTest.kt
+  s_3728bca2519fa8::t_afd872c3b94ae7 1-321
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/RecordingSaveFailureInstrumentedTest.kt
+  s_3728bca2519fa8::t_054f798a86b19a 1-212
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/RecordingWorkflowOwnershipInstrumentedTest.kt
+  s_3728bca2519fa8::t_2e4df84ad610e7 1-163
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ReplayNotificationInstrumentedTest.kt
+  s_3728bca2519fa8::t_67eb83cb574f25 1-110
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ScanCaptureCameraInstrumentedTest.kt
+  s_3728bca2519fa8::t_d5b67cc0f5cea0 1-42
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ScanWorkflowAccessInstrumentedTest.kt
+  s_3728bca2519fa8::t_ab0b8076b54f16 1-100
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/ScreenEncoderCadenceInstrumentedTest.kt
+  s_3728bca2519fa8::t_f58639d8a152ec 1-343
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/StressSessionServiceInstrumentedTest.kt
+  s_3728bca2519fa8::t_ef1a13b520b077 1-73
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/StressWorkflowAccessInstrumentedTest.kt
+  s_3728bca2519fa8::t_98ec64fb8cef68 1-86
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/TemperatureSessionFixtureInstrumentedTest.kt
+  s_3728bca2519fa8::t_b4837cac7d223c 1-38
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/TimedGestureInstrumentedTest.kt
+  s_3728bca2519fa8::t_c8b4b7ac284be8 1-669
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/testing/VideoAnalysisWorkflowInstrumentedTest.kt
+  s_3728bca2519fa8::t_13d62da566276d 1-164
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/chat/SecondaryReviewInstrumentedTest.kt
+  s_3728bca2519fa8::t_e0dc5686c929e4 1-275
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/chat/SecondaryTakeoverChatFixtureTest.kt
+  s_3728bca2519fa8::t_de8a722b9b44ff 1-29
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/performance/PerformanceSubscriptionInstrumentedTest.kt
+  s_3728bca2519fa8::t_e891a21d393388 1-74
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/performance/PrivateDirtyDisplayInstrumentedTest.kt
+  s_3728bca2519fa8::t_e5b866e3502c6e 1-81
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/record/LongInputWarningInstrumentedTest.kt
+  s_3728bca2519fa8::t_2457631fb316a7 1-118
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/record/RecordingLocalAdbSetupInstrumentedTest.kt
+  s_3728bca2519fa8::t_c1d05567eee80c 1-110
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/test/LegacyHistoryViewModelInstrumentedTest.kt
+  s_3728bca2519fa8::t_03f857cdc333a5 1-329
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/test/chart/ChartRenderingInstrumentedTest.kt
+  s_3728bca2519fa8::t_a7f29b155e9161 1-49
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/ui/test/chart/PerformanceLineRenderInstrumentedTest.kt
+  s_3728bca2519fa8::t_5123c48b829448 1-54
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/workflow/agent/AgentNodeFixtureActivity.kt
+  s_3728bca2519fa8::t_ba4e892422c233 1-81
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/workflow/agent/AgentResourceLeaseInstrumentedTest.kt
+  s_3728bca2519fa8::t_5366753c475963 1-61
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/workflow/agent/AgentVirtualOcrInstrumentedTest.kt
+  s_3728bca2519fa8::t_60490f8f0b15a8 1-57
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/workflow/agent/AgentVirtualPixelGuardInstrumentedTest.kt
+  s_3728bca2519fa8::t_7a4837c35ef4ca 1-72
+solopi-harness-apk/app/src/androidTest/java/com/alipay/pi/workflow/agent/AgentVirtualSessionInstrumentedTest.kt
+  s_3728bca2519fa8::t_8be77fc0f52e25 1-217
+solopi-harness-apk/app/src/debug/AndroidManifest.xml
+  s_3728bca2519fa8::t_8f5092a260476b 1-43
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/FixtureProbeInputMethod.kt
+  s_3728bca2519fa8::t_59fba73bf8eb90 1-252
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/IncludeViewsProbeReceiver.kt
+  s_3728bca2519fa8::t_54bba229a7a36f 1-97
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/LegacyHistoryFixtureProvider.kt
+  s_3728bca2519fa8::t_0bf693d6b14b58 1-117
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/LegacyHistoryGrantFixtureActivity.kt
+  s_3728bca2519fa8::t_fedc24c0f3c1c2 1-65
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/LiveControlTestEntryPoint.kt
+  s_3728bca2519fa8::t_a4ab3ca4f1ff74 1-13
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/LivePreparationFixtureActivity.kt
+  s_3728bca2519fa8::t_ae0870d658221a 1-19
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/PhoneGateTestEntryPoint.kt
+  s_3728bca2519fa8::t_88ed83e3a9a353 1-33
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/SecondaryFixtureReceiver.kt
+  s_3728bca2519fa8::t_cdc7564500e479 1-84
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/debug/SecondaryFixtureService.kt
+  s_3728bca2519fa8::t_3462c812ca2a68 1-167
+solopi-harness-apk/app/src/debug/java/com/alipay/pi/testing/ScreenProjectionProbe.kt
+  s_3728bca2519fa8::t_ce141749fbab20 1-187
+solopi-harness-apk/app/src/debug/res/xml/fixture_probe_input_method.xml
+  s_3728bca2519fa8::t_ee2fb03daa19a6 1-2
+solopi-harness-apk/app/src/main/AndroidManifest.xml
+  s_3728bca2519fa8::t_bdb1f25033bb42 1-347
+solopi-harness-apk/app/src/main/aidl/com/alipay/pi/service/display/IDisplayHelper.aidl
+  s_3728bca2519fa8::t_ec826f98432491 1-23
+solopi-harness-apk/app/src/main/assets/python/sandbox.py
+  s_3728bca2519fa8::t_25f2c4393531b4 1-399
+solopi-harness-apk/app/src/main/assets/runtime/runtime-artifacts-v1.json
+  s_3728bca2519fa8::t_31da6421cfd9cc 1-39
+solopi-harness-apk/app/src/main/assets/third_party/mlkit/NOTICE.txt
+  s_3728bca2519fa8::t_8266ae59ec9301 1-5
+solopi-harness-apk/app/src/main/cpp/CMakeLists.txt
+  s_3728bca2519fa8::t_d660b2273b204c 1-31
+solopi-harness-apk/app/src/main/cpp/apt_method_launcher.c
+  s_3728bca2519fa8::t_66e6b19831b106 1-221
+solopi-harness-apk/app/src/main/java/com/alipay/pi/QwenPawApplication.kt
+  s_3728bca2519fa8::t_25c1e4891943b6 1-121
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AAccessTokenStore.kt
+  s_3728bca2519fa8::t_fe92c73c0fb789 1-50
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AAgentConfigStore.kt
+  s_3728bca2519fa8::t_18171501840bd2 1-81
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AConnectionTester.kt
+  s_3728bca2519fa8::t_7daaf2d9aee949 1-73
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2ACredentialStore.kt
+  s_3728bca2519fa8::t_1dfdeb1edeccdd 1-172
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AEndpointRepository.kt
+  s_3728bca2519fa8::t_a84f25e0dda5da 1-162
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AHttpClient.kt
+  s_3728bca2519fa8::t_6f721dc84ef214 1-20
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AHttpClientImpl.kt
+  s_3728bca2519fa8::t_1dfaf2402d11c3 1-164
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AHttpExecutor.kt
+  s_3728bca2519fa8::t_5b7a9d3b25d939 1-156
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2ALlmCaller.kt
+  s_3728bca2519fa8::t_5e0169dc6739e1 1-99
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2AProtocol.kt
+  s_3728bca2519fa8::t_4bc5168738d101 1-119
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2ARegistry.kt
+  s_3728bca2519fa8::t_53919c211118c9 1-110
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2ARemoteWiring.kt
+  s_3728bca2519fa8::t_1f991aa57c273e 1-65
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2ASecurityPolicy.kt
+  s_3728bca2519fa8::t_3006f9c18919f8 1-95
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/A2ASpecialistRegistrar.kt
+  s_3728bca2519fa8::t_5b5f1ed0429e9a 1-51
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/agents/AssertorAgent.kt
+  s_3728bca2519fa8::t_d551b985878222 1-138
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/agents/CorrectorAgent.kt
+  s_3728bca2519fa8::t_1179c00bb6477c 1-414
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/agents/DispatcherAgent.kt
+  s_3728bca2519fa8::t_319c1fa402b859 1-384
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/agents/ExecutorAgent.kt
+  s_3728bca2519fa8::t_a0d76780c1b492 1-100
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/agents/LogcatAnalyzerAgent.kt
+  s_3728bca2519fa8::t_c0c3d5e7bc298c 1-192
+solopi-harness-apk/app/src/main/java/com/alipay/pi/a2a/agents/PerformanceAgent.kt
+  s_3728bca2519fa8::t_398b0c65ef61b1 1-101
+solopi-harness-apk/app/src/main/java/com/alipay/pi/agent/AgentConfig.kt
+  s_3728bca2519fa8::t_39c4416eceaf53 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/agent/AgentRegistry.kt
+  s_3728bca2519fa8::t_a55e2321ee9c3b 1-55
+solopi-harness-apk/app/src/main/java/com/alipay/pi/agent/AgentRuntime.kt
+  s_3728bca2519fa8::t_68d24dac40a4d6 1-21
+solopi-harness-apk/app/src/main/java/com/alipay/pi/agent/AgentTextReplyService.kt
+  s_3728bca2519fa8::t_8a18418594c700 1-161
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/CliExecutionService.kt
+  s_3728bca2519fa8::t_3ae6e6df8ad092 1-323
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/CliProtocol.kt
+  s_3728bca2519fa8::t_b201446b57e4e2 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/CliReceiver.kt
+  s_3728bca2519fa8::t_fa7ee804aa6810 1-575
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/CliResultStore.kt
+  s_3728bca2519fa8::t_2833ce01466829 1-78
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/HarnessArtifactStore.kt
+  s_3728bca2519fa8::t_b98e0583bb09bb 1-208
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/HarnessEvidenceExporter.kt
+  s_3728bca2519fa8::t_6bcd4c28ff63e8 1-367
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/HarnessEvidenceProvider.kt
+  s_3728bca2519fa8::t_3fbcdd90ba4d32 1-67
+solopi-harness-apk/app/src/main/java/com/alipay/pi/cli/HarnessImportStager.kt
+  s_3728bca2519fa8::t_e076310a90faf1 1-187
+solopi-harness-apk/app/src/main/java/com/alipay/pi/compat/SoloPiCompatibilityCatalog.kt
+  s_3728bca2519fa8::t_e71cc7553202b7 1-71
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/AppDatabase.kt
+  s_3728bca2519fa8::t_716ef2970fe299 1-36
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/ConversationDao.kt
+  s_3728bca2519fa8::t_570a0702608e63 1-63
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/ConversationEntity.kt
+  s_3728bca2519fa8::t_3fcf0a9fe46a7d 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/ConversationWithLastMessage.kt
+  s_3728bca2519fa8::t_5047f42bdfede7 1-20
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/DatabaseMigrations.kt
+  s_3728bca2519fa8::t_cec6ac8644e2d6 1-256
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/MemoryDao.kt
+  s_3728bca2519fa8::t_dc27895e40fec3 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/MemoryEntity.kt
+  s_3728bca2519fa8::t_959a1712172eb1 1-33
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/MessageDao.kt
+  s_3728bca2519fa8::t_1e7ffef4a14806 1-26
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/MessageEntity.kt
+  s_3728bca2519fa8::t_b47713469fd32f 1-39
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/MessagingArchiveDao.kt
+  s_3728bca2519fa8::t_48183a3a332d2b 1-53
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/PerformanceResetEventEntity.kt
+  s_3728bca2519fa8::t_6b57253567e154 1-60
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/PerformanceResponseEventEntity.kt
+  s_3728bca2519fa8::t_2332535225e828 1-62
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/PerformanceSessionEntity.kt
+  s_3728bca2519fa8::t_8103ee5a4ed83f 1-176
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/TestCaseEntity.kt
+  s_3728bca2519fa8::t_710830fe88a784 1-157
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/TestReportEntity.kt
+  s_3728bca2519fa8::t_6da6d7a81ba04d 1-86
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/db/TestRunEntity.kt
+  s_3728bca2519fa8::t_b5c80aa0479042 1-69
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/AdbEndpoint.kt
+  s_3728bca2519fa8::t_4ba2fad31b0333 1-29
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/AgentConfig.kt
+  s_3728bca2519fa8::t_9894fee05821ab 1-346
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/AppLanguage.kt
+  s_3728bca2519fa8::t_bcb7d66fb2758e 1-90
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/ChatMessage.kt
+  s_3728bca2519fa8::t_384e9c04deb8ff 1-28
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/FunctionCallingModels.kt
+  s_3728bca2519fa8::t_83de69f1d6a407 1-115
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/GlobalReplayParameters.kt
+  s_3728bca2519fa8::t_f43dc5a3ce6cba 1-61
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/ModelConfig.kt
+  s_3728bca2519fa8::t_ddf16a074cc9c0 1-11
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/ModelDefaults.kt
+  s_3728bca2519fa8::t_9e5011d5150846 1-15
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/ModelProfile.kt
+  s_3728bca2519fa8::t_60775ab68fa343 1-49
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/ModelProviderPreset.kt
+  s_3728bca2519fa8::t_e2ebb22721244a 1-43
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/OpenAIRequest.kt
+  s_3728bca2519fa8::t_d8de3db861f46e 1-16
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/OpenAIResponse.kt
+  s_3728bca2519fa8::t_b97eed448fb8d7 1-21
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/RunningConfig.kt
+  s_3728bca2519fa8::t_92d7fdc4716e08 1-89
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/ScreenRecordingModels.kt
+  s_3728bca2519fa8::t_41818dfafac50e 1-97
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/SoloPiSettings.kt
+  s_3728bca2519fa8::t_d65cb35fd7cc7e 1-68
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/TestCaseParameterConfig.kt
+  s_3728bca2519fa8::t_271d14f43f507e 1-20
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/model/TestModels.kt
+  s_3728bca2519fa8::t_709125930747fe 1-257
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/AgentConfigRepository.kt
+  s_3728bca2519fa8::t_45a42b9913e3f2 1-277
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/AssistantToolSummary.kt
+  s_3728bca2519fa8::t_b2962040f9519c 1-13
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/AttachmentStorage.kt
+  s_3728bca2519fa8::t_cec2387999e710 1-228
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ChatRepository.kt
+  s_3728bca2519fa8::t_e2a6fdf289f938 1-383
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ConfigRepository.kt
+  s_3728bca2519fa8::t_d4f46049c8be43 1-215
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ContextPruner.kt
+  s_3728bca2519fa8::t_3e65dbd2bda37a 1-311
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ConversationRepository.kt
+  s_3728bca2519fa8::t_e95bcf6ecf98df 1-187
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ModelKeyCipher.kt
+  s_3728bca2519fa8::t_f7998fedd60478 1-5
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ModelProviderNetwork.kt
+  s_3728bca2519fa8::t_0162b847e8277b 1-140
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ModelStreamProtocol.kt
+  s_3728bca2519fa8::t_d321efb6137c31 1-50
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/NativeModelProtocol.kt
+  s_3728bca2519fa8::t_a8280ba1188b0d 1-284
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/OpenRouterAuthorization.kt
+  s_3728bca2519fa8::t_154c517f8295b7 1-150
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/PerformanceSessionRepository.kt
+  s_3728bca2519fa8::t_8230d3a0c00929 1-289
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/RunningConfigRepository.kt
+  s_3728bca2519fa8::t_3341764f270531 1-69
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ScreenRecordingRepository.kt
+  s_3728bca2519fa8::t_99fd4cd98e9ba4 1-303
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/SkillConfigRepository.kt
+  s_3728bca2519fa8::t_901293df7d49bb 1-226
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/SoloPiSettingsRepository.kt
+  s_3728bca2519fa8::t_1213b6d6b1aa6a 1-99
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/TestRepository.kt
+  s_3728bca2519fa8::t_ad1dfc390694eb 1-970
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/repository/ToolScreenshotBudgeter.kt
+  s_3728bca2519fa8::t_ad4e0a14791846 1-167
+solopi-harness-apk/app/src/main/java/com/alipay/pi/data/security/KeystoreStringCipher.kt
+  s_3728bca2519fa8::t_e76090af33b36e 1-48
+solopi-harness-apk/app/src/main/java/com/alipay/pi/di/AppModule.kt
+  s_3728bca2519fa8::t_cf32ff97f88606 1-589
+solopi-harness-apk/app/src/main/java/com/alipay/pi/mcp/McpClient.kt
+  s_3728bca2519fa8::t_e793ed02f6bdca 1-117
+solopi-harness-apk/app/src/main/java/com/alipay/pi/mcp/McpConfig.kt
+  s_3728bca2519fa8::t_940417ba27d27e 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/mcp/McpManager.kt
+  s_3728bca2519fa8::t_872956b9b02627 1-83
+solopi-harness-apk/app/src/main/java/com/alipay/pi/mcp/McpToolSchema.kt
+  s_3728bca2519fa8::t_b8cca4ef4fde62 1-36
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/ChatMemoryContext.kt
+  s_3728bca2519fa8::t_b1432ee27c0bb9 1-55
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/ChatMemoryLearning.kt
+  s_3728bca2519fa8::t_2f068eb7087e26 1-170
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/ChatMemoryTurn.kt
+  s_3728bca2519fa8::t_206567d45cde2d 1-40
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/LocalKnowledgeRepository.kt
+  s_3728bca2519fa8::t_9fe90f8a72b02d 1-225
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemoryAgentContext.kt
+  s_3728bca2519fa8::t_d46f8038d7ada4 1-21
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemoryContextFormatter.kt
+  s_3728bca2519fa8::t_d455e1f472ae1b 1-86
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemoryManager.kt
+  s_3728bca2519fa8::t_66012df8d8d60b 1-238
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemoryPreferences.kt
+  s_3728bca2519fa8::t_5cb5d376626e11 1-56
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemoryRecordCodec.kt
+  s_3728bca2519fa8::t_56f6840402174a 1-38
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemorySearchIndex.kt
+  s_3728bca2519fa8::t_220429900eb412 1-106
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MemoryWriteRules.kt
+  s_3728bca2519fa8::t_8b9e97dce89819 1-121
+solopi-harness-apk/app/src/main/java/com/alipay/pi/memory/MessagingArchive.kt
+  s_3728bca2519fa8::t_86db2bc7537914 1-125
+solopi-harness-apk/app/src/main/java/com/alipay/pi/notificationdaily/DailyNotificationCollector.kt
+  s_3728bca2519fa8::t_33e96cc11b3097 1-108
+solopi-harness-apk/app/src/main/java/com/alipay/pi/notificationdaily/DailyNotificationDatabase.kt
+  s_3728bca2519fa8::t_9b4a01df3b22d8 1-201
+solopi-harness-apk/app/src/main/java/com/alipay/pi/notificationdaily/DailyNotificationSettings.kt
+  s_3728bca2519fa8::t_7295f3b05af627 1-61
+solopi-harness-apk/app/src/main/java/com/alipay/pi/notificationdaily/DailySummaryScheduler.kt
+  s_3728bca2519fa8::t_0805ca6604051c 1-106
+solopi-harness-apk/app/src/main/java/com/alipay/pi/notificationdaily/DailySummaryService.kt
+  s_3728bca2519fa8::t_3e116c5898fe29 1-194
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/AccessibilityCoreService.kt
+  s_3728bca2519fa8::t_965fc507554b22 1-301
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/AccessibilityUiEventClock.kt
+  s_3728bca2519fa8::t_f914fc3d59f54b 1-16
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ChatBroadcastReceiver.kt
+  s_3728bca2519fa8::t_e0d5685ef1111e 1-162
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/GeneratedCodeSupport.kt
+  s_3728bca2519fa8::t_501ad9578b5e6d 1-40
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/GestureController.kt
+  s_3728bca2519fa8::t_0c8b0eb1425e52 1-272
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ImageTemplateCaptureOverlay.kt
+  s_3728bca2519fa8::t_10ad241866cf7a 1-195
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/LocalScreenOcr.kt
+  s_3728bca2519fa8::t_6cc7fcbd81fa12 1-111
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/OcrWindowObservation.kt
+  s_3728bca2519fa8::t_acb00f4cdc28cd 1-73
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/PhoneActionSupport.kt
+  s_3728bca2519fa8::t_081a5987a1ff2e 1-166
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/RecordingActionMenu.kt
+  s_3728bca2519fa8::t_53966b17f8f369 1-73
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/RecordingActionOverlay.kt
+  s_3728bca2519fa8::t_d0cb7cba40fe94 1-1663
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/RecordingGesturePad.kt
+  s_3728bca2519fa8::t_96e3e94b46f07f 1-62
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/RecordingNodeHighlightOverlay.kt
+  s_3728bca2519fa8::t_adf246706c1166 1-44
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/RecordingNodePickerOverlay.kt
+  s_3728bca2519fa8::t_84751237dac47b 1-83
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/RecordingNodeTreeSnapshot.kt
+  s_3728bca2519fa8::t_14cc962238747d 1-60
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ReplayControlOverlay.kt
+  s_3728bca2519fa8::t_ae1228c7413559 1-224
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ReplayNodeHighlightOverlay.kt
+  s_3728bca2519fa8::t_4313f9823e4484 1-63
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ScreenCaptureService.kt
+  s_3728bca2519fa8::t_e507fc3659d834 1-138
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/SecondaryConnectionInput.kt
+  s_3728bca2519fa8::t_091ed4f5aa01a4 1-144
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/SecondaryTextInput.kt
+  s_3728bca2519fa8::t_c5451ccecd88b8 1-172
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/SecondaryTextInputPolicy.kt
+  s_3728bca2519fa8::t_f9553d557d1a75 1-90
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ShellArgument.kt
+  s_3728bca2519fa8::t_470ddb9c5df3a8 1-10
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ShellExecutor.kt
+  s_3728bca2519fa8::t_ec36c45e6c9e10 1-230
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/TestCommandReceiver.kt
+  s_3728bca2519fa8::t_5549e61c64fffe 1-243
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/TimedScreenshotCallback.kt
+  s_3728bca2519fa8::t_589b7bda83d17c 1-22
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/ToastEventTracker.kt
+  s_3728bca2519fa8::t_dd2ff6b73f0a4e 1-118
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/UIQuerier.kt
+  s_3728bca2519fa8::t_15520366637e5b 1-297
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/UiClickMatcher.kt
+  s_3728bca2519fa8::t_0a8429702a75a1 1-86
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/UiLocator.kt
+  s_3728bca2519fa8::t_be9719741d19f4 1-629
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/UiTreeBudget.kt
+  s_3728bca2519fa8::t_06b4a2d5e1bf1d 1-39
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/accessibility/UiTreeExtractor.kt
+  s_3728bca2519fa8::t_2b3ced7b5cf156 1-104
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/AdbConnectionState.kt
+  s_3728bca2519fa8::t_c5b1b95c798666 1-18
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/AdbDeviceDiscovery.kt
+  s_3728bca2519fa8::t_0ab019784cc9d1 1-195
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/AdbFallbackExecutor.kt
+  s_3728bca2519fa8::t_f0fb1ee5f1290d 1-490
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/AdbManager.kt
+  s_3728bca2519fa8::t_ab0390c0c51f58 1-451
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/AdbReconnectPreference.kt
+  s_3728bca2519fa8::t_e599dfdaf0c042 1-25
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/AdbResult.kt
+  s_3728bca2519fa8::t_aef7f0e66e1d81 1-9
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/ClipboardSetReceiver.kt
+  s_3728bca2519fa8::t_0d799e92e5e526 1-45
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/LegacyImeLease.kt
+  s_3728bca2519fa8::t_6667fc66b3b01b 1-95
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/LegacyImeRecovery.kt
+  s_3728bca2519fa8::t_091b243c2da068 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/LegacyReplayInputMethod.kt
+  s_3728bca2519fa8::t_1b2570e494215a 1-66
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/OpenOwnedResource.kt
+  s_3728bca2519fa8::t_d4629179c896e8 1-22
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/adb/SystemPermissionTarget.kt
+  s_3728bca2519fa8::t_b953623580bd53 1-32
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/agent/AgentExecutionService.kt
+  s_3728bca2519fa8::t_bf04cd326a4f3f 1-332
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/agent/AgentFloatingOverlay.kt
+  s_3728bca2519fa8::t_6e91742ec10280 1-466
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/agent/AgentTakeoverActivity.kt
+  s_3728bca2519fa8::t_196c9bd3af4a0a 1-43
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/agent/AsyncScreenshotExecutor.kt
+  s_3728bca2519fa8::t_68ad8a2cc239e5 1-174
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/BackgroundTaskPolicy.kt
+  s_3728bca2519fa8::t_927092429690d4 1-42
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/DisplayControlContext.kt
+  s_3728bca2519fa8::t_98c02b7886b86d 1-93
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/DisplayHandoffProvider.kt
+  s_3728bca2519fa8::t_84c46323349ceb 1-56
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/DisplayHelperMain.kt
+  s_3728bca2519fa8::t_6cf4f17855727a 1-597
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/FrameInvalidationBarrier.kt
+  s_3728bca2519fa8::t_a9f5175e85fb9b 1-17
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/PreviewFrameGeometry.kt
+  s_3728bca2519fa8::t_7cbeaf685bcb2c 1-12
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/SecondaryClipboard.kt
+  s_3728bca2519fa8::t_a323e3634dfc8c 1-149
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/SecondaryClipboardPolicy.kt
+  s_3728bca2519fa8::t_95a85a089c9946 1-11
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/SecondaryCropObservation.kt
+  s_3728bca2519fa8::t_693a84ef630557 1-111
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/SecondaryDisplayFocusMode.kt
+  s_3728bca2519fa8::t_7e3ef16954e5dd 1-16
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/display/SecondaryDisplayManager.kt
+  s_3728bca2519fa8::t_733eb824362984 1-459
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/AgentNotificationWake.kt
+  s_3728bca2519fa8::t_530f881c270121 1-28
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/NotificationListenerService.kt
+  s_3728bca2519fa8::t_c3bc8e35250910 1-572
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/SecondaryWechatDeviceReply.kt
+  s_3728bca2519fa8::t_8da613aac07aa4 1-455
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/SecondaryWechatNotificationSnapshot.kt
+  s_3728bca2519fa8::t_453d38f0c24a67 1-213
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/SecondaryWechatNotificationTracker.kt
+  s_3728bca2519fa8::t_c6a3fddf2e6ef7 1-129
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/SecondaryWechatReplyRunner.kt
+  s_3728bca2519fa8::t_85d66b6d815546 1-173
+solopi-harness-apk/app/src/main/java/com/alipay/pi/service/notification/WeChatNotificationParser.kt
+  s_3728bca2519fa8::t_3cefb288af5fe6 1-237
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/CustomSkill.kt
+  s_3728bca2519fa8::t_0f60f4c6a520b2 1-331
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/Skill.kt
+  s_3728bca2519fa8::t_d30069ac43cdb0 1-31
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/SkillCatalog.kt
+  s_3728bca2519fa8::t_8810a904a36571 1-45
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/SkillLoader.kt
+  s_3728bca2519fa8::t_e5787e9143095f 1-495
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/SkillRegistry.kt
+  s_3728bca2519fa8::t_a080577bcc503c 1-209
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/SkillScriptPaths.kt
+  s_3728bca2519fa8::t_dec3485e16d079 1-25
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/ToolApprovalPolicy.kt
+  s_3728bca2519fa8::t_8e92f9876c3eb4 1-46
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/ToolDefinition.kt
+  s_3728bca2519fa8::t_c1dfea89e9ad89 1-25
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/AgentConfigSkill.kt
+  s_3728bca2519fa8::t_880e4b23808f2c 1-81
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ChatWithAgentSkill.kt
+  s_3728bca2519fa8::t_530b1ada54b5f9 1-203
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ClipboardSkill.kt
+  s_3728bca2519fa8::t_95010e2611f5fd 1-99
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/CodeSandbox.kt
+  s_3728bca2519fa8::t_2789ebc7c90e03 1-154
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/CoordinateInputDiagnostic.kt
+  s_3728bca2519fa8::t_ea11596beac143 1-56
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/DeviceInfoSkill.kt
+  s_3728bca2519fa8::t_383f511181cf40 1-43
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/GetCurrentTimeSkill.kt
+  s_3728bca2519fa8::t_906193303549b6 1-47
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ListAgentsSkill.kt
+  s_3728bca2519fa8::t_6a271aad223cf3 1-87
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/MemoryDeleteSkill.kt
+  s_3728bca2519fa8::t_a60a0a9780f1f5 1-44
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/MemorySearchSkill.kt
+  s_3728bca2519fa8::t_8714a97734177d 1-67
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/MemoryUpsertSkill.kt
+  s_3728bca2519fa8::t_6856178d939da6 1-64
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/NetworkRestrictionSkill.kt
+  s_3728bca2519fa8::t_15fe3651e7d3e0 1-157
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/NodeJsSkill.kt
+  s_3728bca2519fa8::t_64616f5fd227e2 1-384
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/NotificationSkill.kt
+  s_3728bca2519fa8::t_7e037060df4885 1-107
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/OcrFrameComparison.kt
+  s_3728bca2519fa8::t_0c276ad2ddf011 1-41
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/OcrRegion.kt
+  s_3728bca2519fa8::t_0909f0566e6bde 1-23
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/OcrScreenRetry.kt
+  s_3728bca2519fa8::t_7fc0aeaf5be5b8 1-42
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/PerformanceSkill.kt
+  s_3728bca2519fa8::t_53a97d9d587496 1-438
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/PermissionAlertRetry.kt
+  s_3728bca2519fa8::t_f5317ee51201b5 1-28
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/PhoneAutomationSkill.kt
+  s_3728bca2519fa8::t_5c0a3122dd1b68 1-5608
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/PrimaryInputGate.kt
+  s_3728bca2519fa8::t_ebc33e10067502 1-37
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/PythonSkill.kt
+  s_3728bca2519fa8::t_96395605717f99 1-623
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/RunToolBatchSkill.kt
+  s_3728bca2519fa8::t_9dceee8eba43de 1-103
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ScreenRecordingSkill.kt
+  s_3728bca2519fa8::t_066c5fd26c6e95 1-418
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ScreenshotBitmapHash.kt
+  s_3728bca2519fa8::t_5bc5ed3ae57259 1-26
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ScreenshotCoordinates.kt
+  s_3728bca2519fa8::t_ecd8497fe2e87a 1-104
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/ScreenshotTreeObservation.kt
+  s_3728bca2519fa8::t_b25557099b4a63 1-22
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryDisplaySkill.kt
+  s_3728bca2519fa8::t_6e41de2fda7479 1-69
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryDisplayToolPolicy.kt
+  s_3728bca2519fa8::t_ccee6a58157bb1 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryPostActionObservation.kt
+  s_3728bca2519fa8::t_9d84831e19dcaa 1-33
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryTakeoverSkill.kt
+  s_3728bca2519fa8::t_a84de6b2b381b7 1-53
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryWechatDraftAdoption.kt
+  s_3728bca2519fa8::t_b84984d1f59224 1-17
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryWechatFocusPolicy.kt
+  s_3728bca2519fa8::t_455cdbb7b53d1b 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryWechatManualSkill.kt
+  s_3728bca2519fa8::t_a1aadd437ada95 1-583
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SecondaryWechatSendTransaction.kt
+  s_3728bca2519fa8::t_b567b41933e791 1-51
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SetTimezoneSkill.kt
+  s_3728bca2519fa8::t_75d848999b9319 1-104
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/SoloPiWorkflowSkill.kt
+  s_3728bca2519fa8::t_0bab021a699be2 1-97
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/TestAssertionSkill.kt
+  s_3728bca2519fa8::t_5055cf3f838aec 1-164
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/TestRunSkill.kt
+  s_3728bca2519fa8::t_34334cb448dae0 1-766
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/UnseenTextObservation.kt
+  s_3728bca2519fa8::t_824e75dfad0aca 1-83
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/VisibleWechatObservationResponse.kt
+  s_3728bca2519fa8::t_0870549507cb7d 1-48
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/WebSearchSkill.kt
+  s_3728bca2519fa8::t_ca9607ab1ba7aa 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/skill/builtin/WechatReplySetupSkill.kt
+  s_3728bca2519fa8::t_7541caa51dcc75 1-296
+solopi-harness-apk/app/src/main/java/com/alipay/pi/termux/RuntimeArtifactManifest.kt
+  s_3728bca2519fa8::t_2e03b0c4ebb569 1-277
+solopi-harness-apk/app/src/main/java/com/alipay/pi/termux/RuntimeSlotManager.kt
+  s_3728bca2519fa8::t_b7c661ae262615 1-74
+solopi-harness-apk/app/src/main/java/com/alipay/pi/termux/RuntimeStoragePolicy.kt
+  s_3728bca2519fa8::t_85aaf1fd00a377 1-149
+solopi-harness-apk/app/src/main/java/com/alipay/pi/termux/TermuxRuntime.kt
+  s_3728bca2519fa8::t_21b7a3a1be0d6e 1-2493
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/AppUidNetworkStats.kt
+  s_3728bca2519fa8::t_2742eb438a9e9c 1-48
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/AppUidRealtimeReader.kt
+  s_3728bca2519fa8::t_532f5144cfc03c 1-74
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/AppUidShellStatsReader.kt
+  s_3728bca2519fa8::t_19090c8c902f48 1-43
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/AppUidTrafficProbeMain.kt
+  s_3728bca2519fa8::t_77d81fc010ea9f 1-56
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/AppUidTrafficState.kt
+  s_3728bca2519fa8::t_7b80b6165df543 1-75
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/AsyncTrafficQuery.kt
+  s_3728bca2519fa8::t_51a14752ad5998 1-49
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/BatchDetachedGesturePlanMain.kt
+  s_3728bca2519fa8::t_741cd8890641bc 1-60
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/BatchGesturePlanMain.kt
+  s_3728bca2519fa8::t_daf17ef43f66bd 1-160
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/BatchGesturePlanTransport.kt
+  s_3728bca2519fa8::t_9b88091e219827 1-27
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/BatchGestureSubmissionGate.kt
+  s_3728bca2519fa8::t_ed668ff0ca3fef 1-21
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/CpuThermalProbe.kt
+  s_3728bca2519fa8::t_eae582009f4097 1-37
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/DetachedGestureHelperMain.kt
+  s_3728bca2519fa8::t_ded2c63f7dca92 1-60
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/DetachedGestureTransport.kt
+  s_3728bca2519fa8::t_4dcb789ee5bf77 1-27
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/DirectRecordingCoordinator.kt
+  s_3728bca2519fa8::t_513312d626f2c0 1-965
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/DirectRecordingNotification.kt
+  s_3728bca2519fa8::t_5d9babce5021d3 1-83
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/EphemeralTestEngine.kt
+  s_3728bca2519fa8::t_cef6f19d8118f5 1-103
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/EvidenceStorage.kt
+  s_3728bca2519fa8::t_7ed756932b3417 1-199
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/FocusedInputSnapshot.kt
+  s_3728bca2519fa8::t_c881fb77a55cc0 1-108
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/FrameDifferenceDetector.kt
+  s_3728bca2519fa8::t_49966d376be834 1-53
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/GestureSocketRelayMain.kt
+  s_3728bca2519fa8::t_286191b11ab361 1-36
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/HarnessAdbConnectCoordinator.kt
+  s_3728bca2519fa8::t_58800a79dd2402 1-122
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/HarnessWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_9d3880e564b7a4 1-436
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/HistoryLogPreview.kt
+  s_3728bca2519fa8::t_b5269bbc176469 1-52
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/HistoryScreenshotPreview.kt
+  s_3728bca2519fa8::t_74851704cdd82d 1-65
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/HistoryWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_99009efb0e6e33 1-669
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ImageTemplateStepFactory.kt
+  s_3728bca2519fa8::t_0d1c6cce77240e 1-291
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ImeVisibilityProbe.kt
+  s_3728bca2519fa8::t_d5bf6296d73e8c 1-12
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ImportJsonDepth.kt
+  s_3728bca2519fa8::t_fd51dc42543dcb 1-28
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyActionReplayUpgrade.kt
+  s_3728bca2519fa8::t_56e6a209af4e0c 1-233
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyAdbTextPolicy.kt
+  s_3728bca2519fa8::t_a204d5ec0fd017 1-37
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyAlertText.kt
+  s_3728bca2519fa8::t_34af76e0f5c1e7 1-14
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyHistoryDocuments.kt
+  s_3728bca2519fa8::t_9cd2ec12ab5833 1-90
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyHistoryFormat.kt
+  s_3728bca2519fa8::t_d5e3170650717c 1-38
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyHistoryStore.kt
+  s_3728bca2519fa8::t_b93938e789ff4d 1-332
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyMetricRunner.kt
+  s_3728bca2519fa8::t_e30c9d643346fc 1-37
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyMetricSchedule.kt
+  s_3728bca2519fa8::t_280998e2ec9238 1-64
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyPerformanceChart.kt
+  s_3728bca2519fa8::t_ca0ac18e7547fa 1-98
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyScreenRecordingOptions.kt
+  s_3728bca2519fa8::t_7ed022a2d07dde 1-20
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyScreenshotName.kt
+  s_3728bca2519fa8::t_e913ac26f04110 1-13
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyScreenshotStorage.kt
+  s_3728bca2519fa8::t_ab71393ac0f233 1-255
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacyScrollDirectionTracker.kt
+  s_3728bca2519fa8::t_04d1c7ccdbb16e 1-38
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacySoloPiCrypto.kt
+  s_3728bca2519fa8::t_4ca72265eb3c56 1-252
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacySoloPiNodeAssertion.kt
+  s_3728bca2519fa8::t_17c6fc7060117c 1-15
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LegacySourceMetadata.kt
+  s_3728bca2519fa8::t_e16e507ab6bacd 1-35
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveActivityProbe.kt
+  s_3728bca2519fa8::t_b9cc43e843bbe8 1-36
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveActivityProbeMain.kt
+  s_3728bca2519fa8::t_7aef478f4a868b 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveControlCoordinator.kt
+  s_3728bca2519fa8::t_caf514e5a88a70 1-428
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveForegroundActivity.kt
+  s_3728bca2519fa8::t_699e1454573422 1-33
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveInputHelperMain.kt
+  s_3728bca2519fa8::t_1da435bac87222 1-173
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveInputPeer.kt
+  s_3728bca2519fa8::t_16750989fc83fa 1-130
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveInputSession.kt
+  s_3728bca2519fa8::t_f2d9daa889d1b6 1-115
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiFrameGuard.kt
+  s_3728bca2519fa8::t_76997719d9ecd2 1-39
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiIngress.kt
+  s_3728bca2519fa8::t_55240f86aba103 1-44
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiInputPeer.kt
+  s_3728bca2519fa8::t_263d2390eff0fd 1-89
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiInputSession.kt
+  s_3728bca2519fa8::t_064311ebf634ef 1-89
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiMotionEvent.kt
+  s_3728bca2519fa8::t_ff29c050d83f59 1-35
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiMoveCoalescer.kt
+  s_3728bca2519fa8::t_dadb614924018a 1-70
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiPointerTracker.kt
+  s_3728bca2519fa8::t_58ec3b5303a0b5 1-65
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiProtocol.kt
+  s_3728bca2519fa8::t_d2e7be58c46e8b 1-76
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiTiming.kt
+  s_3728bca2519fa8::t_371c60488db25c 1-50
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiTouchEventStream.kt
+  s_3728bca2519fa8::t_9d7ba84400e6cb 1-102
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiTouchFanout.kt
+  s_3728bca2519fa8::t_10d1c9a3a350d9 1-180
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveMultiTouchFrameParser.kt
+  s_3728bca2519fa8::t_fc4941c6208451 1-133
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LivePeerWindowGuard.kt
+  s_3728bca2519fa8::t_6118ddb4c0df32 1-74
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveTouchEventStream.kt
+  s_3728bca2519fa8::t_4e26777030db16 1-70
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveTouchFanout.kt
+  s_3728bca2519fa8::t_96c747b008aec4 1-172
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveTouchMapper.kt
+  s_3728bca2519fa8::t_c5e8d6333f92f4 1-16
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LiveTouchParser.kt
+  s_3728bca2519fa8::t_4d73d6c9e96a25 1-158
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalBatchGestureReplay.kt
+  s_3728bca2519fa8::t_270b5fbea6d1d0 1-130
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalGesturePlanReceiver.kt
+  s_3728bca2519fa8::t_2fdcef13c348c0 1-46
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalGestureReplay.kt
+  s_3728bca2519fa8::t_2f12566f3c54dc 1-219
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalGestureSchedule.kt
+  s_3728bca2519fa8::t_6691596161fcea 1-47
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalGestureScheduleExecutor.kt
+  s_3728bca2519fa8::t_5cfac4485f4ab9 1-42
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalImageMatcher.kt
+  s_3728bca2519fa8::t_7ed8fc0bccd5e2 1-392
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalMultiTapSchedule.kt
+  s_3728bca2519fa8::t_fa9cdf43f5177c 1-41
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalMultiTouchPlanReceiver.kt
+  s_3728bca2519fa8::t_8acaee742fc411 1-46
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LocalPerformanceAdb.kt
+  s_3728bca2519fa8::t_831a3891b66e8b 1-60
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LogcatAnalyzer.kt
+  s_3728bca2519fa8::t_cbd01fd3728fe9 1-185
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/LogcatCollector.kt
+  s_3728bca2519fa8::t_85436dcf48d0d7 1-169
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ManagedHarnessImportReader.kt
+  s_3728bca2519fa8::t_437ac9873909ca 1-80
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ManualResponseMarker.kt
+  s_3728bca2519fa8::t_22b8935afa9771 1-29
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ManualResponseOverlay.kt
+  s_3728bca2519fa8::t_53c60defc90920 1-51
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ManualResponseTouchCapture.kt
+  s_3728bca2519fa8::t_c1f3f9c6e94116 1-114
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/NamespaceWlanTraffic.kt
+  s_3728bca2519fa8::t_0bd8b7324538f8 1-55
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/NetworkRestrictionController.kt
+  s_3728bca2519fa8::t_50e128331d4674 1-456
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/NetworkRestrictionService.kt
+  s_3728bca2519fa8::t_003ee44f316691 1-184
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceCollector.kt
+  s_3728bca2519fa8::t_4bcba6451596a9 1-890
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceCounterAggregation.kt
+  s_3728bca2519fa8::t_478033eebd24f5 1-34
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceCsvArchive.kt
+  s_3728bca2519fa8::t_5a4e346c3e39a0 1-239
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceDisplayValues.kt
+  s_3728bca2519fa8::t_4f898183b757cc 1-121
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceExportSanitizer.kt
+  s_3728bca2519fa8::t_ab493fa19d6aef 1-44
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceLiveResetStats.kt
+  s_3728bca2519fa8::t_f41a9016bbd044 1-88
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceMetricCommitGates.kt
+  s_3728bca2519fa8::t_59fe623f3b9103 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceMetrics.kt
+  s_3728bca2519fa8::t_f80ac8405c9eac 1-53
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceOverlay.kt
+  s_3728bca2519fa8::t_2183488747cc97 1-350
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformancePreviewState.kt
+  s_3728bca2519fa8::t_595e7641b837e8 1-39
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceResetSegments.kt
+  s_3728bca2519fa8::t_bc1cd71011f2f9 1-94
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceSessionService.kt
+  s_3728bca2519fa8::t_92abbeeaf97a85 1-763
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceSessionUploader.kt
+  s_3728bca2519fa8::t_3d085ce43c2b6a 1-98
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceStressController.kt
+  s_3728bca2519fa8::t_af389267e086df 1-257
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceStressOverlayControls.kt
+  s_3728bca2519fa8::t_9d019e4e7eb550 1-154
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PerformanceStressService.kt
+  s_3728bca2519fa8::t_0fc67530b27752 1-279
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/PostProcessSummaryCache.kt
+  s_3728bca2519fa8::t_1250190cf44322 1-73
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawMultiTouchCapture.kt
+  s_3728bca2519fa8::t_0fee75a2489a0b 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawMultiTouchStepFactory.kt
+  s_3728bca2519fa8::t_f3ce85965bb34c 1-15
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchCoordinateMapper.kt
+  s_3728bca2519fa8::t_8c29a26fbaaabc 1-157
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchCoordinateProbe.kt
+  s_3728bca2519fa8::t_fdad56a1b84840 1-34
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchDeviceDiscovery.kt
+  s_3728bca2519fa8::t_617bdfce39cf90 1-72
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchDeviceProbe.kt
+  s_3728bca2519fa8::t_429ad75f264423 1-51
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchEventStream.kt
+  s_3728bca2519fa8::t_86ab1af334f124 1-112
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchParser.kt
+  s_3728bca2519fa8::t_c06ebb83eef47f 1-203
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchStepFactory.kt
+  s_3728bca2519fa8::t_ade9397af069a1 1-52
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchTimeline.kt
+  s_3728bca2519fa8::t_e55bd6323bce12 1-43
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchTypeAAdapter.kt
+  s_3728bca2519fa8::t_2ec45fcd807beb 1-118
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchWindowGuard.kt
+  s_3728bca2519fa8::t_34d3d2cd1d0821 1-26
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RawTouchWindowSafety.kt
+  s_3728bca2519fa8::t_e04642d25b92e1 1-76
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordedDisplayMapper.kt
+  s_3728bca2519fa8::t_383de4e3c5edbf 1-70
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordedMultiTouchCodec.kt
+  s_3728bca2519fa8::t_e70a8969ccf615 1-55
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordedMultiTouchCollector.kt
+  s_3728bca2519fa8::t_db3acc5bfdf59e 1-47
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordedMultiTouchExecutor.kt
+  s_3728bca2519fa8::t_08929565023fcd 1-34
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordedMultiTouchSchedule.kt
+  s_3728bca2519fa8::t_f786220711aca3 1-48
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordingAssertionStepFactory.kt
+  s_3728bca2519fa8::t_1f97ffb910b7c4 1-29
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordingManualActionGate.kt
+  s_3728bca2519fa8::t_705c38547f320f 1-41
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordingManualTargetContext.kt
+  s_3728bca2519fa8::t_64ee69afc77a0d 1-9
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordingNodeSelectionPolicy.kt
+  s_3728bca2519fa8::t_7ccf0323a74d0c 1-103
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordingNodeVariableStepFactory.kt
+  s_3728bca2519fa8::t_5967b17487dd74 1-22
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RecordingVariableStepFactory.kt
+  s_3728bca2519fa8::t_a4027fae059c2d 1-17
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayAttemptTrace.kt
+  s_3728bca2519fa8::t_b5fe9ab12a3dac 1-45
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayControlFlow.kt
+  s_3728bca2519fa8::t_d1c45c1f27c77d 1-307
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayDeviceSnapshot.kt
+  s_3728bca2519fa8::t_885a5285f6d5df 1-32
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayNotification.kt
+  s_3728bca2519fa8::t_3b2e7919f820cf 1-75
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayOptions.kt
+  s_3728bca2519fa8::t_1c413e7562e90a 1-101
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayParameterSets.kt
+  s_3728bca2519fa8::t_83fd9cfa3b2176 1-82
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayRemoteParameterLoader.kt
+  s_3728bca2519fa8::t_1c80c161426cc8 1-88
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayRuntimeInterpreter.kt
+  s_3728bca2519fa8::t_7ec7ef4bc09252 1-432
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayTargetCoordinator.kt
+  s_3728bca2519fa8::t_505ec49111ca44 1-92
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayTaskFocusMain.kt
+  s_3728bca2519fa8::t_d79d6aba26752a 1-99
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ReplayTaskPolicy.kt
+  s_3728bca2519fa8::t_9811699b880ea3 1-61
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ResponseTimeTracker.kt
+  s_3728bca2519fa8::t_648695bbd56bb5 1-191
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/RunPlanner.kt
+  s_3728bca2519fa8::t_0b2db9760695e4 1-63
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScanSessionGate.kt
+  s_3728bca2519fa8::t_5bc13074b61b58 1-159
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScanWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_fbd0476d5214be 1-178
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScannedResultStepFactory.kt
+  s_3728bca2519fa8::t_9b934b3e3e2d6b 1-77
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenConsentLease.kt
+  s_3728bca2519fa8::t_83328243127efe 1-51
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenFrameRelay.kt
+  s_3728bca2519fa8::t_8739f396a292dc 1-235
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingAnalyzer.kt
+  s_3728bca2519fa8::t_360ea51af07e7c 1-170
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingCommandCoordinator.kt
+  s_3728bca2519fa8::t_122f097e6361d7 1-44
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingConsentActivity.kt
+  s_3728bca2519fa8::t_14366b81f2d240 1-101
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingConsentCoordinator.kt
+  s_3728bca2519fa8::t_d5c1305219082a 1-44
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingService.kt
+  s_3728bca2519fa8::t_c4a2b67d7ecede 1-550
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingUploader.kt
+  s_3728bca2519fa8::t_5be24a73a7f904 1-111
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenRecordingWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_db330d2b812882 1-136
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenVideoEncoder.kt
+  s_3728bca2519fa8::t_4e6163902cd98a 1-164
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/ScreenshotJudge.kt
+  s_3728bca2519fa8::t_89c489440256f5 1-199
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/SoloPiCaseConverter.kt
+  s_3728bca2519fa8::t_d9d4a1c061ce29 1-1132
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/SoloPiRetentionCleaner.kt
+  s_3728bca2519fa8::t_bbc59f41096efd 1-61
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/StressSessionGate.kt
+  s_3728bca2519fa8::t_98991378627df1 1-36
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/StressWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_0125998bd7a228 1-132
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/TestAssertionEvaluator.kt
+  s_3728bca2519fa8::t_37fd2635800fa0 1-137
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/TestCaseGenerator.kt
+  s_3728bca2519fa8::t_a795577c771801 1-495
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/TestCaseParameterConfigs.kt
+  s_3728bca2519fa8::t_1d93d8c601c5e2 1-183
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/TestExecutionEngine.kt
+  s_3728bca2519fa8::t_ac3b35adc2866c 1-1486
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/TestOperationGate.kt
+  s_3728bca2519fa8::t_41c81a11607ee5 1-287
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/TestReplayService.kt
+  s_3728bca2519fa8::t_17da471134513a 1-282
+solopi-harness-apk/app/src/main/java/com/alipay/pi/testing/VideoAnalysisWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_9ad6b34d46cbe3 1-167
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/MainActivity.kt
+  s_3728bca2519fa8::t_d9b5282dacdcbc 1-265
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/PendingChatMessagesViewModel.kt
+  s_3728bca2519fa8::t_9c6124bc006663 1-23
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/SoloPiSchemeActivity.kt
+  s_3728bca2519fa8::t_f58fec3d51e901 1-57
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/UiMessage.kt
+  s_3728bca2519fa8::t_17cb3ad237bfb3 1-21
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/AgentTurnBudget.kt
+  s_3728bca2519fa8::t_0d59e7083a1f91 1-13
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ChatAdapter.kt
+  s_3728bca2519fa8::t_31071603aec047 1-62
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ChatScreen.kt
+  s_3728bca2519fa8::t_dcd4e4fe9dcea4 1-1155
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ChatSecondaryDisplayMode.kt
+  s_3728bca2519fa8::t_8e8787e597d886 1-10
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ChatViewModel.kt
+  s_3728bca2519fa8::t_6adf2720e3a329 1-918
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ConversationListViewModel.kt
+  s_3728bca2519fa8::t_451e1a63bc64a9 1-64
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ConversationSidebar.kt
+  s_3728bca2519fa8::t_e17b1c24056218 1-197
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/InterruptedToolCalls.kt
+  s_3728bca2519fa8::t_80d77c689c8758 1-20
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/LeakedModelToolCall.kt
+  s_3728bca2519fa8::t_9853b544316969 1-34
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/ModelToolCallBatch.kt
+  s_3728bca2519fa8::t_1f2e3650f0acb4 1-76
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryDisplayPrompt.kt
+  s_3728bca2519fa8::t_2f9b7d96718e7b 1-34
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryOcrLoopGuard.kt
+  s_3728bca2519fa8::t_14695b9be290fd 1-455
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryReview.kt
+  s_3728bca2519fa8::t_f9eca0a96e85fc 1-988
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryReviewCoordinator.kt
+  s_3728bca2519fa8::t_30fef40e060879 1-161
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryReviewWindowInspection.kt
+  s_3728bca2519fa8::t_ddc83ab862f49d 1-79
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryReviewWindowPolicy.kt
+  s_3728bca2519fa8::t_df0b08859707bc 1-40
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondarySendLockStore.kt
+  s_3728bca2519fa8::t_82c92cb0c6d71e 1-19
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryTakeover.kt
+  s_3728bca2519fa8::t_0ce543cc5aa3f3 1-172
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryWechatOcrPolicy.kt
+  s_3728bca2519fa8::t_1ef710d4541637 1-299
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryWechatReplyEvidence.kt
+  s_3728bca2519fa8::t_450a37dcc5cb55 1-421
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/SecondaryWechatUserIntent.kt
+  s_3728bca2519fa8::t_33df701ffef0a5 1-74
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/VisibleWechatObservation.kt
+  s_3728bca2519fa8::t_b0e77bdd11f890 1-186
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/VisibleWechatRows.kt
+  s_3728bca2519fa8::t_8a8c0565d3020a 1-195
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/WechatComposerGeometry.kt
+  s_3728bca2519fa8::t_5ab45d09c47899 1-139
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/chat/WechatContactProfile.kt
+  s_3728bca2519fa8::t_5be9a7df02a6af 1-108
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/live/LiveControlTab.kt
+  s_3728bca2519fa8::t_f4b9b130980d3b 1-215
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/live/LiveControlViewModel.kt
+  s_3728bca2519fa8::t_e95d51911ad04c 1-85
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/navigation/BottomNavTab.kt
+  s_3728bca2519fa8::t_376c8d4301c064 1-24
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/performance/PerformanceTab.kt
+  s_3728bca2519fa8::t_fabb170fb0b97c 1-1057
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/performance/PerformanceViewModel.kt
+  s_3728bca2519fa8::t_ac424f3566c2bd 1-715
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/performance/ScreenRecordingSection.kt
+  s_3728bca2519fa8::t_5ee16ad842aa51 1-443
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/performance/ScreenRecordingViewModel.kt
+  s_3728bca2519fa8::t_c7d647b12fa0cb 1-261
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/record/RecordReplayTab.kt
+  s_3728bca2519fa8::t_4b36163bfcd98f 1-676
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/scanner/BarcodeAnalyzer.kt
+  s_3728bca2519fa8::t_862afbcf3c393b 1-185
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/scanner/ProtocolScanActivity.kt
+  s_3728bca2519fa8::t_1683d2809efa39 1-68
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/scanner/QrScannerTab.kt
+  s_3728bca2519fa8::t_de258474714f61 1-747
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/scanner/QrScannerViewModel.kt
+  s_3728bca2519fa8::t_0580098d9604bb 1-102
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/scanner/ScanCaptureActivity.kt
+  s_3728bca2519fa8::t_7964e5873bbc47 1-187
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/A2AAgentConfigActivity.kt
+  s_3728bca2519fa8::t_c2e2bec1aa9c2d 1-237
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/A2AAgentConfigViewModel.kt
+  s_3728bca2519fa8::t_45b6160d92ec05 1-93
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/A2AEndpointActivity.kt
+  s_3728bca2519fa8::t_d5000ccbda7d5b 1-421
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/A2AEndpointViewModel.kt
+  s_3728bca2519fa8::t_748ffd585d97fa 1-109
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/AgentConfigActivity.kt
+  s_3728bca2519fa8::t_354b117690618e 1-319
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/AgentConfigEditActivity.kt
+  s_3728bca2519fa8::t_1e4daa04b146a2 1-302
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/AgentConfigEditViewModel.kt
+  s_3728bca2519fa8::t_158b1f229a2963 1-103
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/AgentConfigViewModel.kt
+  s_3728bca2519fa8::t_59e4a4fc2c72be 1-93
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/McpServerListActivity.kt
+  s_3728bca2519fa8::t_ca1c4e59da1455 1-204
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/MemoryManagementActivity.kt
+  s_3728bca2519fa8::t_14147d9f26c2a3 1-661
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/MemoryManagementViewModel.kt
+  s_3728bca2519fa8::t_664675e8dd6781 1-219
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/MessagingArchiveScreen.kt
+  s_3728bca2519fa8::t_99651c49a0ee11 1-155
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/ModelConfigActivity.kt
+  s_3728bca2519fa8::t_030fdb1784999a 1-217
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/ModelConfigEditActivity.kt
+  s_3728bca2519fa8::t_5607fe053b2d7c 1-348
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/ModelConfigEditViewModel.kt
+  s_3728bca2519fa8::t_2d2c488c4c44e7 1-246
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/ModelConfigViewModel.kt
+  s_3728bca2519fa8::t_11251ba9d7b61e 1-42
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/ModelSelectorBottomSheet.kt
+  s_3728bca2519fa8::t_bbc4d585cb7b01 1-93
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/NotificationDailyActivity.kt
+  s_3728bca2519fa8::t_2cc0f193719a85 1-312
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/PermissionSettingsActivity.kt
+  s_3728bca2519fa8::t_b8cf2e2dd83345 1-468
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/PermissionSettingsViewModel.kt
+  s_3728bca2519fa8::t_00b16751dc5b63 1-356
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/RunningConfigActivity.kt
+  s_3728bca2519fa8::t_69bec7a53cd52a 1-291
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/RunningConfigViewModel.kt
+  s_3728bca2519fa8::t_96855226b28d65 1-33
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SettingsActivity.kt
+  s_3728bca2519fa8::t_b63d8309f425ae 1-23
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SettingsTab.kt
+  s_3728bca2519fa8::t_68d0f530e28665 1-642
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SkillEditActivity.kt
+  s_3728bca2519fa8::t_264d493552071a 1-263
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SkillListActivity.kt
+  s_3728bca2519fa8::t_39783487d191cd 1-346
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SoloPiAboutActivity.kt
+  s_3728bca2519fa8::t_3215841a67f1a2 1-158
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SoloPiCompatibilityActivity.kt
+  s_3728bca2519fa8::t_1642bff7f439dc 1-113
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SoloPiSettingsDetailActivity.kt
+  s_3728bca2519fa8::t_8bfd625a720460 1-30
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/SoloPiSettingsViewModel.kt
+  s_3728bca2519fa8::t_8d957db6fa930d 1-27
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/WechatKnowledgeScreen.kt
+  s_3728bca2519fa8::t_69c737fa00e6e9 1-206
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/settings/WechatReplySettingsActivity.kt
+  s_3728bca2519fa8::t_2190a3516082e6 1-446
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/ArgumentTextLimit.kt
+  s_3728bca2519fa8::t_d43a7fed1f05df 1-7
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/ImageTemplateEditorActivity.kt
+  s_3728bca2519fa8::t_3be77688a3f588 1-424
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/LegacyHistoryActivity.kt
+  s_3728bca2519fa8::t_62193109d67688 1-369
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/SaveCaseViewModel.kt
+  s_3728bca2519fa8::t_b708f4e5697ca5 1-131
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/TestCaseListActivity.kt
+  s_3728bca2519fa8::t_15e3f05d778fcd 1-1580
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/TestReportListActivity.kt
+  s_3728bca2519fa8::t_b83a4584cd408f 1-1064
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/TestViewModel.kt
+  s_3728bca2519fa8::t_6faf13ca093c2e 1-530
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/chart/ChartModel.kt
+  s_3728bca2519fa8::t_4fe9364b67fd32 1-225
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/chart/PerformanceChartsCard.kt
+  s_3728bca2519fa8::t_d22f33a6fcd29c 1-479
+solopi-harness-apk/app/src/main/java/com/alipay/pi/ui/test/chart/PerformanceLineChart.kt
+  s_3728bca2519fa8::t_15a064611d1e32 1-313
+solopi-harness-apk/app/src/main/java/com/alipay/pi/wechat/SecondaryWechatBindingCoordinator.kt
+  s_3728bca2519fa8::t_93c60a9d82935c 1-121
+solopi-harness-apk/app/src/main/java/com/alipay/pi/wechat/SecondaryWechatDeviceContactObserver.kt
+  s_3728bca2519fa8::t_86f128666b312d 1-179
+solopi-harness-apk/app/src/main/java/com/alipay/pi/wechat/WechatReplyRules.kt
+  s_3728bca2519fa8::t_3e57892a36c327 1-303
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/ReplayWorkflowPlan.kt
+  s_3728bca2519fa8::t_1f684a67eecba6 1-63
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/SoloPiConfigCatalog.kt
+  s_3728bca2519fa8::t_0ee7202dc3449f 1-54
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/SoloPiWorkflowRouter.kt
+  s_3728bca2519fa8::t_5d67d4b78b0aa9 1-583
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/SoloPiWorkflowUri.kt
+  s_3728bca2519fa8::t_bc0827ef410078 1-84
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/StatusPageTree.kt
+  s_3728bca2519fa8::t_7a8b599594fee2 1-56
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/StressWorkflowRequest.kt
+  s_3728bca2519fa8::t_70c37ff951bfdc 1-51
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentPageCapture.kt
+  s_3728bca2519fa8::t_e3c7004ed9ada7 1-456
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentScreenshotStore.kt
+  s_3728bca2519fa8::t_967cf3c9ae7fc5 1-274
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentSessionState.kt
+  s_3728bca2519fa8::t_6e9b61dd4505a7 1-592
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentTargetContext.kt
+  s_3728bca2519fa8::t_e726130751fba4 1-143
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentTimelineStore.kt
+  s_3728bca2519fa8::t_8df8dd5f52b2e8 1-60
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentUiWaiter.kt
+  s_3728bca2519fa8::t_28197ead61d0d8 1-49
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentVirtualActionGuard.kt
+  s_3728bca2519fa8::t_5f96bc8d358bed 1-86
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentVirtualOcr.kt
+  s_3728bca2519fa8::t_f506c31767310a 1-88
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentVirtualSession.kt
+  s_3728bca2519fa8::t_425cb3b9d584f9 1-75
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentVirtualVisualGuard.kt
+  s_3728bca2519fa8::t_03a58734a92c35 1-126
+solopi-harness-apk/app/src/main/java/com/alipay/pi/workflow/agent/AgentWorkflowCoordinator.kt
+  s_3728bca2519fa8::t_ddd8cfda265854 1-717
+solopi-harness-apk/app/src/main/res/drawable/bg_bubble.xml
+  s_3728bca2519fa8::t_0633a8ef02056a 1-6
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_app_operation.xml
+  s_3728bca2519fa8::t_730428f3bba4cb 1-28
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_assert.xml
+  s_3728bca2519fa8::t_e7c89e5d75b208 1-28
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_back.xml
+  s_3728bca2519fa8::t_24f8b265d78a42 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_cancel.xml
+  s_3728bca2519fa8::t_b4ff8a478193fa 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_check.xml
+  s_3728bca2519fa8::t_106f5c30dc6567 1-27
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_click.xml
+  s_3728bca2519fa8::t_d5061573c793b6 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_click_if_exists.xml
+  s_3728bca2519fa8::t_cc11a4827475d0 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_device_operation.xml
+  s_3728bca2519fa8::t_57e320005b3e59 1-28
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_extra.xml
+  s_3728bca2519fa8::t_43029cb8c6fd36 1-25
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_finish.xml
+  s_3728bca2519fa8::t_3fd4a7656e5708 1-33
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_gesture.xml
+  s_3728bca2519fa8::t_9defb2d6b1828e 1-42
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_handle_alert.xml
+  s_3728bca2519fa8::t_fc5b13e9ccff60 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_home.xml
+  s_3728bca2519fa8::t_6c691b776d4edf 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_input.xml
+  s_3728bca2519fa8::t_ec23727a329c2c 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_logic.xml
+  s_3728bca2519fa8::t_263f56e2ec4b25 1-25
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_long_click.xml
+  s_3728bca2519fa8::t_61b896fcb39930 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_multi_click.xml
+  s_3728bca2519fa8::t_4119c2130a6f81 1-25
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_notification.xml
+  s_3728bca2519fa8::t_fe2171f9b9d1e0 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_pinch_in.xml
+  s_3728bca2519fa8::t_7e54e4fe093686 1-27
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_pinch_out.xml
+  s_3728bca2519fa8::t_cdb12de2e6835e 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_quick_click_2.xml
+  s_3728bca2519fa8::t_eccf2ec4f3544a 1-25
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_scheme.xml
+  s_3728bca2519fa8::t_008df8121576f4 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_screenshot.xml
+  s_3728bca2519fa8::t_ce4f7e155b868f 1-27
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_scroll.xml
+  s_3728bca2519fa8::t_c63f11c2138789 1-25
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_scroll_down.xml
+  s_3728bca2519fa8::t_e1e6392d75893d 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_scroll_left.xml
+  s_3728bca2519fa8::t_6380b8b0d92c69 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_scroll_right.xml
+  s_3728bca2519fa8::t_cdcb6e5b3103ac 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_scroll_up.xml
+  s_3728bca2519fa8::t_88c9624ffedd8a 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_search.xml
+  s_3728bca2519fa8::t_9dccf5891517ac 1-37
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_sleep.xml
+  s_3728bca2519fa8::t_6cc3a435588c8d 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_tasks.xml
+  s_3728bca2519fa8::t_62ce231a360b97 1-24
+solopi-harness-apk/app/src/main/res/drawable/dialog_action_drawable_variable.xml
+  s_3728bca2519fa8::t_3690ed96a7fe24 1-25
+solopi-harness-apk/app/src/main/res/drawable/ic_delete.xml
+  s_3728bca2519fa8::t_9fb37b4e5bb860 1-9
+solopi-harness-apk/app/src/main/res/drawable/ic_edit.xml
+  s_3728bca2519fa8::t_ced7e27d0cce3c 1-15
+solopi-harness-apk/app/src/main/res/drawable/ic_skill_settings.xml
+  s_3728bca2519fa8::t_a36272d484d91b 1-9
+solopi-harness-apk/app/src/main/res/drawable/solopi_close_icon.xml
+  s_3728bca2519fa8::t_60b75e8f554d5b 1-24
+solopi-harness-apk/app/src/main/res/drawable/solopi_float.xml
+  s_3728bca2519fa8::t_1cdf21b34df40f 1-38
+solopi-harness-apk/app/src/main/res/drawable/solopi_home_icon.xml
+  s_3728bca2519fa8::t_9ea5af8b0a110b 1-24
+solopi-harness-apk/app/src/main/res/drawable/solopi_recording_icon.xml
+  s_3728bca2519fa8::t_4d38e19b1305fa 1-24
+solopi-harness-apk/app/src/main/res/drawable/solopi_running.xml
+  s_3728bca2519fa8::t_c910cd52a64db5 1-38
+solopi-harness-apk/app/src/main/res/drawable/solopi_start_icon.xml
+  s_3728bca2519fa8::t_7297b4a0294320 1-24
+solopi-harness-apk/app/src/main/res/layout/activity_main.xml
+  s_3728bca2519fa8::t_695337653827d2 1-56
+solopi-harness-apk/app/src/main/res/layout/activity_mcp_server_list.xml
+  s_3728bca2519fa8::t_fdbcfb996dcafd 1-88
+solopi-harness-apk/app/src/main/res/layout/activity_model_config.xml
+  s_3728bca2519fa8::t_bbee37a82dc004 1-33
+solopi-harness-apk/app/src/main/res/layout/activity_settings.xml
+  s_3728bca2519fa8::t_436a3523ade15e 1-502
+solopi-harness-apk/app/src/main/res/layout/activity_skill_list.xml
+  s_3728bca2519fa8::t_c2f55630958141 1-56
+solopi-harness-apk/app/src/main/res/layout/item_chat_message.xml
+  s_3728bca2519fa8::t_3509e53ca11007 1-25
+solopi-harness-apk/app/src/main/res/menu/main_menu.xml
+  s_3728bca2519fa8::t_c670ce5c105922 1-9
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/agent_integrated_settings_strings.xml
+  s_3728bca2519fa8::t_89a1bfad4e8b22 1-5
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/agent_rule_strings.xml
+  s_3728bca2519fa8::t_d5d9be81883585 1-15
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/app_language_strings.xml
+  s_3728bca2519fa8::t_c7abe5e2601d69 1-81
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/app_traffic_strings.xml
+  s_3728bca2519fa8::t_18f3c553c303f6 1-18
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/chat_memory_strings.xml
+  s_3728bca2519fa8::t_485277c32d46ee 1-25
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/daily_notification_strings.xml
+  s_3728bca2519fa8::t_c12617d7139bec 1-37
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/drawer_strings.xml
+  s_3728bca2519fa8::t_35997322b9336c 1-9
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/live_control_strings.xml
+  s_3728bca2519fa8::t_8c8026d43ceb60 1-56
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/messaging_strings.xml
+  s_3728bca2519fa8::t_ca09d2d7a82c60 1-33
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/model_setup_strings.xml
+  s_3728bca2519fa8::t_c0a704ac42b1b6 1-55
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/performance_scope_strings.xml
+  s_3728bca2519fa8::t_ece73df30b38c0 1-47
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/performance_workflow_strings.xml
+  s_3728bca2519fa8::t_95dcf7a6e0734f 1-49
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/record_target_strings.xml
+  s_3728bca2519fa8::t_e6f99d2a422b95 1-137
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/secondary_display_preview_strings.xml
+  s_3728bca2519fa8::t_4ab74d793e3ee6 1-26
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/strings.xml
+  s_3728bca2519fa8::t_3998db819ba712 1-810
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/takeover_strings.xml
+  s_3728bca2519fa8::t_95a75006b0c1ba 1-18
+solopi-harness-apk/app/src/main/res/values-b+zh+Hant/wechat_reply_strings.xml
+  s_3728bca2519fa8::t_8db0fe7dca5114 1-71
+solopi-harness-apk/app/src/main/res/values-en/agent_integrated_settings_strings.xml
+  s_3728bca2519fa8::t_fd3043f067047d 1-5
+solopi-harness-apk/app/src/main/res/values-en/agent_rule_strings.xml
+  s_3728bca2519fa8::t_b72d61198aff33 1-15
+solopi-harness-apk/app/src/main/res/values-en/app_language_strings.xml
+  s_3728bca2519fa8::t_bc01dccd76e81e 1-81
+solopi-harness-apk/app/src/main/res/values-en/app_traffic_strings.xml
+  s_3728bca2519fa8::t_f606c8990a4060 1-18
+solopi-harness-apk/app/src/main/res/values-en/chat_memory_strings.xml
+  s_3728bca2519fa8::t_0c580af274886d 1-25
+solopi-harness-apk/app/src/main/res/values-en/daily_notification_strings.xml
+  s_3728bca2519fa8::t_74ebc3c83c45ff 1-37
+solopi-harness-apk/app/src/main/res/values-en/drawer_strings.xml
+  s_3728bca2519fa8::t_4309ab83956123 1-9
+solopi-harness-apk/app/src/main/res/values-en/live_control_strings.xml
+  s_3728bca2519fa8::t_9d8f409d6a0f3b 1-56
+solopi-harness-apk/app/src/main/res/values-en/messaging_strings.xml
+  s_3728bca2519fa8::t_1604b3e5c10af6 1-33
+solopi-harness-apk/app/src/main/res/values-en/model_setup_strings.xml
+  s_3728bca2519fa8::t_a68896f7c1dbaf 1-55
+solopi-harness-apk/app/src/main/res/values-en/performance_scope_strings.xml
+  s_3728bca2519fa8::t_496a22b70938a8 1-47
+solopi-harness-apk/app/src/main/res/values-en/performance_workflow_strings.xml
+  s_3728bca2519fa8::t_7099e4bbb65ebb 1-49
+solopi-harness-apk/app/src/main/res/values-en/record_target_strings.xml
+  s_3728bca2519fa8::t_ae7fbd87fbbe7a 1-137
+solopi-harness-apk/app/src/main/res/values-en/secondary_display_preview_strings.xml
+  s_3728bca2519fa8::t_56476e7642b8dd 1-26
+solopi-harness-apk/app/src/main/res/values-en/strings.xml
+  s_3728bca2519fa8::t_c874b089e4bea6 1-782
+solopi-harness-apk/app/src/main/res/values-en/takeover_strings.xml
+  s_3728bca2519fa8::t_4da7235c8061ac 1-18
+solopi-harness-apk/app/src/main/res/values-en/wechat_reply_strings.xml
+  s_3728bca2519fa8::t_ebe4af442a9638 1-71
+solopi-harness-apk/app/src/main/res/values/agent_integrated_settings_strings.xml
+  s_3728bca2519fa8::t_4cad503a96f3b3 1-5
+solopi-harness-apk/app/src/main/res/values/agent_rule_strings.xml
+  s_3728bca2519fa8::t_34aa9e708d1fde 1-15
+solopi-harness-apk/app/src/main/res/values/app_language_strings.xml
+  s_3728bca2519fa8::t_3368d9649225e1 1-81
+solopi-harness-apk/app/src/main/res/values/app_traffic_strings.xml
+  s_3728bca2519fa8::t_85155d2ed3d074 1-18
+solopi-harness-apk/app/src/main/res/values/chat_memory_strings.xml
+  s_3728bca2519fa8::t_8e7f80ae065155 1-25
+solopi-harness-apk/app/src/main/res/values/colors.xml
+  s_3728bca2519fa8::t_65b04b8926ff55 1-11
+solopi-harness-apk/app/src/main/res/values/daily_notification_strings.xml
+  s_3728bca2519fa8::t_e84b7882ac10bf 1-37
+solopi-harness-apk/app/src/main/res/values/drawer_strings.xml
+  s_3728bca2519fa8::t_7ec5f227a14f6f 1-9
+solopi-harness-apk/app/src/main/res/values/live_control_strings.xml
+  s_3728bca2519fa8::t_7727d1afdc7149 1-56
+solopi-harness-apk/app/src/main/res/values/messaging_strings.xml
+  s_3728bca2519fa8::t_fbed78d1414969 1-33
+solopi-harness-apk/app/src/main/res/values/model_setup_strings.xml
+  s_3728bca2519fa8::t_18ff87686a3399 1-55
+solopi-harness-apk/app/src/main/res/values/performance_scope_strings.xml
+  s_3728bca2519fa8::t_c8a3a5422fd343 1-47
+solopi-harness-apk/app/src/main/res/values/performance_workflow_strings.xml
+  s_3728bca2519fa8::t_423986c92fcc8d 1-49
+solopi-harness-apk/app/src/main/res/values/record_target_strings.xml
+  s_3728bca2519fa8::t_7c8f659d524b7a 1-137
+solopi-harness-apk/app/src/main/res/values/secondary_display_preview_strings.xml
+  s_3728bca2519fa8::t_dfd9e1362794a6 1-26
+solopi-harness-apk/app/src/main/res/values/strings.xml
+  s_3728bca2519fa8::t_140e9e76acddc4 1-810
+solopi-harness-apk/app/src/main/res/values/takeover_strings.xml
+  s_3728bca2519fa8::t_0f92f2d9c032ea 1-18
+solopi-harness-apk/app/src/main/res/values/themes.xml
+  s_3728bca2519fa8::t_0ddaf98a334a36 1-14
+solopi-harness-apk/app/src/main/res/values/wechat_reply_strings.xml
+  s_3728bca2519fa8::t_70c893ce84c8cc 1-71
+solopi-harness-apk/app/src/main/res/xml/accessibility_service_config.xml
+  s_3728bca2519fa8::t_6fe242376b38cc 1-10
+solopi-harness-apk/app/src/main/res/xml/backup_rules.xml
+  s_3728bca2519fa8::t_6faf3661ea8ebd 1-6
+solopi-harness-apk/app/src/main/res/xml/data_extraction_rules.xml
+  s_3728bca2519fa8::t_c6c77e65b8de2b 1-13
+solopi-harness-apk/app/src/main/res/xml/legacy_replay_input_method.xml
+  s_3728bca2519fa8::t_279ee7d9c1c739 1-2
+solopi-harness-apk/app/src/main/res/xml/locales_config.xml
+  s_3728bca2519fa8::t_b9bdd9dee10e28 1-6
+solopi-harness-apk/app/src/main/res/xml/network_security_config.xml
+  s_3728bca2519fa8::t_f0a95fc289b0a6 1-13
+solopi-harness-apk/app/src/release/AndroidManifest.xml
+  s_3728bca2519fa8::t_4600b159c1ab2b 1-9
+solopi-harness-apk/app/src/test/java/com/alipay/pi/a2a/A2ASecurityPolicyTest.kt
+  s_3728bca2519fa8::t_5c673097d79e6e 1-146
+solopi-harness-apk/app/src/test/java/com/alipay/pi/agent/AgentTextReplyServiceTest.kt
+  s_3728bca2519fa8::t_56ed08853ecf6e 1-98
+solopi-harness-apk/app/src/test/java/com/alipay/pi/cli/CliProtocolTest.kt
+  s_3728bca2519fa8::t_e1b88efd9dbbb7 1-60
+solopi-harness-apk/app/src/test/java/com/alipay/pi/cli/HarnessEvidenceProviderPathTest.kt
+  s_3728bca2519fa8::t_d4f71cd6b87a2b 1-47
+solopi-harness-apk/app/src/test/java/com/alipay/pi/cli/HarnessEvidenceSanitizerTest.kt
+  s_3728bca2519fa8::t_a968ecc07ad51d 1-52
+solopi-harness-apk/app/src/test/java/com/alipay/pi/compat/SoloPiCompatibilityCatalogTest.kt
+  s_3728bca2519fa8::t_d4532b6e489cd6 1-46
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/model/AdbEndpointTest.kt
+  s_3728bca2519fa8::t_9931b68d2600a2 1-21
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/model/GlobalReplayParametersTest.kt
+  s_3728bca2519fa8::t_57b44797200acb 1-40
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/model/ScreenRecordingConfigTest.kt
+  s_3728bca2519fa8::t_f4bf9059a833a3 1-27
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/model/SoloPiSettingsTest.kt
+  s_3728bca2519fa8::t_9243f97795e380 1-51
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/repository/AssistantToolSummaryTest.kt
+  s_3728bca2519fa8::t_a795f2b5ca8d36 1-28
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/repository/ChatToolStreamTest.kt
+  s_3728bca2519fa8::t_0c59581aee33d9 1-206
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/repository/ContextPrunerTest.kt
+  s_3728bca2519fa8::t_31d5c7dc3f1250 1-203
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/repository/ModelProviderSetupTest.kt
+  s_3728bca2519fa8::t_a37abd60a6dc71 1-146
+solopi-harness-apk/app/src/test/java/com/alipay/pi/data/repository/ToolScreenshotBudgeterTest.kt
+  s_3728bca2519fa8::t_78554964746d2b 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/memory/LocalKnowledgeRepositoryTest.kt
+  s_3728bca2519fa8::t_9d57c57cd80092 1-101
+solopi-harness-apk/app/src/test/java/com/alipay/pi/memory/MemoryAgentIsolationTest.kt
+  s_3728bca2519fa8::t_9a4ee8332f199f 1-179
+solopi-harness-apk/app/src/test/java/com/alipay/pi/memory/MemoryContextFormatterTest.kt
+  s_3728bca2519fa8::t_3dd7128e5e9b9b 1-100
+solopi-harness-apk/app/src/test/java/com/alipay/pi/memory/MemorySearchIndexTest.kt
+  s_3728bca2519fa8::t_ec271f646c6fd8 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/memory/MemoryWriteRulesTest.kt
+  s_3728bca2519fa8::t_77cf075ee2a890 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/notificationdaily/DailyNotificationEventTrackerTest.kt
+  s_3728bca2519fa8::t_f79d56c25c7087 1-25
+solopi-harness-apk/app/src/test/java/com/alipay/pi/notificationdaily/DailySummaryTest.kt
+  s_3728bca2519fa8::t_3c65c8a2629ae6 1-46
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/GeneratedCodeSupportTest.kt
+  s_3728bca2519fa8::t_b98efcea956bd3 1-35
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/PhoneActionSupportTest.kt
+  s_3728bca2519fa8::t_832a724fad07eb 1-133
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/SecondaryConnectionInputTest.kt
+  s_3728bca2519fa8::t_bbe66cb920b372 1-155
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/SecondaryTextInputPolicyTest.kt
+  s_3728bca2519fa8::t_e1a8499069931d 1-134
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/ShellArgumentTest.kt
+  s_3728bca2519fa8::t_0b11aa015b8f86 1-27
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/TimedScreenshotCallbackTest.kt
+  s_3728bca2519fa8::t_4edfd220c64dc2 1-40
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/ToastEventTrackerTest.kt
+  s_3728bca2519fa8::t_c9bd0e2e788357 1-42
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/UiClickMatcherTest.kt
+  s_3728bca2519fa8::t_349ae03da13c5e 1-94
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/UiLocatorHierarchyTest.kt
+  s_3728bca2519fa8::t_f7a8c5f66ae5ef 1-388
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/UiTreeBudgetTest.kt
+  s_3728bca2519fa8::t_15e686dc87dfe2 1-30
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/accessibility/UiTreeExtractionTest.kt
+  s_3728bca2519fa8::t_22f5989d184689 1-18
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/adb/AdbManagerTest.kt
+  s_3728bca2519fa8::t_5acde8ec9d0af5 1-26
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/adb/AdbReconnectPreferenceTest.kt
+  s_3728bca2519fa8::t_221b88eab96a4c 1-36
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/adb/OpenOwnedResourceTest.kt
+  s_3728bca2519fa8::t_630f6e6025ddef 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/adb/SystemPermissionTargetTest.kt
+  s_3728bca2519fa8::t_e38c933a36f7c7 1-33
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/display/BackgroundTaskPolicyTest.kt
+  s_3728bca2519fa8::t_23d6b382590bae 1-54
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/display/DisplayControlContextTest.kt
+  s_3728bca2519fa8::t_374075c65bbeab 1-244
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/display/FrameInvalidationBarrierTest.kt
+  s_3728bca2519fa8::t_346873ba20f82d 1-38
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/display/PreviewFrameGeometryTest.kt
+  s_3728bca2519fa8::t_0b434bd503974f 1-13
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/display/SecondaryClipboardPolicyTest.kt
+  s_3728bca2519fa8::t_241498f86d0fc3 1-19
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/display/SecondaryDisplayFocusModeTest.kt
+  s_3728bca2519fa8::t_6e126104b81729 1-17
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/notification/AgentNotificationWakeTest.kt
+  s_3728bca2519fa8::t_46c29d91570ac1 1-31
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/notification/SecondaryWechatNotificationSelectionTest.kt
+  s_3728bca2519fa8::t_3759c084da6525 1-125
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/notification/SecondaryWechatNotificationTrackerTest.kt
+  s_3728bca2519fa8::t_5e522eb7fad464 1-110
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/notification/SecondaryWechatReplyRunnerTest.kt
+  s_3728bca2519fa8::t_78da39657752c3 1-207
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/notification/WeChatMessageSelectionTest.kt
+  s_3728bca2519fa8::t_ded1ddf05a38d3 1-67
+solopi-harness-apk/app/src/test/java/com/alipay/pi/service/notification/WechatReplyHistoryTest.kt
+  s_3728bca2519fa8::t_a7a273f948530a 1-46
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/CodeSandboxTest.kt
+  s_3728bca2519fa8::t_576dc203b3cecd 1-20
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/CustomSkillTest.kt
+  s_3728bca2519fa8::t_a28b6e3f59e809 1-76
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/SkillCatalogTest.kt
+  s_3728bca2519fa8::t_d529b5aa8bea3d 1-68
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/SkillScriptPathsTest.kt
+  s_3728bca2519fa8::t_38f966fe1dea21 1-37
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/ToolApprovalPolicyTest.kt
+  s_3728bca2519fa8::t_1c2e7052b45f4a 1-117
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/AgentConfigSkillTest.kt
+  s_3728bca2519fa8::t_df9ebffcd111b4 1-46
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/CoordinateInputDiagnosticTest.kt
+  s_3728bca2519fa8::t_7a194f02d9a296 1-56
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/OcrRegionTest.kt
+  s_3728bca2519fa8::t_3a70361009a55a 1-28
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/OcrScreenRetryTest.kt
+  s_3728bca2519fa8::t_b8f943057b7cc2 1-80
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/PerformanceSessionStateTest.kt
+  s_3728bca2519fa8::t_362cfb4327ae3e 1-23
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/PermissionAlertRetryTest.kt
+  s_3728bca2519fa8::t_afc86c916706a9 1-50
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/PermissionWindowIdentityTest.kt
+  s_3728bca2519fa8::t_68821b4ab555dc 1-14
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/PrimaryInputGateTest.kt
+  s_3728bca2519fa8::t_0e5d56eeac02b8 1-29
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/ScreenRecordingOutcomeTest.kt
+  s_3728bca2519fa8::t_b8871facb10d0d 1-26
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/ScreenshotCoordinatesTest.kt
+  s_3728bca2519fa8::t_f91c519721f653 1-159
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/ScreenshotTreeObservationTest.kt
+  s_3728bca2519fa8::t_2b7036848ec34a 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/SecondaryDisplaySkillTest.kt
+  s_3728bca2519fa8::t_81c6b49f0cf783 1-108
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/SecondaryDisplayToolPolicyTest.kt
+  s_3728bca2519fa8::t_1533ead85a9581 1-33
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/SecondaryPostActionObservationTest.kt
+  s_3728bca2519fa8::t_b6e4dc5094372b 1-44
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/SecondaryWechatDraftAdoptionTest.kt
+  s_3728bca2519fa8::t_1000aa2ba8b547 1-39
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/SecondaryWechatFocusPolicyTest.kt
+  s_3728bca2519fa8::t_2384d5c7ea4142 1-59
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/SecondaryWechatSendTransactionTest.kt
+  s_3728bca2519fa8::t_b7d10fdf1ba1aa 1-125
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/TestCaseSelectionTest.kt
+  s_3728bca2519fa8::t_83def3b1c909ba 1-49
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/UnseenTextObservationTest.kt
+  s_3728bca2519fa8::t_7ea18f705e2913 1-98
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/VisibleWechatObservationResponseTest.kt
+  s_3728bca2519fa8::t_56880a22483ace 1-70
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/WaitDurationTest.kt
+  s_3728bca2519fa8::t_0c9965688301bc 1-20
+solopi-harness-apk/app/src/test/java/com/alipay/pi/skill/builtin/WechatReplySetupSkillTest.kt
+  s_3728bca2519fa8::t_d7cbc10f014bb3 1-139
+solopi-harness-apk/app/src/test/java/com/alipay/pi/termux/RuntimeArtifactManifestTest.kt
+  s_3728bca2519fa8::t_a3072cee815f0e 1-293
+solopi-harness-apk/app/src/test/java/com/alipay/pi/termux/RuntimeSlotManagerTest.kt
+  s_3728bca2519fa8::t_f9764f6182d282 1-107
+solopi-harness-apk/app/src/test/java/com/alipay/pi/termux/RuntimeStoragePolicyTest.kt
+  s_3728bca2519fa8::t_cc0f7c176dc14c 1-136
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/AppUidRealtimeReaderTest.kt
+  s_3728bca2519fa8::t_8259e100cb15f3 1-15
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/AppUidTrafficStateTest.kt
+  s_3728bca2519fa8::t_5025a2beeca402 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/AsyncTrafficQueryTest.kt
+  s_3728bca2519fa8::t_08848325bb72db 1-56
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/BatchGestureSubmissionGateTest.kt
+  s_3728bca2519fa8::t_2b3790031c54d0 1-52
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/CpuThermalProbeTest.kt
+  s_3728bca2519fa8::t_cc3aa893348f3e 1-18
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/DetachedGestureTransportTest.kt
+  s_3728bca2519fa8::t_37f1b3b7bc5df1 1-17
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/DirectRecordingCoordinatorTest.kt
+  s_3728bca2519fa8::t_c12bd15df67019 1-438
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/EvidenceStorageTest.kt
+  s_3728bca2519fa8::t_3864bd258b9659 1-108
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/FocusedInputSnapshotTest.kt
+  s_3728bca2519fa8::t_2889be34f87187 1-43
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/FrameDifferenceDetectorTest.kt
+  s_3728bca2519fa8::t_419ecd9fda95be 1-83
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/HarnessAdbConnectCoordinatorTest.kt
+  s_3728bca2519fa8::t_48f25d597baf63 1-95
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ImageTemplateStepFactoryTest.kt
+  s_3728bca2519fa8::t_accfcd5f8de3f8 1-93
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ImeVisibilityProbeTest.kt
+  s_3728bca2519fa8::t_355ce49c12301d 1-16
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ImportJsonDepthTest.kt
+  s_3728bca2519fa8::t_5093b0aa39647f 1-15
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyAdbTextPolicyTest.kt
+  s_3728bca2519fa8::t_712dd2075932f4 1-31
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyHistoryDeleteTest.kt
+  s_3728bca2519fa8::t_77a6347344db51 1-29
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyHistoryFormatTest.kt
+  s_3728bca2519fa8::t_2fd011bebb02e8 1-28
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyMetricRunnerTest.kt
+  s_3728bca2519fa8::t_758b3e55efc91e 1-85
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyMetricScheduleTest.kt
+  s_3728bca2519fa8::t_250e031fba9f64 1-46
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyPerformanceChartTest.kt
+  s_3728bca2519fa8::t_533325d3622f07 1-94
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyScreenshotNameTest.kt
+  s_3728bca2519fa8::t_9585374f311304 1-19
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyScreenshotReplaceTest.kt
+  s_3728bca2519fa8::t_341ea140457f93 1-138
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacyScrollDirectionTrackerTest.kt
+  s_3728bca2519fa8::t_584c9771b4d410 1-38
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacySoloPiCryptoTest.kt
+  s_3728bca2519fa8::t_a0d0628211072d 1-20
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacySoloPiNodeAssertionTest.kt
+  s_3728bca2519fa8::t_15766c7b0d7175 1-19
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LegacySourceMetadataTest.kt
+  s_3728bca2519fa8::t_e7f8c1718a217d 1-29
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveInputSessionTest.kt
+  s_3728bca2519fa8::t_0439567bbdce99 1-139
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiFrameGuardTest.kt
+  s_3728bca2519fa8::t_c7a10f6350bcfc 1-58
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiIngressTest.kt
+  s_3728bca2519fa8::t_d93a7ea1cb14bc 1-98
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiInputSessionTest.kt
+  s_3728bca2519fa8::t_33c2ebc31566e7 1-48
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiMoveCoalescerTest.kt
+  s_3728bca2519fa8::t_4011068dd0a93c 1-109
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiPointerTrackerTest.kt
+  s_3728bca2519fa8::t_5f043116a2870d 1-68
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiProtocolTest.kt
+  s_3728bca2519fa8::t_4873a97c5e36ba 1-35
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiTouchEventStreamTest.kt
+  s_3728bca2519fa8::t_1fa15b92e23414 1-111
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiTouchFanoutTest.kt
+  s_3728bca2519fa8::t_f10b3d43f8e84f 1-194
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveMultiTouchFrameParserTest.kt
+  s_3728bca2519fa8::t_516813c203ea2b 1-112
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveTouchEventStreamTest.kt
+  s_3728bca2519fa8::t_bc282e24c0e3bc 1-54
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveTouchFanoutTest.kt
+  s_3728bca2519fa8::t_7e058900a35367 1-171
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveTouchMapperTest.kt
+  s_3728bca2519fa8::t_7231fce9f701e1 1-22
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LiveTouchParserTest.kt
+  s_3728bca2519fa8::t_a8b0e74269284d 1-215
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalBatchGestureReplayTest.kt
+  s_3728bca2519fa8::t_6510122b403713 1-14
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalGesturePlanReceiverTest.kt
+  s_3728bca2519fa8::t_ea6b8109aed202 1-34
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalGestureReplayTest.kt
+  s_3728bca2519fa8::t_00f531a94b944c 1-81
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalGestureScheduleExecutorTest.kt
+  s_3728bca2519fa8::t_b4c2ac69f630bf 1-97
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalGestureScheduleTest.kt
+  s_3728bca2519fa8::t_e514494366ac13 1-48
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalImageMatcherTest.kt
+  s_3728bca2519fa8::t_af68bbcf8e1b88 1-234
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalMultiTapScheduleTest.kt
+  s_3728bca2519fa8::t_0f7dc1017ee77c 1-80
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/LocalMultiTouchPlanReceiverTest.kt
+  s_3728bca2519fa8::t_ccfe9d7474346a 1-30
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ManualResponseMarkerTest.kt
+  s_3728bca2519fa8::t_1f690526670974 1-24
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/NamespaceWlanTrafficTest.kt
+  s_3728bca2519fa8::t_cb9029ab440122 1-32
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/NetworkRestrictionControllerTest.kt
+  s_3728bca2519fa8::t_cd764b5c3a0d12 1-316
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/NetworkRestrictionServiceTest.kt
+  s_3728bca2519fa8::t_927e47ffe319cb 1-41
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceCollectorTest.kt
+  s_3728bca2519fa8::t_8029dbfe0b86b9 1-470
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceCounterAggregationTest.kt
+  s_3728bca2519fa8::t_95b460eb7e7b1c 1-35
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceCsvArchiveTest.kt
+  s_3728bca2519fa8::t_90496e7e5c9d2f 1-270
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceDisplayValuesTest.kt
+  s_3728bca2519fa8::t_c7f5e00e22c41d 1-115
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceLiveResetStatsTest.kt
+  s_3728bca2519fa8::t_e6a07fa152613a 1-51
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceMetricCommitGatesTest.kt
+  s_3728bca2519fa8::t_494f7c3585122a 1-48
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceResetSegmentsTest.kt
+  s_3728bca2519fa8::t_803a87138903e3 1-59
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceResourceCleanupTest.kt
+  s_3728bca2519fa8::t_50e84a591fe747 1-25
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceSessionUploaderTest.kt
+  s_3728bca2519fa8::t_d3bf08f10f3ba2 1-29
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PerformanceStressControllerTest.kt
+  s_3728bca2519fa8::t_90df021ada7921 1-85
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PersistentSummaryCacheTest.kt
+  s_3728bca2519fa8::t_bbbf56dc293884 1-39
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/PhoneActionLeaseTest.kt
+  s_3728bca2519fa8::t_d2b782ed9d3621 1-126
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawMultiTouchCaptureTest.kt
+  s_3728bca2519fa8::t_e1cfc74a47dd6b 1-49
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchCoordinateMapperTest.kt
+  s_3728bca2519fa8::t_aa1015b9b4d609 1-110
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchDeviceDiscoveryTest.kt
+  s_3728bca2519fa8::t_f17b762bea7c6c 1-83
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchDeviceProbeTest.kt
+  s_3728bca2519fa8::t_9efc56e523e3e1 1-12
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchEventStreamTest.kt
+  s_3728bca2519fa8::t_8724990d02b640 1-109
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchParserTest.kt
+  s_3728bca2519fa8::t_417f7df5fb5a47 1-291
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchStepFactoryTest.kt
+  s_3728bca2519fa8::t_67a3f0a382937c 1-56
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchTimelineTest.kt
+  s_3728bca2519fa8::t_6485666ec5ae0a 1-23
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchTypeAAdapterTest.kt
+  s_3728bca2519fa8::t_1845fa96a42ffe 1-73
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RawTouchWindowGuardTest.kt
+  s_3728bca2519fa8::t_43f8882b52b858 1-32
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordedDisplayMapperTest.kt
+  s_3728bca2519fa8::t_62e6d47adba3aa 1-82
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordedMultiTouchCodecTest.kt
+  s_3728bca2519fa8::t_edebe07afdd3fb 1-35
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordedMultiTouchCollectorTest.kt
+  s_3728bca2519fa8::t_e7c1096574a493 1-55
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordedMultiTouchExecutorTest.kt
+  s_3728bca2519fa8::t_967635299cba4a 1-54
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordedMultiTouchScheduleTest.kt
+  s_3728bca2519fa8::t_12dea47f22a510 1-44
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordingAssertionStepFactoryTest.kt
+  s_3728bca2519fa8::t_b9172127ace99f 1-58
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordingManualActionGateTest.kt
+  s_3728bca2519fa8::t_e1f5411d452067 1-43
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordingNodeSelectionPolicyTest.kt
+  s_3728bca2519fa8::t_304b16d2cff98d 1-83
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordingNodeVariableStepFactoryTest.kt
+  s_3728bca2519fa8::t_4d99ad9fdfeebe 1-56
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RecordingVariableStepFactoryTest.kt
+  s_3728bca2519fa8::t_2868f1d57b0052 1-33
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayAttemptTraceTest.kt
+  s_3728bca2519fa8::t_5be0e188828d5f 1-27
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayControlFlowTest.kt
+  s_3728bca2519fa8::t_4ae8089c4927b3 1-89
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayOptionsTest.kt
+  s_3728bca2519fa8::t_2e4f62a9035b98 1-507
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayParameterSetsTest.kt
+  s_3728bca2519fa8::t_1b41ca7ea55c6b 1-60
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayRemoteParameterLoaderTest.kt
+  s_3728bca2519fa8::t_6dbeb6127501fb 1-154
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayRuntimeInterpreterTest.kt
+  s_3728bca2519fa8::t_a3fb27bce1d596 1-1011
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ReplayTaskPolicyTest.kt
+  s_3728bca2519fa8::t_6c70788d6bbea1 1-65
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ResponseTimeTrackerTest.kt
+  s_3728bca2519fa8::t_7f86e47c87910c 1-103
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/RetentionFileCleanerTest.kt
+  s_3728bca2519fa8::t_3cee9a9a16d604 1-35
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ScanSessionGateTest.kt
+  s_3728bca2519fa8::t_2355e0f7a44c80 1-114
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ScannedResultStepFactoryTest.kt
+  s_3728bca2519fa8::t_e5251f8dfc6c21 1-82
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ScreenConsentLeaseTest.kt
+  s_3728bca2519fa8::t_19a3add9b73e96 1-56
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ScreenRecordingUploaderTest.kt
+  s_3728bca2519fa8::t_2b6f86fdc5ef23 1-24
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/ScreenshotVerdictParserTest.kt
+  s_3728bca2519fa8::t_af3933f783d7e1 1-25
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/SoloPiCaseConverterTest.kt
+  s_3728bca2519fa8::t_9e3dbbfdc0230e 1-1251
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/StressSessionGateTest.kt
+  s_3728bca2519fa8::t_65c67a15d80764 1-38
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/TestAssertionEvaluatorTest.kt
+  s_3728bca2519fa8::t_ffd8826dca030a 1-32
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/TestCaseParameterConfigsTest.kt
+  s_3728bca2519fa8::t_71edde1967b2f8 1-139
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/TestExecutionEngineToolResultTest.kt
+  s_3728bca2519fa8::t_f5e227624f72cb 1-86
+solopi-harness-apk/app/src/test/java/com/alipay/pi/testing/TestOperationGateTest.kt
+  s_3728bca2519fa8::t_1935d724660100 1-210
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/MainActivityTest.kt
+  s_3728bca2519fa8::t_dba61e8570909d 1-39
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/PendingChatMessagesViewModelTest.kt
+  s_3728bca2519fa8::t_62109edca7856b 1-33
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/AgentTurnBudgetTest.kt
+  s_3728bca2519fa8::t_815331720f7ff5 1-19
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/ChatSecondaryDisplayModeTest.kt
+  s_3728bca2519fa8::t_5e251b33a01de9 1-24
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/InterruptedToolCallsTest.kt
+  s_3728bca2519fa8::t_31b6fa10ad0583 1-33
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/LeakedModelToolCallTest.kt
+  s_3728bca2519fa8::t_83203d88a1d767 1-23
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/ModelToolCallBatchTest.kt
+  s_3728bca2519fa8::t_98191cba842396 1-90
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryDisplayPromptTest.kt
+  s_3728bca2519fa8::t_7ce63cad84b1d2 1-40
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryOcrLoopGuardTest.kt
+  s_3728bca2519fa8::t_27a1d68e3b3591 1-600
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryReviewCoordinatorTest.kt
+  s_3728bca2519fa8::t_5f4ae4fdaf87e8 1-272
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryReviewWindowPolicyTest.kt
+  s_3728bca2519fa8::t_90fe4a1cd344dc 1-64
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryTakeoverTest.kt
+  s_3728bca2519fa8::t_edf7047b4a806f 1-121
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryWechatOcrPolicyTest.kt
+  s_3728bca2519fa8::t_5eb2596c2c5710 1-202
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryWechatReplyEvidenceTest.kt
+  s_3728bca2519fa8::t_186893e8c8a42e 1-257
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/SecondaryWechatUserIntentTest.kt
+  s_3728bca2519fa8::t_301957ebae33b6 1-106
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/VisibleWechatRowsTest.kt
+  s_3728bca2519fa8::t_07f8ec32c96a2c 1-145
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/chat/WechatComposerGeometryTest.kt
+  s_3728bca2519fa8::t_ee2247e7a0ddd4 1-106
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/live/LiveFailureMessageTest.kt
+  s_3728bca2519fa8::t_56b6e1131bd1cb 1-25
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/performance/NetworkRestorationConfirmationTest.kt
+  s_3728bca2519fa8::t_774a5cd5c1ec17 1-22
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/performance/PerformanceSelectionTest.kt
+  s_3728bca2519fa8::t_2c631d93541127 1-97
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/record/DraftArgumentSummaryTest.kt
+  s_3728bca2519fa8::t_1d4d3c98eac0f0 1-23
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/scanner/LumaFrameTest.kt
+  s_3728bca2519fa8::t_f735fe2a4554e8 1-97
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/settings/AgentOrphanRulesTest.kt
+  s_3728bca2519fa8::t_13654c2cfa8d8a 1-25
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/settings/WechatReplySettingsTest.kt
+  s_3728bca2519fa8::t_1bafe083bd4d57 1-17
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/test/ArgumentTextLimitTest.kt
+  s_3728bca2519fa8::t_5fd275b4f1fdb6 1-16
+solopi-harness-apk/app/src/test/java/com/alipay/pi/ui/test/chart/PerformanceLineChartTest.kt
+  s_3728bca2519fa8::t_cd0120b847b506 1-269
+solopi-harness-apk/app/src/test/java/com/alipay/pi/wechat/SecondaryWechatBindingCoordinatorTest.kt
+  s_3728bca2519fa8::t_75d60567e1b4c5 1-77
+solopi-harness-apk/app/src/test/java/com/alipay/pi/wechat/SecondaryWechatProfileEvidenceTest.kt
+  s_3728bca2519fa8::t_698b34b18c667a 1-85
+solopi-harness-apk/app/src/test/java/com/alipay/pi/wechat/WechatReplyRulesTest.kt
+  s_3728bca2519fa8::t_98f36dfe23b513 1-94
+solopi-harness-apk/app/src/test/java/com/alipay/pi/wechat/WechatReplyStatusTest.kt
+  s_3728bca2519fa8::t_6d9da9e0f8a1fe 1-38
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/PerformanceWorkflowStateTest.kt
+  s_3728bca2519fa8::t_df532264696d12 1-27
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/ReplayWorkflowPlanTest.kt
+  s_3728bca2519fa8::t_0854eb405cf45a 1-69
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/SoloPiConfigCatalogTest.kt
+  s_3728bca2519fa8::t_dec41c116f7abd 1-67
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/SoloPiWorkflowResultSerializationTest.kt
+  s_3728bca2519fa8::t_b0106d76118fc9 1-21
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/SoloPiWorkflowUriTest.kt
+  s_3728bca2519fa8::t_45e56f22d6012a 1-78
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/StressWorkflowRequestTest.kt
+  s_3728bca2519fa8::t_d1985e05ec9461 1-36
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentScreenshotPathTest.kt
+  s_3728bca2519fa8::t_d497ac8b87a9d0 1-30
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentSessionStateTest.kt
+  s_3728bca2519fa8::t_95cc0e6fc09e94 1-344
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentTargetContextTest.kt
+  s_3728bca2519fa8::t_f9bdc0b8bb4e87 1-193
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentTimelineStoreTest.kt
+  s_3728bca2519fa8::t_80db2bedc0bc03 1-89
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentUiWaiterTest.kt
+  s_3728bca2519fa8::t_4334fb4fb85715 1-75
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentVirtualActionGuardTest.kt
+  s_3728bca2519fa8::t_e80d5b5e1eadaf 1-68
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentVirtualVisualGuardTest.kt
+  s_3728bca2519fa8::t_d4dd2a1a5b0a4d 1-85
+solopi-harness-apk/app/src/test/java/com/alipay/pi/workflow/agent/AgentWorkflowCoordinatorTest.kt
+  s_3728bca2519fa8::t_ccd4228c3564eb 1-627
+solopi-harness-apk/app/src/testDebug/java/com/alipay/pi/debug/FixtureProbePolicyTest.kt
+  s_3728bca2519fa8::t_d0316018392bc9 1-107
+solopi-harness-apk/app/src/testDebug/java/com/alipay/pi/debug/IncludeViewsProbeControllerTest.kt
+  s_3728bca2519fa8::t_8a2b4cbd2c1d68 1-56
+solopi-harness-apk/app/src/testDebug/java/com/alipay/pi/debug/SecondaryFixtureProtocolTest.kt
+  s_3728bca2519fa8::t_cfce1865c350e4 1-44
+solopi-harness-apk/build.gradle.kts
+  s_3728bca2519fa8::t_0d7eb318648a98 1-8
+solopi-harness-apk/gradle.properties
+  s_3728bca2519fa8::t_79b7b94f7b03f5 1-6
+solopi-harness-apk/gradle/wrapper/gradle-wrapper.properties
+  s_3728bca2519fa8::t_7588e7f60439f8 1-6
+solopi-harness-apk/gradlew
+  s_3728bca2519fa8::t_f4102da4ca3e68 1-160
+solopi-harness-apk/settings.gradle.kts
+  s_3728bca2519fa8::t_55bd5b84f78275 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "297452d2155cb01a115b497205864fd38eca7e79",
+  "prompts": {},
+  "sessions": {
+    "s_3728bca2519fa8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21df7-27d1-7be1-9269-f83bbe8ed367",
+        "model": "auto/gpt-6.2-sol"
+      },
+      "human_author": "YuriyPikachu <YuriyPikachu@users.noreply.github.com>"
+    }
+  }
+}
