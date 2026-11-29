@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <application>
+        <activity android:name="com.alipay.pi.testing.LivePeerEditableFixtureActivity" android:exported="true" />
+        <activity android:name="com.alipay.pi.security.HistoryEvidencePermissionProbeActivity" android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.security.DebugProjectionPermissionProbeActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.security.ExternalEntryPointProbeActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.UiTreeFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.LiveTouchFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.workflow.agent.AgentNodeFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.testing.NetworkTrafficFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.DuplicateScrollFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.ScrollFixtureActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.alipay.pi.service.accessibility.ReplayRedirectSetupActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.LiveNavigationNextActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="solopitest" android:host="fixture" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.alipay.pi.testing.PerformanceFrameFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.testing.PerformanceWorkerFixtureActivity"
+            android:exported="true"
+            android:process=":performance_worker" />
+        <activity
+            android:name="com.alipay.pi.testing.RawTouchCoordinateFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.SecondaryDisplayInputFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.accessibility.SecondaryUnseenInputFixtureActivity"
+            android:exported="true" />
+        <activity
+            android:name="com.alipay.pi.service.display.PendingIntentFixtureActivity"
+            android:exported="true" />
+    </application>
+</manifest>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="perf_wlan_history_total">WLAN cumulative traffic</string>
+    <string name="perf_wlan_history_speed">WLAN traffic rate</string>
+    <string name="perf_app_traffic_hint">Local ADB can read live UID counters for debuggable apps or on supported systems. Otherwise system usage statistics require usage access and may be delayed. Apps sharing a UID are combined; unavailable or reset intervals are excluded.</string>
+    <string name="perf_app_traffic_permission">Enable usage access</string>
+    <string name="perf_app_traffic_authorized">Usage access enabled</string>
+    <string name="perf_app_traffic_scope">App UID traffic since the first available sample</string>
+    <string name="perf_app_traffic_realtime">Local ADB: live counters for a debuggable app UID</string>
+    <string name="perf_app_traffic_shell_stats">Local ADB: live system UID counters</string>
+    <string name="perf_app_traffic_delayed">System usage statistics may be delayed</string>
+    <string name="perf_app_traffic_speed">App UID live traffic rate</string>
+    <string name="perf_app_traffic_receive_speed">App receive rate</string>
+    <string name="perf_app_traffic_send_speed">App send rate</string>
+    <string name="perf_app_traffic_receive">App received</string>
+    <string name="perf_app_traffic_send">App sent</string>
+    <string name="perf_app_traffic_sampled">Last queried: %1$s</string>
+    <string name="perf_app_traffic_partial">Some intervals were unavailable and are excluded from the total.</string>
+</resources>

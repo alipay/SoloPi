@@ -1,0 +1,18 @@
+<resources>
+    <string name="takeover_title">需要你處理</string>
+    <string name="takeover_login">請在目標應用程式中登入。</string>
+    <string name="takeover_verification">請在目標應用程式中完成人工驗證。</string>
+    <string name="takeover_decision">這一步需要你決定。</string>
+    <string name="takeover_other">請親自在目標應用程式中處理這一步。</string>
+    <string name="takeover_moving">正在將應用程式移到主畫面…</string>
+    <string name="takeover_returning">正在將應用程式交還給 SoloPi…</string>
+    <string name="takeover_user_control">應用程式已移到主畫面。處理完畢後，可從通知或對話頁交還。</string>
+    <string name="takeover_move_failed">未能移到主畫面，請重試。</string>
+    <string name="takeover_return_failed">未能移回副畫面，請重試。</string>
+    <string name="takeover_take">我來處理</string>
+    <string name="takeover_skip">略過</string>
+    <string name="takeover_return">處理好了</string>
+    <string name="takeover_finish">我自己做完了</string>
+    <string name="takeover_timeout">等待人工處理逾時，任務已停止。</string>
+    <string name="takeover_unconfirmed">無法確認應用程式已交還，任務已停止。</string>
+</resources>

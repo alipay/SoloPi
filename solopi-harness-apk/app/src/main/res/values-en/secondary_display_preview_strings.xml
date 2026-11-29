@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="secondary_wechat_send_requires_display">Enable secondary display control in Settings, then start the WeChat send task again.</string>
+    <string name="secondary_wechat_send_device_busy">A recording, replay, or other device operation is in progress. Try the WeChat send task after it ends.</string>
+    <string name="secondary_review_title">Review secondary screen</string>
+    <string name="secondary_review_before_input">Check the blue contact, green input field, and red target</string>
+    <string name="secondary_review_after_focus">Confirm the blue contact, green message field, and cursor in the red circle; decline if unsure.</string>
+    <string name="secondary_review_already_focused">Input was already focused. Confirm the blue contact, green message field and cursor inside the red circle; otherwise decline.</string>
+    <string name="secondary_review_before_send">Check the blue contact, green draft, and red send button</string>
+    <string name="secondary_review_after_send">Before on the left, after on the right. Confirm a new message and empty draft; decline if uncertain.</string>
+    <string name="secondary_review_contact">Contact: %1$s</string>
+    <string name="secondary_review_message">Message: %1$s</string>
+    <string name="secondary_review_confirm">Confirm</string>
+    <string name="secondary_review_reject">Decline</string>
+    <string name="secondary_send_unresolved">The send result is uncertain. Check WeChat before continuing.</string>
+    <string name="secondary_send_acknowledge">Checked, continue</string>
+    <string name="secondary_display_preview">Floating screen preview</string>
+    <string name="secondary_display_interactive_focus">Allow secondary display input focus</string>
+    <string name="secondary_display_interactive_focus_desc">For chat tasks only. The primary screen loses input focus during the task; its keyboard and editing position may not be restored.</string>
+    <string name="secondary_display_preview_desc">Show the secondary screen during chat tasks; requires overlay permission</string>
+    <string name="secondary_display_preview_permission">Overlay permission</string>
+    <string name="secondary_display_preview_permission_desc">Tap to manage system overlay permission</string>
+    <string name="secondary_display_preview_permission_granted">Allowed</string>
+    <string name="secondary_display_preview_permission_denied">Not allowed</string>
+    <string name="secondary_display_preview_permission_action">Manage</string>
+</resources>

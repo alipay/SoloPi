@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_use">使用記憶</string>
+    <string name="memory_auto">自動記住我說過的事</string>
+    <string name="memory_use_description">聊天和已綁定記憶的回覆可使用已儲存的記憶。</string>
+    <string name="memory_auto_description">聊天完成後，使用所選模型從這一輪原話中提取長期資訊。</string>
+    <string name="memory_kind_fact">事實</string>
+    <string name="memory_kind_procedure">做法</string>
+    <string name="memory_quote">使用者原話：%1$s</string>
+    <string name="memory_saved">已記住</string>
+    <string name="memory_updated">已更新記憶</string>
+    <string name="memory_forgot">已忘記</string>
+    <string name="memory_pending">做法待確認</string>
+    <string name="memory_approve">確認做法</string>
+    <string name="memory_discard">不採用</string>
+    <string name="memory_undo">復原</string>
+    <string name="memory_pin">置頂</string>
+    <string name="memory_unpin">取消置頂</string>
+    <string name="memory_notice_stale">這筆記憶已變更，請在記憶管理中確認。</string>
+    <string name="memory_action_failed">無法完成記憶操作，請檢查內容或稍後再試。</string>
+    <string name="memory_model_label">記憶提取模型：%1$s</string>
+    <string name="memory_model_title">選擇記憶提取模型</string>
+    <string name="memory_current_model">目前的聊天模型</string>
+    <string name="memory_model_unavailable">選取的模型無法使用</string>
+</resources>

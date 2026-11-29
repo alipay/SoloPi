@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messaging_entry">通訊應用程式</string>
+    <string name="messaging_agent_title">%1$s · 通訊應用程式</string>
+    <string name="messaging_notice">綁定應用程式中的私聊聯絡人，分別設定聊天歸檔或自動回覆。</string>
+    <string name="messaging_add_contact">綁定聯絡人</string>
+    <string name="messaging_search_apps">應用程式名稱或套件名稱</string>
+    <string name="messaging_wait_for_private_message">請讓聯絡人傳一則私聊訊息，並確認應用程式允許在通知中顯示訊息內容。</string>
+    <string name="messaging_no_quick_reply">目前未驗證到可用的自動回覆管道</string>
+    <string name="messaging_contact_archive_only">%1$s · 僅歸檔</string>
+    <string name="messaging_paused">暫停</string>
+    <string name="messaging_archive_only">僅歸檔</string>
+    <string name="messaging_reply_and_archive">歸檔並自動回覆</string>
+    <string name="messaging_reply_legacy">自動回覆 · 待啟用歸檔</string>
+    <string name="messaging_rule_settings">設定</string>
+    <string name="messaging_archive_consent">從現在起，將裝置能夠核驗的新聊天訊息儲存在這個智能體的本機知識庫。</string>
+    <string name="messaging_reply_consent">目前來信和從此智能體各個會話中檢索到的相關內容會傳送給所設定的模型。</string>
+    <string name="messaging_reply_instruction">此聯絡人專屬回覆要求</string>
+    <string name="messaging_history">聊天記錄</string>
+    <string name="messaging_search_history">搜尋訊息或聯絡人</string>
+    <string name="messaging_all_apps">所有應用程式</string>
+    <string name="messaging_all_contacts">所有聯絡人</string>
+    <string name="messaging_history_empty">暫無符合條件的聊天記錄</string>
+    <string name="messaging_incoming">收到</string>
+    <string name="messaging_outgoing">已傳出</string>
+    <string name="messaging_submitted">智能體回覆 · 已提交</string>
+    <string name="messaging_confirmed">智能體回覆 · 已確認傳送</string>
+    <string name="messaging_more">載入更多</string>
+    <string name="messaging_delete_history">刪除這則聊天記錄？</string>
+    <string name="messaging_compatibility_format">此應用程式最近的通知格式不支援識別私聊</string>
+    <string name="messaging_compatibility_identity">通知缺少可核驗的會話或聯絡人識別碼</string>
+    <string name="messaging_compatibility_message">通知無法確認是哪一則私聊訊息</string>
+</resources>

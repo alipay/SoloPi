@@ -1,0 +1,43 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name="com.alipay.pi.debug.LegacyHistoryFixtureProvider"
+            android:authorities="com.alipay.pi.debug.legacyfixture" android:exported="false" />
+        <activity android:name="com.alipay.pi.debug.LegacyHistoryGrantFixtureActivity"
+            android:exported="true" android:permission="android.permission.DUMP" />
+        <activity android:name="com.alipay.pi.debug.LivePreparationFixtureActivity" android:exported="false" />
+        <activity
+            android:name="com.alipay.pi.testing.ScreenProjectionProbeActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <service
+            android:name="com.alipay.pi.testing.ScreenProjectionProbeService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <receiver
+            android:name="com.alipay.pi.debug.SecondaryFixtureReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <service
+            android:name="com.alipay.pi.debug.SecondaryFixtureService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+        <service
+            android:name="com.alipay.pi.debug.FixtureProbeInputMethod"
+            android:exported="true"
+            android:label="SoloPi fixture probe"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/fixture_probe_input_method" />
+        </service>
+        <receiver
+            android:name="com.alipay.pi.debug.FixtureProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
+            android:name="com.alipay.pi.debug.IncludeViewsProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

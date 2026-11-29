@@ -1,0 +1,73 @@
+package com.alipay.pi.service.accessibility
+
+import android.graphics.Rect
+import android.os.Build
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+
+internal data class OcrWindowObservation(val signature: String, val protectedBounds: List<Rect>, val imeBounds: List<Rect>)
+internal data class OcrWindowInspection(val observation: OcrWindowObservation?, val reason: String?)
+
+/** Fail closed when window or password-node bounds cannot be inspected completely. */
+internal fun observeOcrWindows(displayId: Int): OcrWindowObservation? = inspectOcrWindows(displayId).observation
+
+internal fun inspectOcrWindows(displayId: Int): OcrWindowInspection {
+    fun unavailable(reason: String): OcrWindowInspection {
+        Log.d("OcrWindowObservation", "Window inspection unavailable: $reason")
+        return OcrWindowInspection(null, reason)
+    }
+    if (Build.VERSION.SDK_INT < 30) return unavailable("unsupported_api")
+    val service = AccessibilityCoreService.instance ?: return unavailable("service_disconnected")
+    val windows = service.windowsOnAllDisplays[displayId]?.toList().orEmpty()
+    if (windows.isEmpty()) return unavailable("no_windows")
+    val signature = StringBuilder()
+    val protected = mutableListOf<Rect>()
+    val imeBounds = mutableListOf<Rect>()
+    var visited = 0
+    var applications = 0
+    var failure: String? = null
+    fun collect(node: AccessibilityNodeInfo, depth: Int): Boolean {
+        if (++visited > 1_500 || depth > 40) {
+            failure = "node_limit"
+            return false
+        }
+        if (node.isPassword) {
+            val bounds = Rect().also { node.getBoundsInScreen(it) }
+            if (bounds.isEmpty) {
+                failure = "password_bounds_empty"
+                return false
+            }
+            protected.add(bounds)
+        }
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: run {
+                failure = "child_unavailable"
+                return false
+            }
+            val valid = try { collect(child, depth + 1) } finally { @Suppress("DEPRECATION") child.recycle() }
+            if (!valid) return false
+        }
+        return true
+    }
+    for (window in windows.sortedBy { it.layer }) {
+        val bounds = Rect().also { window.getBoundsInScreen(it) }
+        if (bounds.isEmpty) return unavailable("window_bounds_empty")
+        signature.append(window.id).append(':').append(window.type).append(':').append(bounds.toShortString()).append('\n')
+        if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) {
+            protected.add(bounds)
+            if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) imeBounds.add(bounds)
+            continue
+        }
+        val root = window.root ?: return unavailable("application_root_unavailable")
+        try {
+            if (!collect(root, 0)) return unavailable(failure ?: "node_unavailable")
+            val tree = UiTreeExtractor().extractRoot(root)
+            if (tree.contains("[UI tree truncated]")) return unavailable("ui_tree_truncated")
+            signature.append(tree)
+            applications++
+        } finally { @Suppress("DEPRECATION") root.recycle() }
+    }
+    if (applications == 0) return unavailable("no_application_window")
+    return OcrWindowInspection(OcrWindowObservation(signature.toString(), protected, imeBounds), null)
+}

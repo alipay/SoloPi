@@ -1,0 +1,5 @@
+<resources>
+    <string name="agent_settings_knowledge">Knowledge base</string>
+    <string name="agent_settings_knowledge_summary">Manage imported documents and chat history for this agent</string>
+    <string name="agent_settings_wechat_replies">WeChat auto-replies</string>
+</resources>

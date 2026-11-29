@@ -1,0 +1,18 @@
+<resources>
+    <string name="perf_wlan_history_total">WLAN 累計流量</string>
+    <string name="perf_wlan_history_speed">WLAN 流量速率</string>
+    <string name="perf_app_traffic_hint">本機 ADB 可讀取可偵錯應用程式或部分系統支援的 UID 即時計數；其他情況使用需要「使用情況存取」權限的系統統計，可能延遲。共用 UID 的應用程式會合併；缺失或重設期間的流量不計入。</string>
+    <string name="perf_app_traffic_permission">開啟使用情況訪問</string>
+    <string name="perf_app_traffic_authorized">已開啟使用情況訪問</string>
+    <string name="perf_app_traffic_scope">應用程式 UID 累計流量（自首次可用取樣）</string>
+    <string name="perf_app_traffic_realtime">本機 ADB：可偵錯應用程式 UID 即時計數</string>
+    <string name="perf_app_traffic_shell_stats">本機 ADB：系統 UID 即時計數</string>
+    <string name="perf_app_traffic_delayed">系統用量統計可能延遲</string>
+    <string name="perf_app_traffic_speed">應用程式 UID 即時速率</string>
+    <string name="perf_app_traffic_receive_speed">應用程式接收速率</string>
+    <string name="perf_app_traffic_send_speed">應用程式傳送速率</string>
+    <string name="perf_app_traffic_receive">應用接收</string>
+    <string name="perf_app_traffic_send">應用傳送</string>
+    <string name="perf_app_traffic_sampled">最近統計：%1$s</string>
+    <string name="perf_app_traffic_partial">部分時段不可用，累計值不包含缺失期間。</string>
+</resources>

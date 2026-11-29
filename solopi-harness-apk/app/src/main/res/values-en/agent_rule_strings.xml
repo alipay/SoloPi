@@ -1,0 +1,15 @@
+<resources>
+    <string name="agent_orphan_rules_title">WeChat rules without an Agent</string>
+    <string name="agent_orphan_rule_detail">The original Agent was deleted. Reassign or delete this rule.</string>
+    <string name="agent_orphan_reassign">Assign an Agent</string>
+    <string name="agent_orphan_delete">Delete rule</string>
+    <string name="agent_orphan_choose_agent">Choose an Agent</string>
+    <string name="agent_orphan_reassign_notice">The rule will be disabled after reassignment and must be enabled again.</string>
+    <string name="agent_orphan_delete_title">Delete WeChat rule?</string>
+    <string name="agent_orphan_cancel">Cancel</string>
+    <string name="agent_orphan_ok">OK</string>
+    <string name="agent_operation_error_title">Action incomplete</string>
+    <string name="agent_delete_has_rules">This Agent still has WeChat reply rules. Manage them in its settings before deleting it.</string>
+    <string name="agent_delete_notice">Delete “%1$s”? Its knowledge documents and memories will be retained.</string>
+    <string name="agent_operation_failed">The configuration changed or could not be saved. Refresh and try again.</string>
+</resources>

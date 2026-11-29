@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="secondary_review_title">核对副屏画面</string>
+    <string name="secondary_review_before_input">请核对蓝框联系人、绿框输入框和红圈位置</string>
+    <string name="secondary_review_after_focus">请确认蓝框为当前联系人、绿框仅为消息输入框且光标在红圈内；不确定请拒绝</string>
+    <string name="secondary_review_already_focused">输入框原已聚焦。请确认蓝框联系人、绿框仅为消息输入框且光标就在红圈内；不确定请拒绝。</string>
+    <string name="secondary_review_before_send">请核对蓝框联系人、绿框草稿和红圈发送按钮</string>
+    <string name="secondary_review_after_send">左侧发送前、右侧发送后；请核对本次新增消息和草稿清空，无法确认请拒绝</string>
+    <string name="secondary_review_contact">联系人：%1$s</string>
+    <string name="secondary_review_message">消息：%1$s</string>
+    <string name="secondary_review_confirm">确认</string>
+    <string name="secondary_review_reject">拒绝</string>
+    <string name="secondary_send_unresolved">发送结果未确认，请先到微信核对是否已发送。</string>
+    <string name="secondary_send_acknowledge">已核对，继续</string>
+    <string name="secondary_wechat_send_requires_display">请在设置中开启副屏操控，再发起微信发送任务。</string>
+    <string name="secondary_wechat_send_device_busy">设备正在执行录制、回放或其他操作，结束后再发起微信发送任务。</string>
+    <string name="secondary_display_preview">副屏悬浮预览</string>
+    <string name="secondary_display_interactive_focus">允许副屏获取输入焦点</string>
+    <string name="secondary_display_interactive_focus_desc">仅用于聊天副屏；任务期间主屏会失去输入焦点，原键盘和编辑位置可能无法恢复</string>
+    <string name="secondary_display_preview_desc">在聊天任务操控副屏时显示实时画面，需要悬浮窗权限</string>
+    <string name="secondary_display_preview_permission">悬浮窗权限</string>
+    <string name="secondary_display_preview_permission_desc">点击管理系统悬浮窗权限</string>
+    <string name="secondary_display_preview_permission_granted">已授权</string>
+    <string name="secondary_display_preview_permission_denied">未授权</string>
+    <string name="secondary_display_preview_permission_action">管理</string>
+</resources>

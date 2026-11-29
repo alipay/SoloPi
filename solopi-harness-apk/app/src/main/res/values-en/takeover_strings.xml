@@ -1,0 +1,18 @@
+<resources>
+    <string name="takeover_title">Your help is needed</string>
+    <string name="takeover_login">Sign in to the target app.</string>
+    <string name="takeover_verification">Complete verification in the target app.</string>
+    <string name="takeover_decision">This step needs your decision.</string>
+    <string name="takeover_other">Complete this step in the target app.</string>
+    <string name="takeover_moving">Moving the app to your screen…</string>
+    <string name="takeover_returning">Returning the app to SoloPi…</string>
+    <string name="takeover_user_control">The app is on your main screen. Return control from the notification or chat when ready.</string>
+    <string name="takeover_move_failed">The app could not move to the main screen. Try again.</string>
+    <string name="takeover_return_failed">The app could not return to the secondary display. Try again.</string>
+    <string name="takeover_take">Take over</string>
+    <string name="takeover_skip">Skip</string>
+    <string name="takeover_return">Done, continue</string>
+    <string name="takeover_finish">I finished it myself</string>
+    <string name="takeover_timeout">The takeover timed out. The task stopped.</string>
+    <string name="takeover_unconfirmed">SoloPi could not confirm that control was returned. The task stopped.</string>
+</resources>

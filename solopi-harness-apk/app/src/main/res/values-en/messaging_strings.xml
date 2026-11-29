@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messaging_entry">Messaging apps</string>
+    <string name="messaging_agent_title">%1$s · Messaging apps</string>
+    <string name="messaging_notice">Link private conversations in each app and choose archiving or automatic replies per contact.</string>
+    <string name="messaging_add_contact">Link contact</string>
+    <string name="messaging_search_apps">App name or package</string>
+    <string name="messaging_wait_for_private_message">Ask the contact to send a private message. Make sure the app can show message content in its notifications.</string>
+    <string name="messaging_no_quick_reply">No verified automatic reply channel yet</string>
+    <string name="messaging_contact_archive_only">%1$s · Archive only</string>
+    <string name="messaging_paused">Paused</string>
+    <string name="messaging_archive_only">Archive only</string>
+    <string name="messaging_reply_and_archive">Archive and reply automatically</string>
+    <string name="messaging_reply_legacy">Auto-reply · Archive not enabled</string>
+    <string name="messaging_rule_settings">Settings</string>
+    <string name="messaging_archive_consent">From now on, verified new messages are saved in this agent’s local knowledge base.</string>
+    <string name="messaging_reply_consent">The configured model receives the incoming message and relevant content retrieved across this agent’s conversations.</string>
+    <string name="messaging_reply_instruction">Reply instructions for this contact</string>
+    <string name="messaging_history">Chat history</string>
+    <string name="messaging_search_history">Search messages or contacts</string>
+    <string name="messaging_all_apps">All apps</string>
+    <string name="messaging_all_contacts">All contacts</string>
+    <string name="messaging_history_empty">No matching chat records</string>
+    <string name="messaging_incoming">Received</string>
+    <string name="messaging_outgoing">Outgoing</string>
+    <string name="messaging_submitted">Agent reply · Submitted</string>
+    <string name="messaging_confirmed">Agent reply · Confirmed</string>
+    <string name="messaging_more">Load more</string>
+    <string name="messaging_delete_history">Delete this chat record?</string>
+    <string name="messaging_compatibility_format">This app’s latest notification does not identify a supported private conversation</string>
+    <string name="messaging_compatibility_identity">The notification lacks a verifiable conversation or contact identifier</string>
+    <string name="messaging_compatibility_message">The notification does not identify a single private message</string>
+</resources>

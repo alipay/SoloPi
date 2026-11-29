@@ -1,0 +1,15 @@
+<resources>
+    <string name="agent_orphan_rules_title">未關聯 Agent 的微信規則</string>
+    <string name="agent_orphan_rule_detail">原 Agent 已刪除，請重新關聯或刪除規則</string>
+    <string name="agent_orphan_reassign">重新關聯 Agent</string>
+    <string name="agent_orphan_delete">刪除規則</string>
+    <string name="agent_orphan_choose_agent">選擇 Agent</string>
+    <string name="agent_orphan_reassign_notice">重新關聯後規則將關閉，需要重新確認後開啟。</string>
+    <string name="agent_orphan_delete_title">刪除微信規則？</string>
+    <string name="agent_orphan_cancel">取消</string>
+    <string name="agent_orphan_ok">確定</string>
+    <string name="agent_operation_error_title">操作未完成</string>
+    <string name="agent_delete_has_rules">此 Agent 還有微信回覆規則，請先在該 Agent 的設定中處理這些規則。</string>
+    <string name="agent_delete_notice">確定要刪除“%1$s”嗎？此 Agent 的知識檔案和記憶會保留。</string>
+    <string name="agent_operation_failed">配置已變化或儲存失敗，請重新整理後重試。</string>
+</resources>

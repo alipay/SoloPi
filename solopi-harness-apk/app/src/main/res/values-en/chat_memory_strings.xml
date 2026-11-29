@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_use">Use memory</string>
+    <string name="memory_auto">Automatically remember what I say</string>
+    <string name="memory_use_description">Allow chat and linked replies to use saved memories.</string>
+    <string name="memory_auto_description">After a chat reply, use the selected model to identify lasting information in what you said.</string>
+    <string name="memory_kind_fact">Fact</string>
+    <string name="memory_kind_procedure">Procedure</string>
+    <string name="memory_quote">You said: %1$s</string>
+    <string name="memory_saved">Memory saved</string>
+    <string name="memory_updated">Memory updated</string>
+    <string name="memory_forgot">Memory forgotten</string>
+    <string name="memory_pending">Procedure needs confirmation</string>
+    <string name="memory_approve">Approve procedure</string>
+    <string name="memory_discard">Discard</string>
+    <string name="memory_undo">Undo</string>
+    <string name="memory_pin">Pin</string>
+    <string name="memory_unpin">Unpin</string>
+    <string name="memory_notice_stale">This memory has changed. Review it in memory settings.</string>
+    <string name="memory_action_failed">Could not make that memory change. Check the content or try again.</string>
+    <string name="memory_model_label">Memory extraction model: %1$s</string>
+    <string name="memory_model_title">Choose the memory extraction model</string>
+    <string name="memory_current_model">Current chat model</string>
+    <string name="memory_model_unavailable">Selected model unavailable</string>
+</resources>

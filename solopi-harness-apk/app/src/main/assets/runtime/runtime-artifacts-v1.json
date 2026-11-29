@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "manifestVersion": "bootstrap-2022.04.28-r5+apt-android-7-v1",
+  "allowedHosts": [
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com"
+  ],
+  "artifacts": [
+    {
+      "id": "termux-bootstrap-aarch64",
+      "layer": "bootstrap",
+      "version": "2022.04.28-r5+apt-android-7",
+      "abi": "aarch64",
+      "urls": [
+        "https://github.com/termux/termux-packages/releases/download/bootstrap-2022.04.28-r5%2Bapt-android-7/bootstrap-aarch64.zip"
+      ],
+      "compressedSizeBytes": 26958995,
+      "maxDownloadSizeBytes": 67108864,
+      "maxExpandedSizeBytes": 268435456,
+      "sha256": "4a51a7eb209fe82efc24d52e3cccc13165f27377290687cb82038cbd8e948430",
+      "minimumAppVersionCode": 1
+    },
+    {
+      "id": "termux-bootstrap-x86_64",
+      "layer": "bootstrap",
+      "version": "2022.04.28-r5+apt-android-7",
+      "abi": "x86_64",
+      "urls": [
+        "https://github.com/termux/termux-packages/releases/download/bootstrap-2022.04.28-r5%2Bapt-android-7/bootstrap-x86_64.zip"
+      ],
+      "compressedSizeBytes": 27989100,
+      "maxDownloadSizeBytes": 67108864,
+      "maxExpandedSizeBytes": 268435456,
+      "sha256": "61b02fdc03ea4f5d9da8d8cf018013fdc6659e6da6cbf44e9b24d1c623580b89",
+      "minimumAppVersionCode": 1
+    }
+  ]
+}

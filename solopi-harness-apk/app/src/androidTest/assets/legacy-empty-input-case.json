@@ -1,0 +1,1 @@
+{"caseName":"fixture-empty-click-input","operationLog":{"steps":[{"stepId":"input","operationMethod":{"actionEnum":"CLICK_AND_INPUT","encrypt":false,"operationParam":{"text":""}},"operationNode":{"nodeType":"AccessibilityNodeTree","className":"android.widget.EditText","description":"legacy-unicode-field"}}]}}

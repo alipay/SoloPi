@@ -1,0 +1,37 @@
+<resources>
+    <string name="daily_notification_title">通知日報</string>
+    <string name="daily_notification_settings_desc">彙總各應用的通知和重點訊息</string>
+    <string name="daily_notification_enabled">每日自動生成</string>
+    <string name="daily_notification_time">生成時間</string>
+    <string name="daily_notification_apps">選擇應用</string>
+    <string name="daily_notification_apps_count">已排除 %1$d 個應用</string>
+    <string name="daily_notification_apps_search">搜尋應用</string>
+    <string name="daily_notification_privacy">通知正文會在裝置上儲存 30 天，併傳送給當前配置的模型服務生成總結。</string>
+    <string name="daily_notification_permission_missing">通知讀取許可權未開啟</string>
+    <string name="daily_notification_permission_connected">通知讀取服務已連線</string>
+    <string name="daily_notification_permission_disconnected">通知讀取服務未連線</string>
+    <string name="daily_notification_permission_action">開啟許可權</string>
+    <string name="daily_notification_post_permission">開啟日報提醒許可權</string>
+    <string name="daily_notification_generate">立即生成</string>
+    <string name="daily_notification_retry">重新生成</string>
+    <string name="daily_notification_clear">清除歷史</string>
+    <string name="daily_notification_clear_title">清除通知和日報？</string>
+    <string name="daily_notification_clear_body">將刪除本地採集的通知和所有日報，此操作不可撤銷。</string>
+    <string name="daily_notification_delete_title">刪除這份日報？</string>
+    <string name="daily_notification_delete">刪除</string>
+    <string name="daily_notification_cancel">取消</string>
+    <string name="daily_notification_reports">日報</string>
+    <string name="daily_notification_empty">暫無日報</string>
+    <string name="daily_notification_count">%1$d 條通知</string>
+    <string name="daily_notification_coverage">覆蓋至 %1$s</string>
+    <string name="daily_notification_generated">生成於 %1$s</string>
+    <string name="daily_notification_running">生成中</string>
+    <string name="daily_notification_failed">生成失敗</string>
+    <string name="daily_notification_model_unavailable">模型配置不可用，請檢查模型設定。</string>
+    <string name="daily_notification_too_many">通知過多，無法在一次任務中處理。</string>
+    <string name="daily_notification_summary_failed">總結生成失敗，請重試。</string>
+    <string name="daily_notification_completed">已生成</string>
+    <string name="daily_notification_error">操作失敗，請重試</string>
+    <string name="daily_notification_back">返回</string>
+    <string name="daily_notification_report_missing">日報不存在或已刪除</string>
+</resources>

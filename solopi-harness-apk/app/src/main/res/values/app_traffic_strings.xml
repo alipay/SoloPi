@@ -1,0 +1,18 @@
+<resources>
+    <string name="perf_wlan_history_total">WLAN 累计流量</string>
+    <string name="perf_wlan_history_speed">WLAN 流量速率</string>
+    <string name="perf_app_traffic_hint">本机 ADB 可读取可调试应用或部分系统支持的 UID 实时计数；其他情况使用需“使用情况访问”权限的系统统计，可能延迟。共享 UID 的应用会合并；缺失或重置期间的流量不计入。</string>
+    <string name="perf_app_traffic_permission">开启使用情况访问</string>
+    <string name="perf_app_traffic_authorized">已开启使用情况访问</string>
+    <string name="perf_app_traffic_scope">应用 UID 累计流量（自首次可用采样）</string>
+    <string name="perf_app_traffic_realtime">本机 ADB：可调试应用 UID 实时计数</string>
+    <string name="perf_app_traffic_shell_stats">本机 ADB：系统 UID 实时计数</string>
+    <string name="perf_app_traffic_delayed">系统用量统计：可能延迟</string>
+    <string name="perf_app_traffic_speed">应用 UID 实时速率</string>
+    <string name="perf_app_traffic_receive_speed">应用接收速率</string>
+    <string name="perf_app_traffic_send_speed">应用发送速率</string>
+    <string name="perf_app_traffic_receive">应用接收</string>
+    <string name="perf_app_traffic_send">应用发送</string>
+    <string name="perf_app_traffic_sampled">最近统计：%1$s</string>
+    <string name="perf_app_traffic_partial">部分时段不可用，累计值不包含缺失期间。</string>
+</resources>

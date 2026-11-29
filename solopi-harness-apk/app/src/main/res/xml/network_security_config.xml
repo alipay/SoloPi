@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network security policy.
+     Default: respect cleartext-textTraffic default (false on API 28+), so production HTTPS is
+     enforced. We only opt-in cleartext for loopback so local/dev A2A agents reachable via
+     `adb reverse` (http://127.0.0.1:<port>) work without provisioning TLS — this is the
+     phone↔PC-agent dev path. Loopback is never routable off-device, so this opens no external
+     surface. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

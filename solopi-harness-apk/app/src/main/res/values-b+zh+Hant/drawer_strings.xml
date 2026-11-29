@@ -1,0 +1,9 @@
+<resources>
+    <string name="drawer_new_chat">新對話</string>
+    <string name="drawer_recent">最近</string>
+    <string name="drawer_conversation_actions">對話操作</string>
+    <string name="drawer_delete_chat">刪除對話</string>
+    <string name="drawer_delete_confirmation">確定要刪除「%1$s」嗎？</string>
+    <string name="drawer_delete">刪除</string>
+    <string name="drawer_yesterday">昨天</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="drawer_new_chat">New chat</string>
+    <string name="drawer_recent">Recent</string>
+    <string name="drawer_conversation_actions">Conversation actions</string>
+    <string name="drawer_delete_chat">Delete conversation</string>
+    <string name="drawer_delete_confirmation">Delete “%1$s”?</string>
+    <string name="drawer_delete">Delete</string>
+    <string name="drawer_yesterday">Yesterday</string>
+</resources>

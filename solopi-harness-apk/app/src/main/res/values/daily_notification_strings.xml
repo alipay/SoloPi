@@ -1,0 +1,37 @@
+<resources>
+    <string name="daily_notification_title">通知日报</string>
+    <string name="daily_notification_settings_desc">汇总各应用的通知和重点消息</string>
+    <string name="daily_notification_enabled">每日自动生成</string>
+    <string name="daily_notification_time">生成时间</string>
+    <string name="daily_notification_apps">选择应用</string>
+    <string name="daily_notification_apps_count">已排除 %1$d 个应用</string>
+    <string name="daily_notification_apps_search">搜索应用</string>
+    <string name="daily_notification_privacy">通知正文会在设备上保存 30 天，并发送给当前配置的模型服务生成总结。</string>
+    <string name="daily_notification_permission_missing">通知读取权限未开启</string>
+    <string name="daily_notification_permission_connected">通知读取服务已连接</string>
+    <string name="daily_notification_permission_disconnected">通知读取服务未连接</string>
+    <string name="daily_notification_permission_action">开启权限</string>
+    <string name="daily_notification_post_permission">开启日报提醒权限</string>
+    <string name="daily_notification_generate">立即生成</string>
+    <string name="daily_notification_retry">重新生成</string>
+    <string name="daily_notification_clear">清除历史</string>
+    <string name="daily_notification_clear_title">清除通知和日报？</string>
+    <string name="daily_notification_clear_body">将删除本地采集的通知和所有日报，此操作不可撤销。</string>
+    <string name="daily_notification_delete_title">删除这份日报？</string>
+    <string name="daily_notification_delete">删除</string>
+    <string name="daily_notification_cancel">取消</string>
+    <string name="daily_notification_reports">日报</string>
+    <string name="daily_notification_empty">暂无日报</string>
+    <string name="daily_notification_count">%1$d 条通知</string>
+    <string name="daily_notification_coverage">覆盖至 %1$s</string>
+    <string name="daily_notification_generated">生成于 %1$s</string>
+    <string name="daily_notification_running">生成中</string>
+    <string name="daily_notification_failed">生成失败</string>
+    <string name="daily_notification_model_unavailable">模型配置不可用，请检查模型设置。</string>
+    <string name="daily_notification_too_many">通知过多，无法在一次任务中处理。</string>
+    <string name="daily_notification_summary_failed">总结生成失败，请重试。</string>
+    <string name="daily_notification_completed">已生成</string>
+    <string name="daily_notification_error">操作失败，请重试</string>
+    <string name="daily_notification_back">返回</string>
+    <string name="daily_notification_report_missing">日报不存在或已删除</string>
+</resources>

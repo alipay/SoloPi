@@ -1,0 +1,5 @@
+<resources>
+    <string name="agent_settings_knowledge">知識庫</string>
+    <string name="agent_settings_knowledge_summary">管理匯入資料和此智能體的聊天記錄</string>
+    <string name="agent_settings_wechat_replies">微信自動回覆</string>
+</resources>

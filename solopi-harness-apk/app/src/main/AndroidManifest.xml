@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- User-granted special access for target UID network usage; optional. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- Permission to execute commands via Termux RUN_COMMAND API -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+    <!-- Permission to query all installed packages (Android 11+ package visibility) -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Permission for foreground service (agent execution) and notification -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Permission for floating overlay (shows agent state when app is in background) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Permission to modify system settings (brightness, ringtone, etc.) -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- Permission for QR/barcode scanner camera preview -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Package visibility: query Termux for NodeJsSkill availability check -->
+    <queries>
+        <package android:name="com.termux" />
+    </queries>
+
+    <application
+        android:name=".QwenPawApplication"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SoloPi">
+
+        <receiver android:name=".notificationdaily.DailySummaryClockReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".testing.DirectRecordingStopReceiver" android:exported="false" />
+        <receiver android:name=".testing.ReplayStopReceiver" android:exported="false" />
+
+        <!-- Start hook point: MainActivity is the LAUNCHER entry -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- CodeFuse Start hook: external deep-link entry -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="alipaypi" android:host="chat" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.NotificationDailyActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SoloPiSettingsDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.ModelConfigActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.ModelConfigEditActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.RunningConfigActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SkillListActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SkillEditActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.McpServerListActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.AgentConfigActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.AgentConfigEditActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.A2AAgentConfigActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.A2AEndpointActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.PermissionSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SoloPiCompatibilityActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SoloPiAboutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.OpenSourceLicensesActivity"
+            android:exported="false" />
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <activity
+            android:name=".ui.settings.MemoryManagementActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.test.TestReportListActivity"
+            android:exported="false" />
+        <activity android:name=".ui.test.LegacyHistoryActivity" android:exported="false" />
+
+        <activity
+            android:name=".ui.test.ImageTemplateEditorActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.scanner.ScanCaptureActivity"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.scanner.ProtocolScanActivity"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
+        <activity
+            android:name=".testing.ScreenRecordingConsentActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.SoloPi.Transparent" />
+
+        <!-- Legacy SoloPi Scheme compatibility. Only ADB shell/system callers hold DUMP. -->
+        <activity
+            android:name=".ui.SoloPiSchemeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@style/Theme.SoloPi.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="solopi" android:host="startaction" />
+            </intent-filter>
+        </activity>
+
+        <!-- Accessibility Service for phone automation (PhoneAutomationSkill) -->
+        <service
+            android:name=".service.accessibility.AccessibilityCoreService"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- ADB-triggered chat message broadcast receiver -->
+        <service
+            android:name=".service.adb.LegacyReplayInputMethod"
+            android:exported="true"
+            android:label="@string/legacy_replay_input_label"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/legacy_replay_input_method" />
+        </service>
+
+        <receiver
+            android:name=".service.accessibility.ChatBroadcastReceiver"
+            android:exported="${debugToolsExported}">
+            <intent-filter>
+                <action android:name="com.alipay.pi.SEND_CHAT_MESSAGE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".service.accessibility.TestCommandReceiver"
+            android:exported="${debugToolsExported}">
+            <intent-filter>
+                <action android:name="com.alipay.pi.TEST_CMD" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ADB clipboard set receiver (for text input via am broadcast) -->
+        <receiver
+            android:name=".service.adb.ClipboardSetReceiver"
+            android:exported="${debugToolsExported}">
+            <intent-filter>
+                <action android:name="com.alipay.pi.SET_CLIPBOARD" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Unified CLI receiver: exposes all SkillRegistry tools to external LLMs via ADB -->
+        <receiver
+            android:name=".cli.CliReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.alipay.pi.CLI" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Read-only evidence stream for the ADB shell; works in non-debuggable Release builds. -->
+        <provider
+            android:name=".cli.HarnessEvidenceProvider"
+            android:authorities="${applicationId}.evidence"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:permission="android.permission.DUMP" />
+
+        <!-- Notification listener service for reading device notifications -->
+        <service
+            android:name=".service.notification.NotificationListenerService"
+            android:exported="false"
+            android:label="@string/notification_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Foreground service for AI agent execution (keeps app alive in background) -->
+        <service
+            android:name=".service.agent.AgentExecutionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <activity android:name=".service.agent.AgentTakeoverActivity"
+            android:exported="false" android:excludeFromRecents="true"
+            android:noHistory="true" android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity
+            android:name=".ui.test.TestCaseListActivity"
+            android:exported="${debugToolsExported}"
+            android:label="测试用例" />
+
+        <!-- Foreground service for test case replay (avoids ANR in the broadcast receiver) -->
+        <service
+            android:name=".testing.TestReplayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <!-- Persistent performance sessions continue while the dashboard is not visible. -->
+        <service
+            android:name=".testing.PerformanceSessionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Collects opt-in performance metrics for an app under test" />
+        </service>
+
+        <!-- Bounded, opt-in CPU and memory contention for reproducing constrained devices. -->
+        <service
+            android:name=".testing.PerformanceStressService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Applies time-bounded CPU and memory pressure during app testing" />
+        </service>
+
+        <!-- Bounded device-wide offline profile with automatic network restoration. -->
+        <service
+            android:name=".testing.NetworkRestrictionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Temporarily disables network transports for opt-in offline testing" />
+        </service>
+
+        <!-- MediaProjection token is obtained by the private consent Activity for each recording. -->
+        <service
+            android:name=".testing.ScreenRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- Foreground service for long-running CLI tool executions -->
+        <service
+            android:name=".cli.CliExecutionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <provider
+            android:name=".service.display.DisplayHandoffProvider"
+            android:authorities="${applicationId}.display-helper"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+</manifest>

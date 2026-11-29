@@ -1,0 +1,5 @@
+Google ML Kit Text Recognition 16.0.1 (Latin and Chinese bundled models)
+Copyright Google LLC. Distributed under the ML Kit Terms of Service:
+https://developers.google.com/ml-kit/terms
+
+The models are included as dependency assets in the application package.

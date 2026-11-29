@@ -1,0 +1,37 @@
+<resources>
+    <string name="daily_notification_title">Notification reports</string>
+    <string name="daily_notification_settings_desc">Summaries of notifications across apps</string>
+    <string name="daily_notification_enabled">Generate daily</string>
+    <string name="daily_notification_time">Report time</string>
+    <string name="daily_notification_apps">Choose apps</string>
+    <string name="daily_notification_apps_count">%1$d apps excluded</string>
+    <string name="daily_notification_apps_search">Search apps</string>
+    <string name="daily_notification_privacy">Notification text is stored on this device for 30 days and sent to the configured model service for summarization.</string>
+    <string name="daily_notification_permission_missing">Notification access is off</string>
+    <string name="daily_notification_permission_connected">Notification listener connected</string>
+    <string name="daily_notification_permission_disconnected">Notification listener disconnected</string>
+    <string name="daily_notification_permission_action">Open settings</string>
+    <string name="daily_notification_post_permission">Allow report notifications</string>
+    <string name="daily_notification_generate">Generate now</string>
+    <string name="daily_notification_retry">Generate again</string>
+    <string name="daily_notification_clear">Clear history</string>
+    <string name="daily_notification_clear_title">Clear notifications and reports?</string>
+    <string name="daily_notification_clear_body">This permanently deletes collected notifications and reports from this device.</string>
+    <string name="daily_notification_delete_title">Delete this report?</string>
+    <string name="daily_notification_delete">Delete</string>
+    <string name="daily_notification_cancel">Cancel</string>
+    <string name="daily_notification_reports">Reports</string>
+    <string name="daily_notification_empty">No reports yet</string>
+    <string name="daily_notification_count">%1$d notifications</string>
+    <string name="daily_notification_coverage">Through %1$s</string>
+    <string name="daily_notification_generated">Generated %1$s</string>
+    <string name="daily_notification_running">Generating</string>
+    <string name="daily_notification_failed">Failed</string>
+    <string name="daily_notification_model_unavailable">Model configuration is unavailable. Check model settings.</string>
+    <string name="daily_notification_too_many">There are too many notifications to process in one task.</string>
+    <string name="daily_notification_summary_failed">Summary generation failed. Try again.</string>
+    <string name="daily_notification_completed">Complete</string>
+    <string name="daily_notification_error">Action failed. Try again.</string>
+    <string name="daily_notification_back">Back</string>
+    <string name="daily_notification_report_missing">Report not found or deleted</string>
+</resources>
