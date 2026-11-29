@@ -1,0 +1,14 @@
+README.md
+  h_cd1742b355a046 5-7,18,24-59,64-66,156-157,162,180,197-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2827661fd44927efbb0d2dd4993963ab98ff1763",
+  "prompts": {},
+  "humans": {
+    "h_cd1742b355a046": {
+      "author": "YuriyPikachu <YuriyPikachu@users.noreply.github.com>"
+    }
+  }
+}
