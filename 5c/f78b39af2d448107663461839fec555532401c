@@ -1,0 +1,19 @@
+README.md
+  s_3728bca2519fa8::t_93e81d483b63f1 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5cf78b39af2d448107663461839fec555532401c",
+  "prompts": {},
+  "sessions": {
+    "s_3728bca2519fa8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21df7-27d1-7be1-9269-f83bbe8ed367",
+        "model": "auto/gpt-6.2-sol"
+      },
+      "human_author": "YuriyPikachu <YuriyPikachu@users.noreply.github.com>"
+    }
+  }
+}
