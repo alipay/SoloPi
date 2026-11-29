@@ -2,7 +2,9 @@
 
 <p align="center">
   <a href="https://www.solopi.cn/">官方网站</a> ·
-  <a href="https://github.com/alipay/SoloPi/releases/latest">下载 APK</a> ·
+  <a href="#solopiharness">SoloPiHarness</a> ·
+  <a href="#实机演示">实机演示</a> ·
+  <a href="https://github.com/alipay/SoloPi/releases/latest">经典 Android APK</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="README_eng.md">English</a>
 </p>
@@ -13,19 +15,55 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/alipay/SoloPi.svg" alt="License" /></a>
 </p>
 
-SoloPi 将 Android 录制回放、跨平台桌面控制和面向 AI Agent 的 Skill / Harness 放在同一条测试链路中。被测应用通常无需接入 SDK；每次任务都可以保留页面观察、动作回执和结果证据。
+SoloPi 是一个开源移动端自动化项目。SoloPiHarness 把对话、手机操作和自动记忆带到 Android 设备上。SoloPi Desktop、经典 Android App 和 Skill / Harness 提供录制回放、性能诊断和可复核的真机测试。
 
 > 6.3k+ GitHub Stars · [历史 Java Trending 日榜最高第 2，曾连续 6 天上榜](https://github.com/frodeaa/github_trending_archive/tree/master/archive/2019-07)
 >
 > SoloPi Harness 获第四届开放原子大赛「2026 开源行业解决方案创新赛」[开源基础软件与解决方案赛道三等奖](https://www.oschina.net/oa2026/winners)。
 
+## SoloPiHarness
+
+**SoloPiHarness 2.0.0** 是运行在 Android 手机上的个人智能体（Personal Agent）。从对话框交代任务，也可以在设置中为不同的应用和联系人配置自动回复、聊天归档和知识库。
+
+| 能力 | 使用方式 |
+| --- | --- |
+| 对话与模型 | 在「设置 → 模型配置」选择 Qwen、DeepSeek、Kimi、Gemini 等预设服务商，或填写自定义接口和模型。 |
+| 副屏与悬浮窗 | 在「设置 → 显示」开启副屏操控和悬浮预览。任务运行时可查看进度和副屏画面，需要亲自操作时可接管。 |
+| 按联系人回复与归档 | 在「设置 → Agent 配置 → 通讯应用」按名称或包名查找已安装的微信、钉钉等应用。每个智能体可绑定多个私聊联系人，分别设置是否归档、是否自动回复及回复要求。开启归档后，设备能识别的新消息会存入该智能体的本机知识库。 |
+| 自动记忆 | 在「设置 → 记忆管理」开启「使用记忆」和「自动记住我说过的事」。聊天完成后，SoloPi 用所选模型从本轮对话提取长期信息，供后续对话使用。记忆可以查看、编辑或删除。 |
+
+微信副屏自动回复已完成真机收发验证。其他应用的归档与回复可用性取决于应用版本、通知内容、会话识别和回复通道。开启外部模型回复时，相关消息和检索到的上下文会交给所配置的模型处理。
+
+### 实机演示
+
+视频展示微信副屏操作、联系人自动回复、聊天归档、自动记忆、录制回放和性能测试。横竖屏均为 **1 分 38 秒**，旁白为 1.6 倍速。
+
+[观看横屏 MP4](readme-assets/solopi-harness/demo-landscape.mp4) · [观看竖屏 MP4](readme-assets/solopi-harness/demo-portrait.mp4)
+
+| 微信副屏悬浮窗 | 联系人回复设置 | 录屏历史 | 性能趋势图 |
+| --- | --- | --- | --- |
+| <img src="readme-assets/solopi-harness/wechat-task.webp" alt="悬浮窗预览微信副屏" width="160" /> | <img src="readme-assets/solopi-harness/contact-rules.webp" alt="微信联系人回复设置" width="160" /> | <img src="readme-assets/solopi-harness/record-history.webp" alt="查看和导出录屏的实机界面" width="160" /> | <img src="readme-assets/solopi-harness/performance-chart.webp" alt="内存性能趋势图" width="160" /> |
+
+### 构建与初次使用
+
+源码位于 [`solopi-harness-apk/`](solopi-harness-apk/)。APK 支持 Android 8.0 及以上系统的 `arm64-v8a` 和 `x86_64` 设备。界面提供简体中文、繁体中文和英语，可跟随系统语言。
+
+准备 JDK 17、Android SDK 36、NDK `28.2.13676358` 和 CMake `3.22.1`，在仓库根目录运行：
+
+```bash
+./solopi-harness-apk/gradlew -p solopi-harness-apk :app:assembleDebug
+adb install -r solopi-harness-apk/app/build/outputs/apk/debug/SoloPiHarness.apk
+```
+
+首次打开应用后，在「设置 → 模型配置」添加自己的模型配置。副屏操控需要 Android 14 及以上、本机 ADB 和无障碍服务。查看悬浮预览需要悬浮窗权限，接收聊天通知需要通知读取权限。
+
 ## 三种使用方式
 
 | | Desktop | Skill / Harness | Android App |
 | --- | --- | --- | --- |
-| **适合** | 图形化设备操作与用例管理 | Agent、CLI 与自动化集成 | 手机端录制回放与性能诊断 |
-| **能力** | 页面检查、节点选择、录制、回放、报告 | 动作约束、执行复核、固定验收、结构化产物 | 设备执行、性能采集、经典自动化工具 |
-| **入口** | [`solopi-desktop/`](solopi-desktop/README.md) | [`solopi-skill/`](solopi-skill/SKILL.md) | [`solopi-app/`](solopi-app/README.md) |
+| **适合** | 图形化设备操作与用例管理 | Agent、CLI 与自动化集成 | 手机端对话、自动化与性能诊断 |
+| **能力** | 页面检查、节点选择、录制、回放、报告 | 动作约束、执行复核、固定验收、结构化产物 | 个人智能体、设备执行、录制回放和性能工具 |
+| **入口** | [`solopi-desktop/`](solopi-desktop/README.md) | [`solopi-skill/`](solopi-skill/SKILL.md) | [SoloPiHarness](#solopiharness) · [经典 Android App](solopi-app/README.md) |
 
 三者可以独立使用，也可以组合成完整链路：Desktop 提供工作台，Skill 约束 Agent 的使用方式，Harness 负责任务编排与验收，Android App 在设备侧采集和执行。
 
@@ -115,12 +153,13 @@ Harness 把“动作是否执行”和“业务是否正确”分开处理：
 
 | 能力 | 状态 | 当前范围 |
 | --- | --- | --- |
-| Android App 录制回放与性能工具 | **核心能力** | 支持范围取决于系统、设备、目标应用和权限 |
+| SoloPiHarness Android 个人智能体 | **2.0.0** | 对话、多模型配置、自动记忆、通讯规则、聊天归档和副屏操控。微信副屏自动回复已真机验证。 |
+| 经典 Android App 录制回放与性能工具 | **核心能力** | 支持范围取决于系统、设备、目标应用和权限 |
 | Desktop 控制 Android | **Beta** | 已验证页面检查、录制回放及特定真实 App 流程 |
 | Skill / Harness 安全执行 | **Beta** | 已验证受控任务中的动作复核、固定验收与证据产物 |
 | iOS / WebDriverAgent | **实验能力** | 已验证原生测试应用与特定真实 App 只读流程 |
 | HarmonyOS NEXT / HDC | **实验能力** | 当前以模拟器上的受控原生应用流程为限 |
-| 后台屏幕、Laya、视觉辅助与消息自动回复 | **研究原型** | 默认关闭或需要额外环境，使用前请查阅对应模块的配置说明 |
+| 经典工具链后台屏幕、Laya、视觉辅助 | **研究原型** | 默认关闭或需要额外环境，使用前请查阅对应模块的配置说明 |
 
 三端共用部分控制入口和结果语义，具体功能支持因平台而异。Android 性能插件、录屏等能力的支持范围，请以各平台文档为准。
 
@@ -138,7 +177,7 @@ Harness 的拦截效果取决于动作约束、页面信息和运行环境，接
 
 ## 构建与测试
 
-构建 Android 调试包：
+构建 [SoloPiHarness](#构建与初次使用) 或按下列命令构建经典 Android 调试包。
 
 ```bash
 ./solopi-app/gradlew -p solopi-app :portal:assembleDebug
@@ -155,7 +194,8 @@ python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
 
 ## 文档
 
-- [Android 使用与功能说明](solopi-app/README.md)
+- [SoloPiHarness 构建与初次使用](#构建与初次使用)
+- [经典 Android 使用与功能说明](solopi-app/README.md)
 - [Desktop 使用说明](solopi-desktop/README.md)
 - [三端设备控制](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)
 - [Skill 与 Harness](solopi-skill/SKILL.md)
