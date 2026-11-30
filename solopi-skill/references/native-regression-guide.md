@@ -21,7 +21,7 @@
 
 这里的“实时候选接口已验证”只证明执行链路正确，并未运行 Laya、GPT 或 Qwen 对比，也没有证明小模型带来性能收益。Android 的性能插件、录屏和被动触摸录制没有同步移植。
 
-桌面入口另在 USB iPhone 的真实支付宝上完成连续录制与固定回放：进入手机营业厅，核验标题及两档面额，必要清理返回首页。冻结用例三轮通过，错误标题对照正确失败，四轮清理和 WDA 会话关闭均成功。具体耗时、桌面配置和边界见 [桌面三端使用指南](../../solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)。这是通过已暴露的原生无障碍节点完成的特定流程，不代表任意第三方 App 或 WebView DOM 自动化已验收。
+桌面入口另在 USB iPhone 的真实支付宝上完成连续录制与固定回放：进入手机营业厅，核验标题及两档面额，必要清理返回首页。冻结用例三轮通过，错误标题对照正确失败，四轮清理和 WDA 会话关闭均成功。这是通过已暴露的原生无障碍节点完成的特定流程，不代表任意第三方 App 或 WebView DOM 自动化已验收。
 
 ## 2. 连接设备与检查能力
 
@@ -94,7 +94,7 @@ scripts/solopi-ai native-record \
   --app-id '<your.IntegrationApp.bundleId>' --artifacts /tmp/solopi-recording-new
 ```
 
-这是保持连接的 JSONL 控制入口，适合 Skill 或电脑端控制界面驱动，不是在 iPhone 上被动捕获自由触控。图形入口见 [桌面三端使用指南](../../solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)；本节描述 CLI。标准输出每行一个 JSON 事件，先返回 `ready`，随后依次发送：
+这是保持连接的 JSONL 控制入口，适合 Skill 或电脑端控制界面驱动，不是在 iPhone 上被动捕获自由触控。本节描述 CLI。标准输出每行一个 JSON 事件，先返回 `ready`，随后依次发送：
 
 1. `{"type":"observe"}`：返回当前页面、`observationId` 和截图。
 2. `{"type":"act","observationId":"上一步的真实ID","action":{"type":"click","selector":{"accessibilityId":"Alerts"}}}`：绑定该观察执行一次，并录入步骤。

@@ -1,78 +1,61 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url);
-const {ensureSoloPiPermissions,SERVICE}=require('../electron/solopi-permissions');
-function fixture({permissions={},root='none',grantsWork=true,denyGrant=false,user='10',previous='org.other/.Service',connectWorks=true,invalid=false,mode='record',host=true}={}) {
- const state={adb:true,float:true,background:true,accessibility:true,powerSave:true,...permissions};
- const calls=[],controller=new AbortController();let clock=0;
- const options={mode,signal:controller.signal,now:()=>clock,pause:async ms=>{clock+=ms;},
-  read:async()=>{calls.push(['health']);return{success:!invalid,permissions:{...state},...(host?{executionProfiles:{host:{replayMode:'headless'}}}:{})};},
-  connectAdb:async()=>{calls.push(['connect']);state.adb=connectWorks;},
-  shell:async words=>{
-   calls.push(words);
-   if(words[0]==='id')return root==='adbd'?'0':'2000';
-   if(words[0]==='su'&&words[2]==='id -u')return root==='su'?'0':'2000';
-   if(words[0]==='am')return user;
-   const text=words.join(' ');
-   if(text.includes('get')&&text.includes('enabled_accessibility_services'))return previous;
-   if(denyGrant)throw Error('permission denied');
-   if(grantsWork){
-    if(text.includes('SYSTEM_ALERT_WINDOW'))state.float=true;
-    if(text.includes('deviceidle'))state.powerSave=true;
-    if(text.includes('accessibility_enabled'))state.accessibility=true;
-   }
-   return '';
-  }};
- return{calls,state,controller,run:()=>ensureSoloPiPermissions(options)};
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { ensureSoloPiPermissions } = require('../electron/solopi-permissions');
+
+function fixture({ accessibility = true, adb = true, repair = true, wrongReceipt = false, initialized = true } = {}) {
+ const calls = [], controller = new AbortController();
+ return {
+  calls, controller,
+  run: (mode, skipPrecheck = false) => ensureSoloPiPermissions({ mode, skipPrecheck, signal: controller.signal, read: async (action, params) => {
+   assert.equal(action, 'harness');
+   calls.push(params.type);
+   if (params.type === 'health') return { success: true, appInitialized: initialized, permissions: { accessibility, adb } };
+   adb = repair;
+   return { success: true, requestId: wrongReceipt ? 'other' : params.requestId, state: 'connected', connected: true, terminal: true };
+  } }),
+ };
 }
-test('ready permissions cost one health read and no root probing or grants',async()=>{
- const f=fixture();assert.deepEqual(await f.run(),{root:false,missing:[],attempts:[]});assert.deepEqual(f.calls,[['health']]);
-});
-test('non-root device reports exact missing permissions and never changes system settings',async()=>{
- const f=fixture({permissions:{float:false,powerSave:false}});
- await assert.rejects(f.run(),e=>e.code==='SOLOPI_PERMISSIONS_REQUIRED'&&e.permissionCheck.root===false&&e.permissionCheck.missing.length===2);
- assert.equal(f.calls.some(a=>a[0]==='settings'||a[0]==='cmd'||a[0]==='connect'),false);
-});
-for(const root of ['adbd','su'])test(`authorized ${root} grants only missing permissions, uses active user and preserves other accessibility services`,async()=>{
- const f=fixture({root,permissions:{float:false,accessibility:false,powerSave:false}});
- const result=await f.run();assert.equal(result.root,true);assert.equal(result.attempts.length,3);
- const text=f.calls.map(a=>a.join(' ')).join('\n');
- assert.ok(text.includes('org.other/.Service:'+SERVICE));assert.match(text,/10/);
- assert.doesNotMatch(text,/adb root|force-stop|tcpip|pm clear|kill-server/);
- assert.equal(f.calls.filter(a=>a[0]==='connect').length,0);
-});
-for(const options of [{grantsWork:false},{denyGrant:true}])test(`root commands ${options.denyGrant?'denied':'exit successfully without effect'} cannot bypass final health verification`,async()=>{
- const f=fixture({root:'adbd',permissions:{accessibility:false},...options});
- await assert.rejects(f.run(),e=>e.permissionCheck.root&&e.permissionCheck.missing.some(x=>x.key==='accessibility'));
- assert.equal(f.calls.some(a=>a[0]==='connect'),false);
-});
-test('existing SoloPi accessibility service is not duplicated',async()=>{
- const f=fixture({root:'adbd',permissions:{accessibility:false},previous:SERVICE});await f.run();
- const write=f.calls.find(a=>a.includes('enabled_accessibility_services')&&a.includes('put'));
- assert.equal(write.at(-1),SERVICE);
-});
-test('unverified or invalid Android user blocks grants rather than modifying user zero',async()=>{
- const f=fixture({root:'adbd',permissions:{float:false},user:'unknown'});
- await assert.rejects(f.run(),{code:'SOLOPI_PERMISSIONS_REQUIRED'});assert.equal(f.calls.some(a=>a[0]==='cmd'),false);
-});
-test('internal adb preparation runs after other permissions and requires a fresh true receipt',async()=>{
- const f=fixture({permissions:{adb:false}});await f.run();assert.deepEqual(f.calls.map(a=>a[0]),['health','connect','health']);
- await assert.rejects(fixture({permissions:{adb:false},connectWorks:false}).run(),{code:'SOLOPI_PERMISSIONS_REQUIRED'});
-});
-test('invalid health is blocked, and unsupported vendor permission is not invented as an automatic grant',async()=>{
- await assert.rejects(fixture({invalid:true}).run(),{code:'SOLOPI_PERMISSIONS_REQUIRED'});
- const f=fixture({root:'adbd',permissions:{background:false}});await assert.rejects(f.run(),{code:'SOLOPI_PERMISSIONS_REQUIRED'});
- assert.equal(f.calls.some(a=>a[0]==='settings'||a[0]==='cmd'),false);
-});
-test('headless replay requires adb and accessibility, preserving its existing permission profile',async()=>{
- const f=fixture({mode:'replay',permissions:{float:false,background:false,powerSave:false}});await f.run();assert.deepEqual(f.calls,[['health']]);
-});
-test('cancellation prevents root probing and setting changes',async()=>{
- const f=fixture({root:'adbd',permissions:{float:false}});f.controller.abort();await assert.rejects(f.run());assert.deepEqual(f.calls,[]);
+
+test('recording requires accessibility while replay requires local ADB as well', async () => {
+ const recording = fixture({ adb: false });
+ await recording.run('record');
+ assert.deepEqual(recording.calls, ['health']);
+ const replay = fixture({ adb: false });
+ await replay.run('replay');
+ assert.deepEqual(replay.calls, ['health', 'adb-connect', 'health']);
 });
 
-test('legacy replay retains its full permission requirements',async()=>{
- const f=fixture({mode:'replay',host:false,permissions:{float:false}});
- await assert.rejects(f.run(),e=>e.permissionCheck.missing.some(p=>p.key==='float'));
+test('only a matching local ADB receipt and fresh health can make replay ready', async () => {
+ for (const options of [{ adb: false, repair: false }, { adb: false, wrongReceipt: true }]) {
+  const f = fixture(options);
+  await assert.rejects(f.run('replay'), error => error.permissionCheck.missing[0].key === 'adb');
+ }
+});
+
+test('reports missing permission without opening a connection or changing Android settings', async () => {
+ const f = fixture({ accessibility: false, adb: false });
+ await assert.rejects(f.run('replay'), error => {
+  assert.equal(error.code, 'SOLOPI_PERMISSIONS_REQUIRED');
+  assert.deepEqual(error.permissionCheck.missing.map(item => item.key), ['accessibility', 'adb']);
+  return true;
+ });
+ assert.deepEqual(f.calls, ['health']);
+});
+
+test('invalid health and cancellation prevent permission mutations', async () => {
+ const f = fixture({ initialized: false });
+ await assert.rejects(f.run('record'), { code: 'SOLOPI_PERMISSIONS_REQUIRED' });
+ const cancelled = fixture();
+ cancelled.controller.abort();
+ await assert.rejects(cancelled.run('record'));
+ assert.deepEqual(cancelled.calls, []);
+});
+
+test('the explicit recording override only skips its host precheck', async () => {
+ const f = fixture({ accessibility: false });
+ await f.run('record', true);
+ assert.deepEqual(f.calls, []);
+ await assert.rejects(f.run('replay', true), { code: 'SOLOPI_PERMISSIONS_REQUIRED' });
 });

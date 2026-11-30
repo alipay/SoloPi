@@ -25,7 +25,7 @@
 
 - CLI 没有安装或更新 SoloPi 应用本体的命令。应用缺失或版本不支持控制协议时，停止并请用户通过已批准的渠道安装正确构建。`plugin-install` 只管理已安装 SoloPi 内的本地插件包，不等价于应用安装。
 - 不得静默授予权限、开启辅助功能、确认 ADB 授权弹窗或修改设备安全设置。
-- 不得用任意 Shell、手工 Scheme、Wi-Fi HTTP 或直接请求变更端点绕过类型化 CLI。HTTP 只允许查询，变更必须走受 `android.permission.DUMP` 保护的显式 ADB Activity。
+- 通过类型化 CLI 操作设备。SoloPiHarness 使用受保护的 ADB 广播，经典 App 使用受保护的 ADB Activity 提交变更。
 - 插件包含动态代码。只允许安装用户明确指定的本地 ZIP，记录 SHA-256，并在安装或移除后明确报告需重启 SoloPi。
 - `adb tcpip 5555` 会扩大设备攻击面。必须先解释风险并获得用户明确批准；未经批准不得执行。
 - 把全局参数放在子命令之前，例如：
@@ -39,7 +39,7 @@ scripts/solopi-ai --serial <serial> --pretty doctor
 - 使用 Python 3.9 或更高版本。
 - 确保 `adb` 在 `PATH` 中；需要自定义路径时使用全局参数 `--adb <path>`。
 - 保持一台设备处于 `device` 状态；多设备时明确指定 `--serial <serial>`。
-- 安装包含 AI Harness 的 SoloPi 构建，默认包名为 `com.alipay.hulu`。
+- 安装 `SoloPiHarness.apk` 2.0.0 或兼容版本，默认控制包为 `com.alipay.pi`。使用经典 App 时，显式指定 `--package com.alipay.hulu` 或对应测试副本。
 - 电脑控制需由用户完成辅助功能和可能出现的 SoloPi 内部 ADB RSA 一次性授权。新版无界面回放不要求悬浮窗或电池优化白名单；手机录制、悬浮控制仍按功能申请。电池白名单仅建议用于长时间后台任务，CLI 不静默授权。
 
 ## 先运行 doctor
@@ -56,6 +56,7 @@ scripts/solopi-ai --serial <serial> --pretty doctor
 | `Multiple devices are online` | 在线设备超过一台，退出码 `3` | 选择目标设备，使用全局参数 `--serial <serial>` 重试。 |
 | `Requested device is not online` | 指定序列号的 `get-state` 不是 `device`，退出码 `3` | 核对序列号、连接和授权；不要自动改选其他设备。 |
 | `installed: false` | SoloPi 未安装，退出码 `2` | 停止。CLI 不能安装或更新应用，请用户安装正确构建后重跑 `doctor`。 |
+| `control_identity_mismatch` | 包名、APK 版本或工作流协议不匹配 | 检查选中的设备和控制包，安装匹配版本并重跑 `doctor`。 |
 | `SoloPi control server did not become ready` | 应用已启动，但控制服务在启动超时内不可达，退出码 `4` | 检查应用版本、进程或崩溃日志；确认设备连接后重试。不要改用设备网络直连 HTTP 端口。 |
 | `Unable to reach SoloPi control server` | ADB 转发后的 HTTP 请求失败，退出码 `4` | 检查 ADB 状态和 SoloPi 进程；保留错误中的 `url`，重跑 `doctor`。 |
 | `invalid JSON` 或 `non-object response` | 应用返回内容不符合协议，退出码 `4` | 记录响应摘要，检查 CLI 与应用版本是否匹配；不要猜测或继续执行变更命令。 |

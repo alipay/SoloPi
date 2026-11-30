@@ -21,4 +21,6 @@ module.exports=async context=>{
  const {verifyPackagedHarness}=await import('./verify-packaged-harness.mjs');
  const harness=verifyPackagedHarness(path.resolve(context.packager.projectDir,'../solopi-skill/scripts/harness/src'),resources);
  console.log(`Packaged Harness verified: ${harness.checkedFiles} source and resource files`);
+ const {verifySoloPiRuntime}=await import('./verify-solopi-runtime.mjs');
+ verifySoloPiRuntime(path.join(resources,'solopi-recording'));
 };

@@ -6,11 +6,11 @@ solopi-desktop 帮助设备厂商、应用开发者和测试团队，把眼镜�
 
 你可以在桌面端编排流程，用 CLI 批量运行已有用例，或让 AI Agent 通过同一套 CLI 执行测试、读取报告。已有电脑脚本也能配置成快捷操作，不必为每个团队重新开发一套界面。
 
-[快速开始](#快速开始) · [第一个测试](#第一个测试) · [CLI 指南](docs/agent/glassbox-cli-usage.md) · [配置说明](docs/configuration.md)
+[快速开始](#快速开始) · [第一个测试](#第一个测试)
 
-**手机三端控制：** 左侧新增“三端设备控制”，通过同仓库 Harness 接入 Android、iOS WDA 和 HarmonyOS NEXT 模拟器，支持节点操作、整屏预览、固定断言、录制导出及回放。安装要求、实际验证范围和使用步骤见 [三端设备控制指南](docs/THREE_PLATFORM_CONTROL.md)。
+**手机三端控制：** 左侧新增“三端设备控制”，通过同仓库 Harness 接入 Android、iOS WDA 和 HarmonyOS NEXT 模拟器，支持节点操作、整屏预览、固定断言、录制导出及回放。
 
-**Android Agent 后台屏幕（实验功能）：** 默认关闭，需要 Android 12 或更新版本以及带副屏和手机端 OCR 的 SoloPi 实验包。连接手机后，在「Agent 对话 → 请求设置」中启用「使用后台屏幕」。本地开发目录中的完整说明位于 `docs/android-virtual-agent.md`，该文档不包含在公开源码导出中。
+**Android Agent 后台屏幕（实验功能）：** 默认关闭，需要 Android 12 或更新版本以及带副屏和手机端 OCR 的 SoloPi 实验包。连接手机后，在「Agent 对话 → 请求设置」中启用「使用后台屏幕」。
 
 ## 它能帮你做什么？
 
@@ -114,7 +114,7 @@ npm run solopi-desktop -- reports show YOUR_TASK_ID --json
 
 眼镜设备使用 `--glasses` 指定 SN；双端用例可以同时指定 `--phone` 和 `--glasses`。用例中的业务断言仍须自己配置，CLI 成功提交任务不等于测试通过。
 
-Agent 需要纯 JSON 输出时，可用 `npm run --silent solopi-desktop -- ...` 避免 npm 的脚本提示混入输出。批量任务、状态订阅和报告导出详见 [CLI 指南](docs/agent/glassbox-cli-usage.md)。
+Agent 需要纯 JSON 输出时，可用 `npm run --silent solopi-desktop -- ...` 避免 npm 的脚本提示混入输出。
 
 ## 按需扩展测试能力
 
@@ -130,7 +130,7 @@ Agent 需要纯 JSON 输出时，可用 `npm run --silent solopi-desktop -- ...`
 ## 支持范围与安全边界
 
 - **当前主要验证范围：** macOS Apple Silicon 桌面发行与 Android/ADB 设备链路。不同型号和固件仍需验证，能够被 ADB 发现不代表支持所有测试能力。
-- **原生手机扩展：** iOS 与 HarmonyOS NEXT 已接入“三端设备控制”的 Harness 驱动路径，NEXT 当前限定模拟器。它们不等于原有 Android 投屏、性能工具和工作流已全部移植；逐项范围与验证状态见 [三端设备控制指南](docs/THREE_PLATFORM_CONTROL.md)。Windows、Linux 及其他眼镜系统仍需分别验证。
+- **原生手机扩展：** iOS 与 HarmonyOS NEXT 已接入“三端设备控制”的 Harness 驱动路径，NEXT 当前限定模拟器。它们不等于原有 Android 投屏、性能工具和工作流已全部移植。Windows、Linux 及其他眼镜系统仍需分别验证。
 - **脚本不是沙箱：** 本机脚本以当前用户权限执行。只导入可信脚本与用例，执行前检查其设备写入、文件操作和网络访问行为。
 - **外部服务按需配置：** 模型、语音合成等能力可能连接使用者配置的服务。发送测试数据前确认其数据处理规则；基础 ADB 检查不需要这些服务。
 - **分享前脱敏：** 日志、截图、录屏和报告可能包含设备标识、账号、业务数据或令牌，不应直接作为公开反馈附件上传。
@@ -155,16 +155,12 @@ solopi-desktop 原名 GlassBox。部分历史路径、协议标识、`.glassrepo
 
 ## 文档与贡献
 
-- [配置说明](docs/configuration.md)：环境和功能配置。
-- [CLI 指南](docs/agent/glassbox-cli-usage.md)：自动化调用与报告查询。
 
 欢迎贡献可复现的问题、文档修正、脱敏用例和设备适配。反馈时请提供版本、主机系统、设备与固件、最小复现步骤、预期和实际结果，避免上传密钥或内部业务资料。准备贡献较大功能时，先与维护者确认范围及验证方式。
 
 ### 许可证
 
 本项目是 SoloPi 的桌面补充工具，遵循 SoloPi 项目的 **Apache License 2.0** 开源协议，完整条款见 [LICENSE](LICENSE)。第三方组件的许可证与版权声明见 [NOTICE](NOTICE) 和 [第三方许可声明](THIRD_PARTY_NOTICES.md)。
-
-公开源码范围和导出方法见 [公开源码说明](docs/public-source.md)。
 
 ### Existing installation compatibility
 
@@ -178,4 +174,4 @@ remain stable. Internal compatibility identifiers are not public product names.
 
 ## SoloPi 操作记录
 
-用例库新建菜单支持导入 SoloPi 历史用例和录制操作生成可编辑草稿。依赖、转换边界和 CLI 用法见 [SoloPi 导入与录制](docs/SOLOPI_IMPORT.md)。
+用例库新建菜单支持导入 SoloPi 历史用例和录制操作生成可编辑草稿。

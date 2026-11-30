@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { convertSoloPiCase, MAX_BYTES } = require('./solopi-case-converter');
+const { PACKAGE } = require('./solopi-harness-transport');
 
 // Desktop owns the bundled recording provider and only the sessions started here.
 function createSoloPiRecording({ directory, gate, provider, operationTimeoutMs }) {
@@ -42,7 +43,7 @@ function createSoloPiRecording({ directory, gate, provider, operationTimeoutMs }
   }
 
   function view(e) { return { id: e.id, serial: e.serial, name: e.name, state: e.state, error: e.error || '', finished: Boolean(e.finished), startMode: e.startMode || 'app-launch' }; }
-  function current() { load(); return { provider: 'builtin', packageName: 'com.alipay.hulu', sessions: [...entries.values()].map(view) }; }
+  function current() { load(); return { provider: 'builtin', packageName: PACKAGE, sessions: [...entries.values()].map(view) }; }
   function owned(id) { load(); const e = entries.get(id); if (!e) throw new Error('不是 desktop 创建的录制会话'); return e; }
   async function resolveSession(e) {
     if (e.sessionId) return;
@@ -92,13 +93,14 @@ function createSoloPiRecording({ directory, gate, provider, operationTimeoutMs }
         await resolveSession(e);
         const result = await call(e, 'record-stop', ['--session-id', e.sessionId]);
         if (result.sessionId !== e.sessionId || result.state !== 'stopped') throw new Error('SoloPi 未确认此会话已停止');
-        e.state = 'stopped'; e.finished = true;
+        e.state = 'stopped'; e.finished = true; e.caseId = result.caseId;
         save();
       }
       if (!convert) return { session: view(e) };
       const exported = e.exportedCase || await call(e, 'case-get', ['--case', e.providerName]);
-      if (exported.case?.caseName !== e.providerName || exported.case?.targetAppPackage !== e.targetPackage) throw new Error('SoloPi 导出用例与本次录制不匹配');
-      // Save the complete export before stopping the companion HTTP service.
+      if (exported.case?.caseName !== e.providerName || exported.case?.targetAppPackage !== e.targetPackage
+          || (e.caseId && exported.case?.id !== e.caseId)) throw new Error('SoloPiHarness 导出用例与本次录制不匹配');
+      // Keep the verified recording available for conversion or retry.
       e.exportedCase = exported; save();
       await releasePhone(e);
       const conversion = convertSoloPiCase(exported, { phoneSerial: e.serial, ...(e.startMode === 'command-prepared' ? { replayStart: 'current-page', preparationShell: e.preparationShell } : {}) });

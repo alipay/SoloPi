@@ -4,7 +4,8 @@ import { FolderOpen, MonitorSmartphone, RefreshCw, Square, Play, Check, Download
 
 type Platform = 'android' | 'ios' | 'harmony_next';
 type Device = { platform: Platform; deviceId: string; deviceKind: 'physical' | 'simulator'; name: string; state: string };
-type Config = { platform: Platform; deviceId: string; deviceKind: 'physical' | 'simulator'; appId: string; controlPackage: string; controlPort: number; wdaPort: number; actionValidationStrategy: 'full-page' | 'target-context-v1' };
+type Config = { platform: Platform; deviceId: string; deviceKind: 'physical' | 'simulator'; appId: string; controlPackage: string; wdaPort: number; actionValidationStrategy: 'full-page' | 'target-context-v1' };
+const SOLOPI_HARNESS_PACKAGE = 'com.alipay.pi';
 type Element = { handle: string; selector: Record<string, string>; text: string; description: string; role: string; hittable: boolean };
 type Frame = { observationId: string; screenshotDataUrl: string; elements: Element[]; actions: string[]; stepCount: number; checkpointCount: number };
 type Response = { success: boolean; error?: string; disconnected?: boolean; data?: Record<string, unknown> };
@@ -42,7 +43,7 @@ export function HarnessControlPage({ active }: { active: boolean }) {
   const { t } = useLanguage();
   const errorMessage = (code: string, fallback: string) => errors[code] || errors[fallback] || code;
   const [config, setConfig] = useState<Config>({ platform: 'android', deviceId: '', deviceKind: 'physical',
-    appId: '', controlPackage: 'com.alipay.hulu', controlPort: 23342, wdaPort: 8100, actionValidationStrategy: 'full-page' });
+    appId: '', controlPackage: SOLOPI_HARNESS_PACKAGE, wdaPort: 8100, actionValidationStrategy: 'full-page' });
   const [devices, setDevices] = useState<Device[]>([]);
   const [packages, setPackages] = useState<string[]>([]);
   const [appLabels, setAppLabels] = useState<Record<string, string>>({});
@@ -125,9 +126,9 @@ export function HarnessControlPage({ active }: { active: boolean }) {
       if (result.error) { setPackageStatus(t("读取应用失败，请检查手机连接，或手动填写包名。", "Could not load apps. Check the phone connection or enter the package name manually.")); return; }
       const list = Array.isArray(result.packages) ? result.packages.filter((p): p is string => typeof p === 'string' && /^[A-Za-z][A-Za-z0-9_.-]*$/.test(p)) : [];
       setPackages(list);
-      const controls = list.filter(p => p === 'com.alipay.hulu' || p.startsWith('com.alipay.hulu.'));
-      if (controls.length === 1) setConfig(current => current.deviceId === config.deviceId && current.platform === 'android' ? { ...current, controlPackage: controls[0] } : current);
-      setPackageStatus(controls.length > 1 ? t("检测到多个 SoloPi 副本，请选择控制包并核对端口。", "Multiple SoloPi packages found. Select the control package and check its port.") : controls.length === 0 ? t("未发现 SoloPi 控制包，请检查安装或手动填写。", "SoloPi control package unavailable. Check the installation or enter the package name.") : t("已读取手机应用；请选择要测试的 App。", "Apps loaded. Select the app to test."));
+      setPackageStatus(list.includes(SOLOPI_HARNESS_PACKAGE)
+        ? t("已读取手机应用。请选择要测试的 App。", "Apps loaded. Select the app to test.")
+        : t("请在此设备安装 SoloPiHarness 2.0.0 或兼容版本。", "Install SoloPiHarness 2.0.0 or a compatible version on this device."));
     }).catch(() => { if (!cancelled) setPackageStatus(t("读取应用失败，请检查手机连接，或手动填写包名。", "Could not load apps. Check the phone connection or enter the package name manually.")); });
     return () => { cancelled = true; };
   }, [active, config.platform, config.deviceId]);
@@ -145,7 +146,7 @@ export function HarnessControlPage({ active }: { active: boolean }) {
       setAppLabels(labels); setLabelStatus(t("可按应用名称或包名搜索。", "Search by app name or package name."));
     }).catch(() => { if (!cancelled) setLabelStatus(t("应用名称暂不可用，显示包名。", "App names unavailable. Showing package names.")); });
     return () => { cancelled = true; };
-  }, [active, connected, busy, config.platform, config.deviceId, config.deviceKind, config.controlPackage, config.controlPort, config.wdaPort, config.actionValidationStrategy, packages]);
+  }, [active, connected, busy, config.platform, config.deviceId, config.deviceKind, config.controlPackage, config.wdaPort, config.actionValidationStrategy, packages]);
   const matchingApps = packages.filter(p => p !== config.controlPackage && (!appSearch.trim() || p.toLowerCase().includes(appSearch.trim().toLowerCase()) || (appLabels[p] || '').toLowerCase().includes(appSearch.trim().toLowerCase())))
     .sort((a, b) => Number(Boolean(appLabels[b])) - Number(Boolean(appLabels[a])) || (appLabels[a] || a).localeCompare(appLabels[b] || b, 'zh-CN'));
   const displayedApps = matchingApps.slice(0, 80);
@@ -207,16 +208,15 @@ export function HarnessControlPage({ active }: { active: boolean }) {
         <div className="mt-3 grid gap-3 md:grid-cols-4">
           <label className="text-xs">{t("设备 ID", "Device ID")}<input aria-label={t("设备 ID", "Device ID")} className={input} disabled={connected || busy} value={config.deviceId} onChange={e => patch({ deviceId: e.target.value })} /></label>
           <label className="text-xs">{t("设备类型", "Device type")}<select className={input} disabled={connected || busy} value={config.deviceKind} onChange={e => patch({ deviceKind: e.target.value as Config['deviceKind'] })}><option value="physical">{t("真机", "Physical device")}</option><option value="simulator">{t("模拟器", "Simulator")}</option></select></label>
-          {config.platform === 'android' ? <><label className="text-xs">{t("SoloPi 控制包", "SoloPi control package")}<select aria-label={t("选择 SoloPi 控制包", "Choose the SoloPi control package")} className={input} disabled={connected || busy || !packages.some(p => p === 'com.alipay.hulu' || p.startsWith('com.alipay.hulu.'))} value={packages.includes(config.controlPackage) ? config.controlPackage : ''} onChange={e => patch({ controlPackage: e.target.value })}><option value="">{t("选择已安装的 SoloPi", "Select an installed SoloPi package")}</option>{packages.filter(p => p === 'com.alipay.hulu' || p.startsWith('com.alipay.hulu.')).map(p => <option key={p} value={p}>{p}</option>)}</select></label>
-            <label className="text-xs">{t("SoloPi 控制端口（默认 23342）", "SoloPi control port (default 23342)")}<input aria-label={t("控制端口", "Control port")} className={input} disabled={connected || busy} type="number" value={config.controlPort} onChange={e => patch({ controlPort: Number(e.target.value) })} /></label>
+          {config.platform === 'android' ? <>
+            <label className="text-xs">{t("SoloPiHarness 控制包", "SoloPiHarness control package")}<input className={input} readOnly value={SOLOPI_HARNESS_PACKAGE} /></label>
             <label className="text-xs md:col-span-2">{t("手动填写被测应用包名", "Enter app package manually")}<input aria-label={t("被测应用标识", "App identifier")} className={input} disabled={connected || busy} value={config.appId} onChange={e => patch({ appId: e.target.value })} placeholder={t("例如 com.example.app", "Example: com.example.app")} /></label>
-            <label className="text-xs md:col-span-2">{t("手动填写 SoloPi 控制包", "Enter SoloPi control package manually")}<input aria-label={t("SoloPi 控制包", "SoloPi control package")} className={input} disabled={connected || busy} value={config.controlPackage} onChange={e => patch({ controlPackage: e.target.value })} /></label>
             <label className="text-xs md:col-span-2">{t("录制时的点击校验", "Tap validation during recording")}<select aria-label={t("录制时的点击校验", "Tap validation during recording")} className={input} disabled={connected || busy} value={config.actionValidationStrategy}
               onChange={e => patch({ actionValidationStrategy: e.target.value as Config['actionValidationStrategy'] })}>
               <option value="full-page">{t("整页一致（默认）", "Full screen match (default)")}</option><option value="target-context-v1">{t("目标与相关区域一致（需设备支持）", "Match target and surrounding area (requires device support)")}</option></select>
               <span className="mt-1 block text-slate-500">{t("目标、遮挡和窗口仍会检查；其他动作继续要求整页一致。", "The target, occlusion, and window are still checked. Other actions require a full screen match.")}</span></label></>
             : config.platform === 'ios' ? <label className="text-xs">{t("WDA 本机端口", "Local WDA port")}<input className={input} disabled={connected || busy} type="number" value={config.wdaPort} onChange={e => patch({ wdaPort: Number(e.target.value) })} /></label> : null}
-        </div><p className="mt-2 text-xs text-slate-500">{t("Android 需要支持 Agent 会话协议的 SoloPi 和辅助功能。iOS 需要匹配设备的 WDA；真机还需签名、信任与本机 USB 转发。NEXT 当前仅支持 HDC 模拟器；输入只支持空字段和受限字符。所有平台依赖本机 Python 3.9+。", "Android requires SoloPi with Agent session support and accessibility enabled. iOS requires a matching WDA setup, with signing, trust, and local USB forwarding for physical devices. HarmonyOS NEXT supports HDC simulators, with text input limited to empty fields and a restricted character set. All platforms require Python 3.9 or later.")}</p>
+        </div><p className="mt-2 text-xs text-slate-500">{t("Android 需要 SoloPiHarness、本机 ADB 和无障碍服务。iOS 真机需要匹配的 WDA、签名、信任和 USB 转发。NEXT 使用 HDC 模拟器，支持在空字段输入受限字符。三端控制需要 Python 3.9 或更高版本。", "Android requires SoloPiHarness, local ADB, and accessibility. Physical iOS devices require a matching WDA setup with signing, trust, and USB forwarding. NEXT uses HDC simulators and supports restricted input into empty fields. Device control requires Python 3.9 or later.")}</p>
       </details>
     </div>
     {config.platform === 'android' && config.appId && config.appId === config.controlPackage && <div role="alert" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{t("被测应用与 SoloPi 控制包相同；请在被测应用中选择需要测试的 App。", "The selected app is the SoloPi control package. Choose the app you want to test.")}</div>}

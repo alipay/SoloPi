@@ -1,4 +1,5 @@
 import tempfile
+import time
 import unittest
 import subprocess
 from types import SimpleNamespace
@@ -146,6 +147,45 @@ class FixtureReplyTransportTest(unittest.TestCase):
         self.assertTrue(self.owner.action_outcome_unknown)
         with self.assertRaisesRegex(virtual_desktop.Error, 'virtual_action_outcome_unconfirmed'):
             self.owner.fixture_reply(self.payload, send=True)
+
+    def test_harness_fixture_uses_observed_draft_and_send_targets(self):
+        self.owner.adb.control_package = virtual_desktop.solopi_ai.DEFAULT_PACKAGE
+        self.owner.display_id = 3
+        self.owner.current_frame_at = time.monotonic()
+        self.owner.targets = {'send': {'click'}}
+        bounds = {'left': 0, 'top': 0, 'right': 100, 'bottom': 100}
+
+        def node(suffix, node_id, **fields):
+            return dict(packageName=virtual_desktop.FIXTURE_PACKAGE,
+                        resourceId=virtual_desktop.FIXTURE_IDS + suffix, nodeId=node_id,
+                        nodeBound=dict(left=10, top=10, right=20, bottom=20),
+                        isVisibleToUser=True, isEnabled=True, isPassword=False, **fields)
+
+        draft = node('chat_input', 'input', isEditable=True, text='')
+        self.owner.current = {
+            'observationId': 'observation', 'displayId': 3,
+            'windowId': 1, 'windows': [{'id': 1, 'layer': 0, 'bounds': bounds}],
+            'screenWidth': 100, 'screenHeight': 100,
+            'page': {'packageName': virtual_desktop.FIXTURE_PACKAGE, 'children': [
+                node('chat_identity', 'identity', description='fixture:conversation:friend-1:single:unique'),
+                node('chat_message', 'message', description='fixture:message:m1:incoming:text:active'),
+                draft, node('chat_send', 'send', isClickable=True),
+            ]},
+        }
+        with mock.patch.object(self.owner, '_perform_action') as act, \
+             mock.patch.object(virtual_desktop, '_write_fixture_pipe') as legacy:
+            self.owner.fixture_reply(self.payload)
+            act.assert_called_once_with('input', 'input', text='test reply')
+            act.reset_mock()
+            draft['text'] = 'some other draft'
+            for send in (False, True):
+                with self.assertRaisesRegex(virtual_desktop.Error, 'fixture_pre_dispatch_rejected'):
+                    self.owner.fixture_reply(self.payload, send=send)
+            act.assert_not_called()
+            draft['text'] = self.payload['reply']
+            self.owner.fixture_reply(self.payload, send=True)
+            act.assert_called_once_with('click', 'send', text=None)
+            legacy.assert_not_called()
 
 
 if __name__ == '__main__': unittest.main()

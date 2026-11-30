@@ -1,7 +1,7 @@
 # 端侧 Agent 模型部署
 
-本能力使用独立 `com.alipay.hulu.agentmodel` companion 承载 ExecuTorch 1.4.0，
-SoloPi 本体仍只负责受约束观察、typed action、settle、租约和证据。当前仓库
+`model-*` 命令使用另行安装的 `com.alipay.hulu.agentmodel` companion 承载 ExecuTorch 1.4.0。
+SoloPiHarness 通过受保护 ADB 接口负责设备观察、typed action、settle、租约和证据。当前仓库
 验证基线是 CPU/XNNPACK；GPU/NPU 不可用不会改变模型语义，也不会触发任意后端
 加载。这是 Counter 离散策略的端侧模型工程链路验证，不等同于通用 GUI 模型已
 达到生产质量或已在支付宝等真实 App 上完成端侧决策验证。

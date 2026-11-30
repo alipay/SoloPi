@@ -15,6 +15,8 @@ scripts/solopi-ai --pretty <命令>
 
 安装时完整复制本 Skill 目录，保留脚本执行权限；运行需要 Python 3.9+ 和设备操作所需的 ADB。Laya 权重、虚拟环境、APK 和真机证据不随 Skill 打包。独立安装与本地验证见[内置工作流](references/workflows.md#安装与目录)。
 
+Android 默认连接 SoloPiHarness 2.0.0 或兼容版本，控制包名为 `com.alipay.pi`。从 SoloPi 发布页安装 `SoloPiHarness.apk`，完成首次初始化和设备授权后，按顺序运行 `doctor` 和 `capabilities`。设备能力以实际回执为准。既有经典 Android App 用户可显式传入 `--package com.alipay.hulu` 选择经典协议。
+
 iOS 与 NEXT 原生任务先读取[原生回归使用指南](references/native-regression-guide.md)：使用 `native-doctor`、`native-capabilities`、`native-record` 和 `verify-run --native-device`；iPhone 的 USB WDA、NEXT 模拟器的输入/滚动/返回、电脑端 JSONL 录制回放及基础 Worker 已有设备样本。NEXT 真机和真实断线接管矩阵尚未验收。不要把这些基础链路表述为 Android 全能力对齐。
 
 用户需要验证视觉增益、无文字节点或同模型图文对照时，读取[视觉回归使用与评测](references/vision-regression.md)。Android `verify-run --decision-provider goalpath` 提供可选 `--goalpath-visual-input text|image` 和独立候选池开关；默认仍为规则。先明确实际 API 服务、模型和允许发送的截图范围，凭据只取环境变量；当前会话 GPT 不能冒充可调用 API。180 样本及 240+80 轮是待冻结执行的实验量，自动测试和草稿清单不能当作视觉收益。
@@ -56,7 +58,7 @@ scripts/solopi-ai --pretty workflow-report --artifacts <上一步返回的artifa
 | 动态 Agent 观察、类型化动作、暂停与清理 | `agent-session-start`、`agent-observe`、`agent-act`、`agent-status`、`agent-timeline`、`agent-pause/resume/end/cancel` | [协议](references/protocol.md)、[CLI 参考](references/cli-reference.md) |
 | 从需求/AC 编译并执行可复现验证 | `verify-normalize`、`verify-compile`、`verify-validate`、`verify-run` | [验证工程](references/verification-engine.md)、[CLI 参考](references/cli-reference.md) |
 | 持久设备池、任务队列、矩阵调度和 CI/API 托管执行 | `managed-*` | [托管执行与设备池](references/managed-execution.md)、[协议](references/protocol.md) |
-| 签名端侧模型安装、激活、回退、推理、基准与发布门禁 | `model-*`、`verify-run --decision-provider` | [端侧 Agent 模型部署](references/model-deployment.md)、[验证工程](references/verification-engine.md) |
+| 独立 companion 的签名端侧模型安装、激活、回退、推理、基准与发布门禁 | `model-*`、`verify-run --decision-provider` | [端侧 Agent 模型部署](references/model-deployment.md)、[验证工程](references/verification-engine.md) |
 | 重复或批量回放 | `run-repeat`、`run-batch` | [CLI 参考](references/cli-reference.md)、[协议](references/protocol.md) |
 | 回放历史的列表、详情与删除 | `replay-history-list`、`replay-history-get`、`replay-history-delete` | [CLI 参考](references/cli-reference.md)、[协议](references/protocol.md) |
 | 性能指标、实时监控和采集会话 | `perf-list`、`perf-current`、`perf-display-start/status/stop`、`perf-start/status/stop` | [性能测试](references/performance-testing.md) |
@@ -67,7 +69,7 @@ scripts/solopi-ai --pretty workflow-report --artifacts <上一步返回的artifa
 | 独立录屏会话与 MP4 证据 | `screen-record-start`、`screen-record-status`、`screen-record-stop` | [CLI 参考](references/cli-reference.md)、[故障处理](references/troubleshooting.md) |
 | 相机扫码会话与只读内容 | `scan-start`、`scan-status`、`scan-cancel` | [CLI 参考](references/cli-reference.md)、[协议](references/protocol.md)、[故障处理](references/troubleshooting.md) |
 | 录屏视频差分视觉响应耗时 | `video-analysis-start`、`video-analysis-status` | [性能测试](references/performance-testing.md)、[CLI 参考](references/cli-reference.md) |
-| 插件列表、本地安装与精确移除 | `plugin-list`、`plugin-install`、`plugin-remove` | [CLI 参考](references/cli-reference.md)、[故障处理](references/troubleshooting.md) |
+| 查看 SoloPiHarness 内置能力，或管理经典 App 的动态插件 | `plugin-list`、`plugin-install`、`plugin-remove` | [CLI 参考](references/cli-reference.md)、[故障处理](references/troubleshooting.md) |
 | 独立采集截图或日志 | `screenshot`、`logs` | [CLI 参考](references/cli-reference.md) |
 
 `workflow-list`、`workflow-report`、`actions`、`case-template`、`case-validate`、`case-step-*`、`perf-analyze`、`verify-normalize`、`verify-compile` 和 `verify-validate` 是纯本地操作。`workflow-run` 内置 `doctor`；`verify-run` 与其他 SoloPi 协议设备操作首次执行前先运行 `doctor`；`startup-time`、`screenshot` 和 `logs` 只要求 ADB 设备，不要求 SoloPi 控制协议或内部权限就绪。
@@ -81,9 +83,9 @@ scripts/solopi-ai --pretty workflow-report --artifacts <上一步返回的artifa
 5. 只有对应状态机的成功终态和退出码同时满足要求，才能报告完成。ADB 已接受、请求已受理或会话仍活动都不是业务成功。
 6. 超时或中断后，先查询准确标识对应的状态，再停止属于本任务的活动会话；未确认清理完成前不得启动同类新会话。
 
-SoloPi 设备状态变更经受 `android.permission.DUMP` 保护的显式 ADB Activity 发送；普通 App、网页深链和 ADB 转发后的 HTTP 不能进入该变更通道。HTTP 只用于查询。`adb-connect` 只调用 SoloPi 既有的内部连接流程，不接受 RSA 弹窗、不修改内部地址、不执行 `adb tcpip 5555`。`startup-time` 只允许内部固定的 Launcher 解析和 `am start -W` 命令。CLI 不提供任意 Shell、任意 Scheme、任意 HTTP 或 Wi-Fi 直连设备端口的后门。
+SoloPiHarness 使用受 `android.permission.DUMP` 保护的显式 ADB 广播查询和变更设备状态。CLI 核对请求标识并从受保护的证据 Provider 读取本次产物。`adb-connect` 调用 App 已配置的内部连接流程，系统 RSA 授权由设备使用者处理。`startup-time` 使用固定的 Launcher 解析与启动命令。
 
-同一手机安装多个 SoloPi 调试副本时，控制服务声明的包名必须匹配 `--package`；端口指向其他副本会返回 `control_identity_mismatch`。准确副本已初始化且无活动任务时，可使用 `--package <准确包名> control-port-set --port <新端口> --confirm-idle` 恢复端口冲突，之后每次带上 `--device-port <新端口>`。该命令只修改固定控制端口，经 ADB 提交后重连核对包名、端口和配置回执；超时表示未确认，不能当作成功。首次免责声明和辅助功能仍由用户在手机上完成。
+`--device-port`、`--local-port`、`control-port-set` 和动态插件的安装与移除适用于经典 App。经典副本使用 ADB 转发只读服务及受保护的变更 Activity，控制服务声明的包名必须与 `--package` 一致。
 
 ## 动态 Agent
 

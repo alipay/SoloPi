@@ -43,7 +43,7 @@ class HostExecutionTests(unittest.TestCase):
     def test_warm_control_queries_and_cancel_do_not_launch_solopi(self):
         for command in ("doctor", "capabilities", "status", "result", "cancel"):
             with self.subTest(command=command):
-                argv = [command]
+                argv = ["--package", "com.alipay.hulu", command]
                 if command in {"result", "cancel"}:
                     argv += ["--run-id", "owned-run"]
                 args = solopi_ai.build_parser().parse_args(argv)

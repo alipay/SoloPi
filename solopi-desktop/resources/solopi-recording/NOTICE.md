@@ -1,15 +1,8 @@
-# SoloPi recording companion
+# SoloPiHarness Android companion
 
-SoloPi.apk is the unmodified official SoloPi v1.0.2 release from
-https://github.com/alipay/SoloPi/releases/tag/v1.0.2 .
+`SoloPiHarness.apk` is the signed Android artifact published in the SoloPi `1.0.5` GitHub release. It is built from `solopi-harness-apk` and identifies itself as `com.alipay.pi` version `2.0.0`.
 
 Copyright 2015-present Ant Financial Services Group and SoloPi contributors.
-Licensed under the Apache License, Version 2.0; see LICENSE.txt.
+Licensed under the Apache License, Version 2.0. See `LICENSE.txt`.
 
-manifest.json records the immutable artifact URL, SHA-256, Android package/version,
-and verified signing certificate digest. Desktop verifies the bundled bytes before
-installation. No private SDK, credentials or user data are included.
-
-The native Desktop recording adapter implements the documented scheme/HTTP
-recording protocol from solopi-skill at the recorded protocolSourceRevision.
-The Python CLI and Python runtime are not required by Desktop.
+`manifest.json` records the artifact URL, SHA-256, Android version and verified signing certificate digest. Desktop checks the bundled APK bytes before installation and uses the protected Android CLI for recording and replay.

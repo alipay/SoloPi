@@ -47,7 +47,7 @@ function installAgent({ ipcMain, directory, invoke, readState, saveCase, provide
     return { success: true };
   }
   const virtual = virtualControl && require('./virtual-tools').createVirtualTools({ control: virtualControl,
-    controlConfig: getVirtualControlConfig || (() => ({ packageName: 'com.alipay.hulu', port: 23342 })),
+    controlConfig: getVirtualControlConfig || (() => ({ packageName: require('../solopi-harness-transport').PACKAGE })),
     preview: (id, frame) => { const sender = owners.get(id); if (sender && !sender.isDestroyed() && !sender.isCrashed?.()) sender.send('agent:virtual-preview', { id, ...frame }); },
   });
   const normalTools = createTools({ invoke, readState, saveCase, config, mcp, registerUpload, saveConfiguration, saveExtensions, deviceOperation,

@@ -27,7 +27,14 @@ const { createAssertionTimeoutError, executeWorkflowAssertionStep } = require('.
 const workflowExecutionGate = createWorkflowExecutionGate();
 const { assertImportReviewed, convertSoloPiCase, MAX_BYTES: SOLOPI_MAX_BYTES } = require('./solopi-case-converter');
 const { getMobileUiElementSwipe } = require('./mobile-ui-element-swipe');
-const soloPiProvider = require('./solopi-provider').createSoloPiProvider({ runAdb: (...args) => runAdb(...args), resourcesDirectory: () => app.isPackaged ? path.join(process.resourcesPath, 'solopi-recording') : path.join(__dirname, '..', 'resources', 'solopi-recording') });
+const { PACKAGE: SOLOPI_HARNESS_PACKAGE, createSoloPiProvider } = require('./solopi-provider');
+const soloPiProvider = createSoloPiProvider({
+  runAdb: (...args) => runAdb(...args),
+  runAdbBuffer: (...args) => runAdbBuffer(...args),
+  resourcesDirectory: () => app.isPackaged
+    ? path.join(process.resourcesPath, 'solopi-recording')
+    : path.join(__dirname, '..', 'resources', 'solopi-recording'),
+});
 const soloPiRecording = require('./solopi-recording').createSoloPiRecording({ directory: () => getGlassBoxDataDir(), gate: workflowExecutionGate, provider: soloPiProvider });
 const workflowCommandScope = new AsyncLocalStorage();
 const quickActionSignalScope = new AsyncLocalStorage();
@@ -1613,13 +1620,16 @@ function runCommand(command, args, timeout = 5000, signal) {
   });
 }
 
-function runCommandBuffer(command, args, timeout = 5000) {
+function runCommandBuffer(command, args, timeout = 5000, signal) {
+  signal?.throwIfAborted();
   return new Promise((resolve, reject) => {
     execFile(command, args, {
       timeout,
       encoding: 'buffer',
       maxBuffer: 1024 * 1024 * 20,
+      ...(signal ? { signal, killSignal: 'SIGKILL' } : {}),
     }, (error, stdout, stderr) => {
+      if (signal?.aborted) { reject(signal.reason); return; }
       if (error) {
         reject(createCommandExecutionError(
           command,
@@ -3438,8 +3448,8 @@ async function runAdb(args, timeout = 5000, signal) {
   return result.stdout;
 }
 
-async function runAdbBuffer(args, timeout = 5000) {
-  const result = await runCommandBuffer(getAdbPath(), args, timeout);
+async function runAdbBuffer(args, timeout = 5000, signal) {
+  const result = await runCommandBuffer(getAdbPath(), args, timeout, signal);
   return result.stdout;
 }
 
@@ -5842,7 +5852,12 @@ async function executeSoloPiReplayStep(step, context, config, serial) {
   if (requestId) { pending.add(cancel); workflowCommandCancels.set(requestId, pending); }
   try {
     if (isWorkflowCanceled(requestId)) throw createWorkflowStoppedError();
-    const result = await soloPiProvider.execute({ id, serial, nativeCase, targetPackage: context.defaults.phonePackage || nativeCase.targetAppPackage, restartApp: parseWorkflowBoolean(config.restartApp, true), runTimeoutMs: Math.min(Number(config.runTimeoutMs || 600000), step.timeoutMs || 3600000) }, 'replay-case');
+    const result = await soloPiProvider.execute({
+      id, serial, nativeCase,
+      targetPackage: context.defaults.phonePackage || nativeCase.targetPackage || nativeCase.targetAppPackage,
+      restartApp: parseWorkflowBoolean(config.restartApp, true),
+      runTimeoutMs: Math.min(Number(config.runTimeoutMs || 600000), step.timeoutMs || 3600000),
+    }, 'replay-case');
     return { command: `SoloPi native replay · ${result.operationCount} steps`, stdout: JSON.stringify({ runId: result.runId, state: result.state, results: result.results, warnings: result.warnings }, null, 2), stderr: '', meta: { soloPi: result } };
   } finally { pending.delete(cancel); if (requestId && !pending.size) workflowCommandCancels.delete(requestId); }
 }
@@ -8928,8 +8943,7 @@ const replyEvidence = require('./reply-evidence-store').createReplyEvidenceStore
   artifactDirectory:() => path.join(getGlassBoxDataDir(), 'harness-control')});
 const replyStartConfirmation = require('./reply-start-confirmation').createReplyStartConfirmation();
 const replyFixture = require('./message-reply-fixture').createFixtureSessionFactory({control:harnessControl,evidenceStore:replyEvidence,
-  controlConfig:() => ({packageName:process.env.SOLOPI_ANDROID_CONTROL_PACKAGE || 'com.alipay.hulu.fastpath',
-    port:Number(process.env.SOLOPI_ANDROID_CONTROL_PORT || 23343)})});
+  controlConfig:() => ({ packageName: SOLOPI_HARNESS_PACKAGE }) });
 const replyTask = require('./message-reply-task').createMessageReplyTask({ ...replyFixture,
   engineStore:replyStore, runStore:replyRunStore, evidenceStore:replyEvidence,
   createGenerate:(config, deviceSession) => require('./message-reply-model').createReplyGenerator({
@@ -14063,8 +14077,7 @@ const agentService = installAgent({
   ipcMain, directory: getGlassBoxDataDir, invoke: invokeApplicationHandler,
   virtualControl: harnessControl,
   getVirtualDevice: () => ({ ...currentHeaderDevices.phone }),
-  getVirtualControlConfig: () => ({ packageName: process.env.SOLOPI_ANDROID_CONTROL_PACKAGE || 'com.alipay.hulu',
-    port: Number(process.env.SOLOPI_ANDROID_CONTROL_PORT || 23342) }),
+  getVirtualControlConfig: () => ({ packageName: SOLOPI_HARNESS_PACKAGE }),
   deviceOperation: (action, args, signal) => require('./agent/device-operation').deviceOperation(action, args, { runAdb, signal }),
   getMirrorTargets: id => mirrorTargets(activeWorkflowTasks.get(id)?.task), previewService: agentPreviewService,
   subscribeOperations: listener => { agentOperationEvents.on('operation', listener); return () => agentOperationEvents.off('operation', listener); },

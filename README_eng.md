@@ -69,7 +69,7 @@ npm ci
 npm run dev
 ```
 
-See the [Desktop guide](solopi-desktop/README.md) and [three-platform device-control guide](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md) for connection, recording, and replay steps.
+See the [Desktop guide](solopi-desktop/README.md) for connection, recording, and replay steps.
 
 ### 4. Run a Prepared Workflow
 
@@ -124,7 +124,7 @@ If an action outcome is uncertain, inspect the execution record and device state
 
 The platforms share selected control entry points and result semantics, while feature support varies by platform. Consult the platform documentation for support details, including Android performance plugins and screen recording.
 
-Harness protection depends on action constraints, available page information, and the runtime environment; validate it when adding a new workflow. See the [three-platform guide](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md) and [native regression guide](solopi-skill/references/native-regression-guide.md) for prerequisites and limitations.
+Harness protection depends on action constraints, available page information, and the runtime environment; validate it when adding a new workflow. See the [native regression guide](solopi-skill/references/native-regression-guide.md) for prerequisites and limitations.
 
 ## Classic Android Features
 
@@ -157,7 +157,6 @@ An existing SoloPi installation with a different signature cannot be overwritten
 
 - [Android usage and features](solopi-app/README_eng.md)
 - [Desktop workbench](solopi-desktop/README.md)
-- [Three-platform device control](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)
 - [Skill and Harness](solopi-skill/SKILL.md)
 - [Built-in workflows](solopi-skill/references/workflows.md)
 - [Verification plans and result adjudication](solopi-skill/references/verification-engine.md)

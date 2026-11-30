@@ -105,7 +105,7 @@ npm ci
 npm run dev
 ```
 
-首次连接、录制与回放步骤见 [Desktop 使用说明](solopi-desktop/README.md)和[三端设备控制指南](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)。
+首次连接、录制与回放步骤见 [Desktop 使用说明](solopi-desktop/README.md)。
 
 ### 4. 运行一个准备好的工作流
 
@@ -161,7 +161,7 @@ Harness 把“动作是否执行”和“业务是否正确”分开处理：
 
 三端共用部分控制入口和结果语义，具体功能支持因平台而异。Android 性能插件、录屏等能力的支持范围，请以各平台文档为准。
 
-Harness 的拦截效果取决于动作约束、页面信息和运行环境，接入新场景时需验证。配置前提与限制见[三端设备控制指南](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)和[原生回归指南](solopi-skill/references/native-regression-guide.md)。
+Harness 的拦截效果取决于动作约束、页面信息和运行环境，接入新场景时需验证。配置前提与限制见[原生回归指南](solopi-skill/references/native-regression-guide.md)。
 
 ## Android 经典功能
 
@@ -195,7 +195,6 @@ python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
 - [SoloPiHarness 构建与初次使用](#构建与初次使用)
 - [经典 Android 使用与功能说明](solopi-app/README.md)
 - [Desktop 使用说明](solopi-desktop/README.md)
-- [三端设备控制](solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)
 - [Skill 与 Harness](solopi-skill/SKILL.md)
 - [内置工作流](solopi-skill/references/workflows.md)
 - [验证计划与结果判定](solopi-skill/references/verification-engine.md)

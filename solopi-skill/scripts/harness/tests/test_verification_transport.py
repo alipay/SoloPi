@@ -17,9 +17,9 @@ solopi_ai = cli_fixtures.solopi_ai
 class VerificationTransportTests(unittest.TestCase):
     def setUp(self):
         self.args = solopi_ai.build_parser().parse_args(
-            ["verify-run", "--plan", "plan.json", "--artifacts", "evidence"]
+            ["--package", "com.alipay.hulu", "verify-run", "--plan", "plan.json", "--artifacts", "evidence"]
         )
-        self.adb = solopi_ai.AdbClient(requested_serial="test-device")
+        self.adb = solopi_ai.AdbClient(requested_serial="test-device", control_package="com.alipay.hulu")
         self.adb.connect = mock.Mock(side_effect=self.connect)
         self.adb.package_installed = mock.Mock(return_value=True)
         self.adb.forward = mock.Mock(return_value=28432)
@@ -150,7 +150,7 @@ class VerificationTransportTests(unittest.TestCase):
             with self.assertRaises(solopi_ai.CliError):
                 with solopi_ai.session_from_args(self.args, self.adb):
                     pass
-            other_adb = solopi_ai.AdbClient(requested_serial="test-device")
+            other_adb = solopi_ai.AdbClient(requested_serial="test-device", control_package="com.alipay.hulu")
             with self.assertRaises(solopi_ai.CliError):
                 with solopi_ai.session_from_args(self.args, other_adb, preserve_foreground=True):
                     pass
@@ -191,6 +191,7 @@ class VerificationTransportTests(unittest.TestCase):
                     try:
                         adb, imported, replayed, _, acted, ended = fixture.mocked_device(scenario)
                         args = fixture.args(scenario, extras=["--transport-mode", mode])
+                        args.package = "com.alipay.hulu"
                         payload, exit_code = solopi_ai.command_verify_run(args, adb)
                         report = json.loads(Path(payload["report"]).read_text())
                         self.assertEqual(status, report["status"])

@@ -39,11 +39,11 @@ def checked_config(value):
             or not isinstance(result.get("deviceId"), str) or not DEVICE_ID.fullmatch(result["deviceId"])
             or not isinstance(result.get("appId"), str) or not APP_ID.fullmatch(result["appId"])):
         raise Error("invalid_device_config")
-    for key, default in (("wdaPort", 8100), ("controlPort", 23342)):
+    for key, default in (("wdaPort", 8100), ("controlPort", solopi_ai.DEFAULT_DEVICE_PORT)):
         port = result.setdefault(key, default)
         if type(port) is not int or not 1024 <= port <= 65535:
             raise Error("invalid_port")
-    package = result.setdefault("controlPackage", "com.alipay.hulu")
+    package = result.setdefault("controlPackage", solopi_ai.DEFAULT_PACKAGE)
     if not isinstance(package, str) or not APP_ID.fullmatch(package):
         raise Error("invalid_control_package")
     checks = result.get('fixedChecks', [])
@@ -68,7 +68,8 @@ def cli_args(config, command):
     # Code security: fixed parser/commands, never construct a shell or accept executable paths over IPC.
     return solopi_ai.build_parser().parse_args([
         "--serial", config["deviceId"], "--package", config["controlPackage"],
-        "--device-port", str(config["controlPort"]), *command,
+        *(["--device-port", str(config["controlPort"])] if config["controlPackage"] != solopi_ai.DEFAULT_PACKAGE else []),
+        *command,
     ])
 
 

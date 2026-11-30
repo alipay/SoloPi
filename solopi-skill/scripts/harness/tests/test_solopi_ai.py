@@ -153,7 +153,7 @@ class SoloPiAiTests(unittest.TestCase):
         self.assertEqual("cleanup_unconfirmed", result["errorCode"])
 
     def test_inspect_reuses_running_service_without_changing_foreground(self):
-        args = solopi_ai.build_parser().parse_args(["inspect"])
+        args = solopi_ai.build_parser().parse_args(["--package", "com.alipay.hulu", "inspect"])
         original_component = "com.example.target/.DetailActivity"
         foreground = {"component": original_component}
         adb = mock.Mock()
@@ -1786,7 +1786,7 @@ Complete
             stdout="Starting: Intent { act=android.intent.action.VIEW }",
             stderr="Error: Activity not started, unable to resolve Intent",
         )
-        adb = solopi_ai.AdbClient(runner=runner)
+        adb = solopi_ai.AdbClient(runner=runner, control_package="com.alipay.hulu")
         adb.device = {"serial": "device-1", "state": "device"}
 
         with self.assertRaises(solopi_ai.CliError) as error:
@@ -1798,7 +1798,7 @@ Complete
     def test_scheme_invocation_uses_requested_timeout(self):
         runner = mock.Mock()
         runner.run.return_value = solopi_ai.CommandResult(0)
-        adb = solopi_ai.AdbClient(runner=runner)
+        adb = solopi_ai.AdbClient(runner=runner, control_package="com.alipay.hulu")
         adb.device = {"serial": "device-1", "state": "device"}
 
         adb.invoke_scheme("harness", {"type": "cancel"}, timeout=1.25)
@@ -1814,7 +1814,7 @@ Complete
     def test_agent_scheme_uses_dedicated_adb_entry_and_keeps_launch_wait(self):
         runner = mock.Mock()
         runner.run.return_value = solopi_ai.CommandResult(0)
-        adb = solopi_ai.AdbClient(runner=runner)
+        adb = solopi_ai.AdbClient(runner=runner, control_package="com.alipay.hulu")
         adb.device = {"serial": "device-1", "state": "device"}
 
         adb.invoke_scheme("agent", {"type": "pause"}, timeout=1.25)
@@ -1833,7 +1833,7 @@ Complete
             with self.subTest(action=action):
                 runner = mock.Mock()
                 runner.run.return_value = solopi_ai.CommandResult(0)
-                adb = solopi_ai.AdbClient(runner=runner)
+                adb = solopi_ai.AdbClient(runner=runner, control_package="com.alipay.hulu")
                 adb.device = {"serial": "device-1", "state": "device"}
 
                 adb.invoke_scheme(action, {"type": "status"})
@@ -6658,7 +6658,7 @@ Complete
             adb = mock.Mock()
             adb._remove_whitelisted_plugin_import.return_value = cleanup
             args = solopi_ai.build_parser().parse_args(
-                ["plugin-install", "--file", str(plugin_file), "--poll-interval", "0.001"]
+                ["--package", "com.alipay.hulu", "plugin-install", "--file", str(plugin_file), "--poll-interval", "0.001"]
             )
             with mock.patch.object(solopi_ai, "session_from_args", return_value=session), mock.patch.object(
                 solopi_ai.uuid, "uuid4", return_value=request_id
@@ -6725,7 +6725,7 @@ Complete
 
             adb = mock.Mock()
             args = solopi_ai.build_parser().parse_args(
-                ["plugin-install", "--file", str(plugin_file)]
+                ["--package", "com.alipay.hulu", "plugin-install", "--file", str(plugin_file)]
             )
             timeout = solopi_ai.CliError("timed out", 124)
             with mock.patch.object(solopi_ai, "session_from_args", return_value=FakeSession(self)), mock.patch.object(
@@ -6778,7 +6778,7 @@ Complete
                 return receipt
 
         args = solopi_ai.build_parser().parse_args(
-            ["plugin-remove", "--id", stable_id]
+            ["--package", "com.alipay.hulu", "plugin-remove", "--id", stable_id]
         )
         adb = mock.Mock()
         session = FakeSession()
@@ -6801,7 +6801,7 @@ Complete
         self.assertEqual(("mutationStatus", {"requestId": request_id}), session.call)
 
         invalid = solopi_ai.build_parser().parse_args(
-            ["plugin-remove", "--id", "/sdcard/solopi/patch/plugin.zip"]
+            ["--package", "com.alipay.hulu", "plugin-remove", "--id", "/sdcard/solopi/patch/plugin.zip"]
         )
         with self.assertRaises(solopi_ai.CliError) as invalid_error:
             solopi_ai.command_plugin_remove(invalid, adb)

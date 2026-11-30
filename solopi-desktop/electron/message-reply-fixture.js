@@ -79,10 +79,10 @@ function createFixtureSessionFactory({ control, controlConfig, evidenceStore }) 
     const setting = controlConfig();
     if (!setting || typeof setting.packageName !== 'string' ||
         !/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(setting.packageName) ||
-        !Number.isInteger(setting.port) || setting.port < 1024 || setting.port > 65535) throw Error('invalid_control_configuration');
+        (setting.port != null && (!Number.isInteger(setting.port) || setting.port < 1024 || setting.port > 65535))) throw Error('invalid_control_configuration');
     let data = await request(owner, 'virtual_start', { platform:'android', deviceId,
       deviceKind:deviceId.startsWith('emulator-') ? 'simulator' : 'physical', appId:FIXTURE_PACKAGE,
-      controlPackage:setting.packageName, controlPort:setting.port, fixedChecks:[] }, evidenceRunId);
+      controlPackage:setting.packageName, ...(setting.port == null ? {} : { controlPort:setting.port }), fixedChecks:[] }, evidenceRunId);
     if (evidenceRunId) evidenceStore.bind(owner, evidenceRunId);
     const entries = Array.isArray(data.nodes) ? data.nodes.filter(node => node.resourceId === CHAT_ENTRY &&
       Array.isArray(node.actions) && node.actions.includes('click')) : [];

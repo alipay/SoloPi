@@ -88,6 +88,17 @@ class FastPathCliTests(unittest.TestCase):
                 "state": "ended" if kind == "end" else "cancelled"}}, 0)))
         return adb, imported, replay, started, acted, ended
 
+    def test_harness_keeps_the_foreground_page_between_fixed_and_dynamic_segments(self):
+        adb, _, _, started, acted, _ = self.mocked_device("baseline")
+        adb.foreground_component.return_value = prepare_demo.PACKAGE + "/.OrderActivity"
+        result, exit_code = solopi_ai.command_verify_run(self.args(), adb)
+        self.assertEqual(0, exit_code)
+        self.assertEqual("passed", result["status"])
+        adb.resolve_launcher_component.assert_not_called()
+        adb.restore_foreground.assert_not_called()
+        started.assert_called_once()
+        acted.assert_called_once()
+
     def test_generator_compiles_all_five_scenarios_and_refuses_overwrite(self):
         self.assertEqual(set(prepare_demo.SCENARIOS), set(self.bundle["scenarios"]))
         for name, paths in self.bundle["scenarios"].items():

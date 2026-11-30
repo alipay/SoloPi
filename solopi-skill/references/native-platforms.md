@@ -93,7 +93,7 @@ solopi-skill/scripts/solopi-ai verify-run --plan /tmp/solopi-iphone-plan.json \
 
 以上是单次样本的 `verification.total`，不含首次签名构建、安装和证书信任时间，也不是 P50/P95 性能结论。每步保存 1290 × 2796 原始整屏 PNG、页面观察、动作回执、冻结计划和独立验收结果；弹窗中止时仍保存最近动作回执和现场截图，报告包含 WDA 会话关闭状态。调试中曾遇到旧测试包不可用提示和首次网络授权弹窗，相应运行保留了失败或未测试结果，不计入上表通过样本。
 
-上述驱动样本的真机验证范围是原生测试 App；长按、滚动、返回、电脑端 JSONL 录制回放和基础 Worker 已新增验收。桌面入口另完成了真实支付宝手机营业厅只读流程的三轮正向与一轮错误预期验证，见 [桌面三端使用指南](../../solopi-desktop/docs/THREE_PLATFORM_CONTROL.md)。真实拔线与 Worker 接管故障矩阵、WebView DOM 和任意第三方 App 通用覆盖尚未完成验收。
+上述驱动样本的真机验证范围是原生测试 App；长按、滚动、返回、电脑端 JSONL 录制回放和基础 Worker 已新增验收。桌面入口另完成了真实支付宝手机营业厅只读流程的三轮正向与一轮错误预期验证。真实拔线与 Worker 接管故障矩阵、WebView DOM 和任意第三方 App 通用覆盖尚未完成验收。
 
 ## HarmonyOS NEXT 模拟器实测
 

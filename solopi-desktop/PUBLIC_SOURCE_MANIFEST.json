@@ -26,8 +26,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "e810966dc9a4013982c8984b1fb7ff928399ffb5d9e9793f82a7287093a7d770",
-      "bytes": 11655
+      "sha256": "e96314b77eb4d85e585cb8f5334fde6a89e15f2f0f9f0b63619ef41b699756d3",
+      "bytes": 11184
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -38,41 +38,6 @@
       "path": "components.json",
       "sha256": "9820835141c54e5b5dfbb68b3c3790db73c9ebfb967884ae3fccd058d698a1a6",
       "bytes": 414
-    },
-    {
-      "path": "docs/CLI_BACKGROUND_RUNTIME.md",
-      "sha256": "5f9c1c2a937cf2ac6bdefab444fb88ed09edbb7a8df3b7e496f4bbe838bce049",
-      "bytes": 3178
-    },
-    {
-      "path": "docs/SOLOPI_IMPORT.md",
-      "sha256": "6ab9adbb1722a69887ef74e2e3e01642f11af0fd0896ba952b0af0ea0b9f1926",
-      "bytes": 5882
-    },
-    {
-      "path": "docs/THREE_PLATFORM_CONTROL.md",
-      "sha256": "f5736ad1d344a7b1c5fd37942fafb4fe1ccb3c6d2223cf5da589d70befab2171",
-      "bytes": 14124
-    },
-    {
-      "path": "docs/agent/MODEL_REQUEST_RECOVERY.md",
-      "sha256": "fa03400b962f00c3be646363bdb8a14c148a733ec2dd9f62a31c0e9a7fe9ffcf",
-      "bytes": 2982
-    },
-    {
-      "path": "docs/agent/glassbox-cli-usage.md",
-      "sha256": "a5ef1d2c28019a7d71b1449cc3ed9fc4151b41abd6d028e79b25302ee5a34d29",
-      "bytes": 46918
-    },
-    {
-      "path": "docs/configuration.md",
-      "sha256": "55eecee961e3fe5ee6fcbf262c7d4674d91877f737e4e7e915f3b0291ddf30e5",
-      "bytes": 10344
-    },
-    {
-      "path": "docs/public-source.md",
-      "sha256": "e52ff76ee79a8897a4d2931ca9c4edd2bd099a1a86d4e0bf3b21368df7a82752",
-      "bytes": 1800
     },
     {
       "path": "electron/adb-error.js",
@@ -156,8 +121,8 @@
     },
     {
       "path": "electron/agent/deepseek-compaction.mjs",
-      "sha256": "7c5ec64254d94128dc314eeb7516bb510929464019d93e3044afa4dc1c8e535f",
-      "bytes": 24510
+      "sha256": "6113e186db967ea62da39da212ab59c8f58061b764ab376ab9dd88291bce8b16",
+      "bytes": 25000
     },
     {
       "path": "electron/agent/dev-model.js",
@@ -216,13 +181,13 @@
     },
     {
       "path": "electron/agent/fast-path.js",
-      "sha256": "27e8ff4bafb037d86991fe8f2b78655efd4e67652f0313030719f957dae2eaf9",
-      "bytes": 2218
+      "sha256": "8c23b4d2d4ab218146b24570282489321c0347171940ad252a86765f59de4284",
+      "bytes": 3223
     },
     {
       "path": "electron/agent/index.js",
-      "sha256": "d1a67dacc7524c76ebf6f8e1190dd8092e73e3c474a88d865c9345db1fdafdd8",
-      "bytes": 19263
+      "sha256": "3a0a43380ae761029e1846b45b6fd26150a0d730992e47e42c4c98b1b9717459",
+      "bytes": 21870
     },
     {
       "path": "electron/agent/log-search-batch.js",
@@ -256,8 +221,8 @@
     },
     {
       "path": "electron/agent/model-error.js",
-      "sha256": "40e30b916b39fbb71d217dfbf7b3f9cc758a3f3f73241853293c59853ac1d9ff",
-      "bytes": 7712
+      "sha256": "110741f4f6b18d98b87162bd4a6ea420c85b750bbcaa429399af45ff60669c89",
+      "bytes": 7889
     },
     {
       "path": "electron/agent/model-step-recovery.js",
@@ -266,8 +231,8 @@
     },
     {
       "path": "electron/agent/model.js",
-      "sha256": "86b27c477b9a6cb15631824aa0162775457b5448f41a44d162fb26ecca75ee19",
-      "bytes": 17325
+      "sha256": "0837a64bb0bd8a90d896c77940c834353d9f72874d9e9f6a14d7251e98a9a9d9",
+      "bytes": 18491
     },
     {
       "path": "electron/agent/progress-policy.js",
@@ -290,6 +255,11 @@
       "bytes": 7678
     },
     {
+      "path": "electron/agent/reply-language.js",
+      "sha256": "292f7e2bf9af571b5e3914cb7689b38ce10e29ede5e56e0244989c55f69b6990",
+      "bytes": 902
+    },
+    {
       "path": "electron/agent/request-deadline.js",
       "sha256": "b88c4f682002365d06f9977a11ca047def0f77ec5a55577a76a2e93c5e307977",
       "bytes": 1321
@@ -306,8 +276,8 @@
     },
     {
       "path": "electron/agent/request-policy.js",
-      "sha256": "28c4f71141c07394549d6bf2ff6c7e61b6b0e8de43d474c1ca3a926816a94760",
-      "bytes": 1926
+      "sha256": "03e946cff55e214da05f38def58e54f58bee56386a39032deec0ab846d3e5ab7",
+      "bytes": 2737
     },
     {
       "path": "electron/agent/request-scheduler.js",
@@ -321,8 +291,8 @@
     },
     {
       "path": "electron/agent/runtime.js",
-      "sha256": "446d7dbc210d052f439b4fbc25f0059eccd72932a59f18e1a0ad5a39e7aa9298",
-      "bytes": 49772
+      "sha256": "1a4f83a5271f30e90a82ecb6d5ba17f9477bfefce1fd19f7c3eb40f6a177f902",
+      "bytes": 58706
     },
     {
       "path": "electron/agent/selection-receipt.js",
@@ -336,8 +306,8 @@
     },
     {
       "path": "electron/agent/session-updates.js",
-      "sha256": "ce91f0d40773c066640e4bd4d084aa9eb4497ff4b2bec1c2d54eb7e436b6c544",
-      "bytes": 1677
+      "sha256": "970af7bed07794c9c966cb0f77218f4f9a4d9824438f05f665eac335f0aaad60",
+      "bytes": 1721
     },
     {
       "path": "electron/agent/session-view.js",
@@ -381,8 +351,8 @@
     },
     {
       "path": "electron/agent/store.js",
-      "sha256": "7c873d2daedbe87910fab0cddde72fd18f64ae1717e2b458095d6512b3a30465",
-      "bytes": 6802
+      "sha256": "b8674c36500ee9ccad46ae632e3e932af31c1e4534408646d7d9eb6f6c51d2fa",
+      "bytes": 7406
     },
     {
       "path": "electron/agent/summary-deadline.js",
@@ -391,8 +361,8 @@
     },
     {
       "path": "electron/agent/system-prompt.js",
-      "sha256": "eea24b7bdaf25e758784f8461e86ed0ce3377c5cd08cde68b9484c4074117c17",
-      "bytes": 5278
+      "sha256": "a99d7eb43b53849ebf3771aefc154c9de68df169311073593d8a12fc2fffadee",
+      "bytes": 5637
     },
     {
       "path": "electron/agent/task-execution-contract.js",
@@ -426,8 +396,8 @@
     },
     {
       "path": "electron/agent/tools.js",
-      "sha256": "1fc260d745ca1911d1b09ba30380f42d9b61e7fc6a9c6c84ad30b9fcb7d7d5c0",
-      "bytes": 43509
+      "sha256": "ba878511183f4ca46f3645c4d7c1ce3f2aae318af16276d7765cd78088f46e3c",
+      "bytes": 45207
     },
     {
       "path": "electron/agent/transport-diagnostics.js",
@@ -448,6 +418,21 @@
       "path": "electron/agent/validation-summary.js",
       "sha256": "79e8b2e54db676bd780238289b859210506a60a89076581c8c448e7d59435e1d",
       "bytes": 1414
+    },
+    {
+      "path": "electron/agent/virtual-observation-context.js",
+      "sha256": "3dae2393dbdcccb07d68d6c79fa9d68effb1f02acc004c6f35430b8623edfb1a",
+      "bytes": 2452
+    },
+    {
+      "path": "electron/agent/virtual-system-prompt.js",
+      "sha256": "0be4baddfe6ef678dbc6980c2afb236a5cff363d5ce0134b8ca6439b22ece967",
+      "bytes": 1772
+    },
+    {
+      "path": "electron/agent/virtual-tools.js",
+      "sha256": "dcfdc48cd663ed995b04dbb99a5c95a69a28cae4b4de13a823c0eacdf1471218",
+      "bytes": 12972
     },
     {
       "path": "electron/android-thread-stacks.js",
@@ -596,8 +581,8 @@
     },
     {
       "path": "electron/harness-control.js",
-      "sha256": "80bce0d06e80ba700a32e28ee16eb3d9de9366b8d13ff6a4de72302d7c653fb0",
-      "bytes": 7052
+      "sha256": "fafb2d05925417078404002ebf5c25cb2ff2f82536979498469ecc539b7afb53",
+      "bytes": 16206
     },
     {
       "path": "electron/headless-configuration.js",
@@ -611,8 +596,8 @@
     },
     {
       "path": "electron/main.js",
-      "sha256": "9582608d563ba339f61acf7fb7173e8fc54f309aa3036f4868ed91f5c5257ecd",
-      "bytes": 541745
+      "sha256": "82b4ed50274415c1efa57ffcafbe8680d561ac3b9170096fd6fef56badecc1e8",
+      "bytes": 551469
     },
     {
       "path": "electron/managed-command.js",
@@ -628,6 +613,31 @@
       "path": "electron/media-runtime.js",
       "sha256": "fc380009c8302a2518cf8809b9dd2b7134f9291546ae03e5c1d4f58540277d68",
       "bytes": 4546
+    },
+    {
+      "path": "electron/message-reply-engine.js",
+      "sha256": "17cfe0a1fd1477d54cc925a284323edf8b25cf1705a49722ad8f930992305a58",
+      "bytes": 8802
+    },
+    {
+      "path": "electron/message-reply-fixture.js",
+      "sha256": "4d056ec1986f2fa3af57261979f8117db3e184988664d2c5709ea2fa59e05958",
+      "bytes": 13995
+    },
+    {
+      "path": "electron/message-reply-model.js",
+      "sha256": "361023fe6aead9cdafea69f0636b3d89d8c8e16759b7e99b93ad249a2b292040",
+      "bytes": 4212
+    },
+    {
+      "path": "electron/message-reply-store.js",
+      "sha256": "dced28ebd8935bf42231d149366fa4a295f8f26c5fa6ae11a49d4a0928ca4af7",
+      "bytes": 4954
+    },
+    {
+      "path": "electron/message-reply-task.js",
+      "sha256": "137a6c2213ca537306699f19ba3e12a9a8169ee38d274531404a487d4f6d7ea2",
+      "bytes": 12371
     },
     {
       "path": "electron/mobile-ui-coordinate.js",
@@ -671,8 +681,8 @@
     },
     {
       "path": "electron/preload.js",
-      "sha256": "0f2815eac077ee357c69268413e13f71f69ba944eef94a797db8a036b0bf9389",
-      "bytes": 4849
+      "sha256": "3d85a10606cab0dc381e10950911aa4c90ec4acb77f67cbeb10fcbd62f36371c",
+      "bytes": 5534
     },
     {
       "path": "electron/product-identity.js",
@@ -708,6 +718,26 @@
       "path": "electron/recording-readiness.js",
       "sha256": "e8022baa93a7162498f0cdba212c9b756e34f646d4a0164829f855025f568626",
       "bytes": 942
+    },
+    {
+      "path": "electron/reply-evidence-store.js",
+      "sha256": "179fa849e0500053b39ce4b8545dada3719c033c5077959cd45ec3bc1123bb05",
+      "bytes": 3597
+    },
+    {
+      "path": "electron/reply-knowledge.js",
+      "sha256": "310c5c9af3ca9b30107faf8640963348f290b4ee3323f2588f3a4cb2191f5cce",
+      "bytes": 12156
+    },
+    {
+      "path": "electron/reply-settings.js",
+      "sha256": "8c3961502799f0020b8e0f70b99388814e166dfaaa4aafdaeaa500da743474de",
+      "bytes": 2630
+    },
+    {
+      "path": "electron/reply-start-confirmation.js",
+      "sha256": "642a295412cad888488220d91eb260a26b8c2567ee4577492f52e564ea366768",
+      "bytes": 2033
     },
     {
       "path": "electron/report-import.js",
@@ -770,54 +800,59 @@
       "bytes": 7769
     },
     {
-      "path": "electron/solopi-adb-connection.js",
-      "sha256": "de071da319631d5cde056f5e946ab9dfe04ab39204e47d88f9d35a9f9f51e50b",
-      "bytes": 2854
+      "path": "electron/solopi-case-converter.js",
+      "sha256": "de4b2581941907e14723273143a0184f0697081ac69b10add80e0f3c08228afa",
+      "bytes": 15142
     },
     {
-      "path": "electron/solopi-case-converter.js",
-      "sha256": "1904f1a0ddf20fc518ce7cce345147f54edff60b524ca846d794bb01d3d857da",
-      "bytes": 14179
+      "path": "electron/solopi-harness-transport.js",
+      "sha256": "53053fccfc7cbc84e103147e20cdfef4028d6d8f74190426e11de5be30a686d9",
+      "bytes": 9029
     },
     {
       "path": "electron/solopi-native-case.js",
-      "sha256": "8b203279a19c5f6bcdf3bac8ccd419f9cc2e53db59244f01441854e9b3057259",
-      "bytes": 4912
+      "sha256": "440aab643af1c793063375efc4d813f01fca6390205fb02dea3c262f22708933",
+      "bytes": 6483
     },
     {
       "path": "electron/solopi-native-replay.js",
-      "sha256": "83b640bb88b4c1a659f2d81128734afe721e6b3dc70dec74c7740dcba338b219",
-      "bytes": 9462
+      "sha256": "411cdd1382bb0784caca973199d28b9e28105736dde7b211032bbc90729916cc",
+      "bytes": 8265
     },
     {
       "path": "electron/solopi-native-schema.d.ts",
-      "sha256": "466f98961b392fd8cb6a512b74ca7c88200718d16a666bada678818ccb65991b",
-      "bytes": 385
+      "sha256": "31816ac78584c49499d86f2849c113bf488011acfef39054bf8a79cf926494a7",
+      "bytes": 432
     },
     {
       "path": "electron/solopi-native-schema.js",
-      "sha256": "7cbec3fa84d09518a7cc78b9850599c398f6fdb7694f1d8824375739a98f50e0",
-      "bytes": 5970
+      "sha256": "d3b823ccbbc69769089640e1ddf2a6aec5aefb293c69b00c65a5e83be60d2ea1",
+      "bytes": 8449
     },
     {
       "path": "electron/solopi-permissions.js",
-      "sha256": "c2b986ae4a624113a7916e6364662cffa3db90fe84f412cc607aadf6b7b9c421",
-      "bytes": 4650
+      "sha256": "14e478dbb325817e7cb340b02f12250590d909b1c7ec6be7d1cfea2bc258fa1d",
+      "bytes": 2653
     },
     {
       "path": "electron/solopi-provider.js",
-      "sha256": "5d816ad2a567c189f4a20633fecc4f6d53a1e38f56a6fd5a74b7b8f08150cafd",
-      "bytes": 13592
+      "sha256": "e08a68942c08bae2f176263a81c2883c485c2e9477a6539f0150321d6001d7c3",
+      "bytes": 11546
     },
     {
       "path": "electron/solopi-recording.js",
-      "sha256": "5ba544fae2d3d12090a11b0035841bb171ffa23aad7aad5c9e26bb5d67d70e68",
-      "bytes": 10960
+      "sha256": "768b315d04ac3e7b6ea047ecc496ebb762dc8349932c83997bcf0176845d6e1e",
+      "bytes": 11094
     },
     {
       "path": "electron/startup-adb-tcpip.js",
       "sha256": "801eb2b06600e1fc6ba3781ec2f880fa753275fde75de4e732e7985265c275d5",
       "bytes": 1768
+    },
+    {
+      "path": "electron/startup-time.js",
+      "sha256": "c8d898070719f02ba11f1fb76b8e6cf0fcef4720e5262c8e6cd0e9ecb05768d7",
+      "bytes": 6072
     },
     {
       "path": "electron/stress-task.js",
@@ -905,6 +940,11 @@
       "bytes": 3127
     },
     {
+      "path": "electron/virtual-recovery-store.js",
+      "sha256": "8232959445b4d47049dfcb43961b95ddcf5b79d61eedbc939f1413dfa359483b",
+      "bytes": 3132
+    },
+    {
       "path": "electron/workflow-assertion.js",
       "sha256": "754f2896960049b82116907f433748e8cac37afd5a18fbb708570bb8f34ef4c0",
       "bytes": 2518
@@ -986,13 +1026,13 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "2820fef6064c4a3adc5fe94b0949831ad22ede205143bd7982cf642b63768715",
-      "bytes": 662169
+      "sha256": "a5df5eac08f5d33eebf59c7e0d2891294cfe9e09fe00506c6299232f1bfd4583",
+      "bytes": 677639
     },
     {
       "path": "package.json",
-      "sha256": "7146b9e010bd5037d443a5fac56d4407067c03a56db8a5391ec9d11094425440",
-      "bytes": 8140
+      "sha256": "21fadf8fee369b7dc65245448535570e04f9eacd9d8f341ce8205b004afdb100",
+      "bytes": 8216
     },
     {
       "path": "postcss.config.js",
@@ -1046,18 +1086,18 @@
     },
     {
       "path": "resources/solopi-recording/NOTICE.md",
-      "sha256": "fc26d541eec6ba293e6047090bf601b575d6276b726f19951a30d59b12a36124",
-      "bytes": 746
+      "sha256": "b8f36d16eef69667476a7246414df780fbeae018db2b89d2036a27ab7229448b",
+      "bytes": 602
     },
     {
-      "path": "resources/solopi-recording/SoloPi.apk",
-      "sha256": "cc153bc9ce94e3f6625ddc24ceec4348ed72ec7eb93a6cb46ca10d466ca48152",
-      "bytes": 5333534
+      "path": "resources/solopi-recording/SoloPiHarness.apk",
+      "sha256": "07597727b80739bdd1730b0b7743b8b91ada5c8fad3e4d576fb4918558515fb6",
+      "bytes": 36301566
     },
     {
       "path": "resources/solopi-recording/manifest.json",
-      "sha256": "704060ba814adc12248a7e22927eec67e5f10821839f751acda9fe861fa7deec",
-      "bytes": 491
+      "sha256": "6bd336f8db8dddd2db46c7d70211be55d1abcdb8b0bc1b7c9d1c5c773d901abf",
+      "bytes": 499
     },
     {
       "path": "resources/team-config.example.json",
@@ -1095,9 +1135,19 @@
       "bytes": 1071
     },
     {
+      "path": "resources/third-party/npm-supplements/isarray-1.0.0.txt",
+      "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7",
+      "bytes": 1890
+    },
+    {
       "path": "resources/third-party/npm-supplements/manifest.json",
-      "sha256": "000e475b00952687cec7621c9a5d13492acbef3d766ac49645a56c8e09b780a1",
-      "bytes": 2880
+      "sha256": "7dd4969807b4aaabf064d39d487fdfb32e463d452a840898635fdff762e08e82",
+      "bytes": 3523
+    },
+    {
+      "path": "resources/third-party/npm-supplements/napi-rs-canvas-0.1.100.txt",
+      "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6",
+      "bytes": 1075
     },
     {
       "path": "resources/third-party/npm-supplements/next-themes-0.3.0.txt",
@@ -1136,8 +1186,8 @@
     },
     {
       "path": "scripts/build-ffmpeg-macos.sh",
-      "sha256": "f4be6675297e5d234765eca5b26b5551d5ad47e637e31bd91018e00d6858bd88",
-      "bytes": 4571
+      "sha256": "6909bd2c65aa5fdb48ca6fa1db3052dbf79be6c8194712c76bd96e46b4c3dafa",
+      "bytes": 4604
     },
     {
       "path": "scripts/build-media-runtime-macos.sh",
@@ -1181,13 +1231,13 @@
     },
     {
       "path": "scripts/electron-builder-sign.mjs",
-      "sha256": "602f22a25a423a3a5c743fb6457ec722c3b8abf90426f81cca758b89b5aba3b6",
-      "bytes": 3319
+      "sha256": "bfe0f5ea184f92cbcaefae325b080f580a852130fb118d6c3ca4aff4a26e0316",
+      "bytes": 3519
     },
     {
       "path": "scripts/export-public-source.mjs",
-      "sha256": "6ada00b11d826096cbe0f47b7bcfae6c287b7715ba1d0390f73417a97a828944",
-      "bytes": 7297
+      "sha256": "220a4756e10afc973c38c0fdf9d6a5b0ba8c6039790d682d1e8b1ec179e81481",
+      "bytes": 7108
     },
     {
       "path": "scripts/ffmpeg-compliance.mjs",
@@ -1261,8 +1311,8 @@
     },
     {
       "path": "scripts/package-mac.mjs",
-      "sha256": "4fceb64a2609a11d6c9feb6892e3704a87917a1c24ea99e34800ec21c0dff2e6",
-      "bytes": 7581
+      "sha256": "dddb889f41399bde7c5835edd83c5fd8a4167cafadfd3634806e10c584642cf5",
+      "bytes": 7808
     },
     {
       "path": "scripts/prepare-ffmpeg-sources.mjs",
@@ -1405,9 +1455,14 @@
       "bytes": 20660
     },
     {
+      "path": "scripts/verify-packaged-harness.mjs",
+      "sha256": "7bd59435967ee75555096ff0e92d3c6e48e44407a3e168cd35d189deab6fe016",
+      "bytes": 1336
+    },
+    {
       "path": "scripts/verify-packaged-runtime-after-pack.cjs",
-      "sha256": "0aa00e0bbada1b3bc548365667d945564fad475c9133b27c1333860c7a84977d",
-      "bytes": 2011
+      "sha256": "af66f54c03dc38835ae1cf4eab460bf35bd12ef4ed571e13b7ce44ccb82b5172",
+      "bytes": 2449
     },
     {
       "path": "scripts/verify-packaged-runtime-dependencies.mjs",
@@ -1426,8 +1481,8 @@
     },
     {
       "path": "scripts/verify-solopi-runtime.mjs",
-      "sha256": "b604cf83a013bb054aa54c4b30bb5e1760202112a068199e74fd15df0833fb3c",
-      "bytes": 1157
+      "sha256": "e8e4115c5d8bddd0c978b43c224968e5bd0aa470e6fa2e43633995c26d72444b",
+      "bytes": 1301
     },
     {
       "path": "skills/solopi-desktop-cli/SKILL.md",
@@ -1461,8 +1516,8 @@
     },
     {
       "path": "skills/solopi-desktop-cli/references/cli-services.md",
-      "sha256": "2baf2bed636e14e85a428b0ff1b92afc74fc9769dbe506af675b180b02bc1375",
-      "bytes": 1437
+      "sha256": "148b03920d24b655d5c00e42fc57f6e21086f52a0eac249ea978967edd7d48da",
+      "bytes": 1400
     },
     {
       "path": "skills/solopi-desktop-cli/references/development-runner.md",
@@ -1511,8 +1566,8 @@
     },
     {
       "path": "skills/solopi-desktop-cli/references/solopi-import.md",
-      "sha256": "2099ec79683a8fc101e9d27f7549d88caeee084040ee4bac32cd1dee5ee36e69",
-      "bytes": 1585
+      "sha256": "f839f18ff43a250dc89c7cf835cc651ecbd93612e9edb2235b611c77ef8b55e3",
+      "bytes": 1557
     },
     {
       "path": "skills/solopi-desktop-cli/references/stress-and-codex-install.md",
@@ -1556,8 +1611,8 @@
     },
     {
       "path": "src/components/AgentExtensions.tsx",
-      "sha256": "61dc4606ff6857f2c1409ef6a8079105b7671cf523be6a9980d40a93d07c99c1",
-      "bytes": 14233
+      "sha256": "61fbcf1934f7343bb9f520a5304813f3913e00eac096f6c7e8140afcf5aa7710",
+      "bytes": 16542
     },
     {
       "path": "src/components/AgentMarkdown.tsx",
@@ -1566,38 +1621,43 @@
     },
     {
       "path": "src/components/AgentMirrors.tsx",
-      "sha256": "c3958e684eb4636bb62b39d7fac64787320debd703d3c1b649940b84eaa8070d",
-      "bytes": 7128
+      "sha256": "c379dcc6c1031649e6580b335bf4290b3f152ac89abff0fe16d53f35493babae",
+      "bytes": 7469
     },
     {
       "path": "src/components/AgentOperationSummary.tsx",
-      "sha256": "5ad7e40a3be2d2fd3ef0507930b85da12ada357ed69562f7d04d79b494b5128c",
-      "bytes": 2411
+      "sha256": "1547f70305172e8ed42144657a9c41dbd0393007cdcaaea9230c83e286e7aff9",
+      "bytes": 3458
     },
     {
       "path": "src/components/AgentPage.tsx",
-      "sha256": "76dd4785e14fcf8ce4019950296ed36c67b89f1313736ccfbb56897e9dc7456a",
-      "bytes": 30166
+      "sha256": "6a67acf153ed1a9b1b80064483020f9802d6fd99201a29004db7ab6a38ddadfa",
+      "bytes": 40520
     },
     {
       "path": "src/components/AgentQueuedMessage.tsx",
-      "sha256": "09d193e8e751f84d3d5692c2a3a193c2c8931ef9451631b3f4ef28aef1730771",
-      "bytes": 2752
+      "sha256": "baa1f67988efc33ddba4cd74fef3bdb0f916896d094fb33c4a10d1415d1f38c2",
+      "bytes": 3162
     },
     {
       "path": "src/components/AgentRequestSettings.tsx",
-      "sha256": "33df5e721c2bad0f236edda704aef7466c9fb1dfbd6944660e621f2a8259f9de",
-      "bytes": 7680
+      "sha256": "97efed03be474d55874933ca5b7c2662c1c1a87a1d2c7f0da30e225dade3e0bb",
+      "bytes": 14176
+    },
+    {
+      "path": "src/components/AgentSettingsCenter.tsx",
+      "sha256": "2df15dbc48a31321212a97f5c664c8df04e944a18d136c967face938d3302206",
+      "bytes": 2636
     },
     {
       "path": "src/components/AgentTurn.tsx",
-      "sha256": "ea1b91948bab4d254a4265a732cf1cba4c8855a98692bb55f8055e33a64cec78",
-      "bytes": 6626
+      "sha256": "c24412fe61cd829fb65aa1e3d2a66d8b13b4b9b8e81a54300b1f744ec98494b7",
+      "bytes": 7290
     },
     {
       "path": "src/components/BugreportAnalysisPage.tsx",
-      "sha256": "fa141833a371f70dafe637079d2c40bb2ad0f0f3c02f809200510b6362bfa704",
-      "bytes": 48464
+      "sha256": "205b615d8fed47583dddd9c56a2652724d0b80e409e1b99cd18189a6273802d1",
+      "bytes": 49877
     },
     {
       "path": "src/components/CaseTreeDisclosure.tsx",
@@ -1606,18 +1666,18 @@
     },
     {
       "path": "src/components/CommonSitesPage.tsx",
-      "sha256": "b52d032fe05a2b21a0bd28df3b7cbd54bd419ebf10312aed5364fb732d51adc7",
-      "bytes": 5410
+      "sha256": "4d57bff74f92757057ae9f5aea62d37cd45aeb6e759fd64977b5e3c0917a2b8f",
+      "bytes": 5722
     },
     {
       "path": "src/components/CommonSitesSettings.tsx",
-      "sha256": "0b6b31babb44127ec29903d9ecae104a3ceb75772ff370ba9f5d8b3d1a055841",
-      "bytes": 4006
+      "sha256": "5dac2f6ba0a10ec95e732937cd006da34c707601ae13fa422f7448ed6577566f",
+      "bytes": 4487
     },
     {
       "path": "src/components/CopyValueButton.tsx",
-      "sha256": "d41403e919de46ea904f235a0c80fe0018e53240ab37414420564e54eeff1c47",
-      "bytes": 1755
+      "sha256": "a195034243ed78b133e3cb9306701c575c7b4d98c3ad952a013cc37a295865d0",
+      "bytes": 1972
     },
     {
       "path": "src/components/CopyableTaskId.tsx",
@@ -1626,8 +1686,8 @@
     },
     {
       "path": "src/components/DeviceHeader.tsx",
-      "sha256": "6474ebf8bf5e088a9d2d7337d019acc2d530fa60a603a0994ae7ba55fa88fcc0",
-      "bytes": 41986
+      "sha256": "bdd3d783f91eed8a32cd55ed9c66b1cb10324a6cf0b38c025c667442faaa344c",
+      "bytes": 45504
     },
     {
       "path": "src/components/DeviceHeader.vue",
@@ -1636,48 +1696,63 @@
     },
     {
       "path": "src/components/DeviceRuntimeSelect.tsx",
-      "sha256": "d3592a81bcb7ad55580b53e76c6edee1662b7299b37a2a0506dde750923cc1be",
-      "bytes": 5451
+      "sha256": "1207561d43594efdc3f2c438212a3f05ccf2ab87752ec7480867e0b127131058",
+      "bytes": 5578
     },
     {
       "path": "src/components/DeviceSelectors.tsx",
-      "sha256": "e6bb6f6f9d17405a1ff69100b877f46906e46c7a888e18a520349347921bb604",
-      "bytes": 7673
+      "sha256": "5a68c324116701c98500c265e141e8510e7c8d32bc771e166d279fe877176d5a",
+      "bytes": 8084
     },
     {
       "path": "src/components/HarnessControlPage.tsx",
-      "sha256": "3e75a6bef227d406c1a297accc76a18220250a631a755ac5159251c64ab48b20",
-      "bytes": 28675
+      "sha256": "4b796e134d598be2b9a8b28c0a6d422706f1f9d3739ce51de1070abfdff36f1e",
+      "bytes": 31899
+    },
+    {
+      "path": "src/components/LanguageSettings.tsx",
+      "sha256": "475dd78ad05677db240c920acf34073516037e31092029b8dbc5a0a8687ae1c3",
+      "bytes": 1085
     },
     {
       "path": "src/components/PerformanceTestPage.tsx",
-      "sha256": "d33416db9bd24322469a77d150ee621fc25304c7309d3a61fcb6549e81a3d10f",
-      "bytes": 70059
+      "sha256": "ab4c0cb48804a390f88a3090e858886eff68791dfedefbdd7340e04d366ca72e",
+      "bytes": 75657
     },
     {
       "path": "src/components/QuickActionArguments.tsx",
-      "sha256": "9602e15b225aacbb0d1196752273a501229ebdd7ee8e38052fc5635785d25a4b",
-      "bytes": 3542
+      "sha256": "68aa36beb0062c6f5855f752611ad4a85c7a0bdc35561d59cdd833252f1b8a17",
+      "bytes": 4222
     },
     {
       "path": "src/components/QuickActionFeedback.tsx",
-      "sha256": "c90a84773183074e777a7c743651ea225dfcb48d2e2dcae2b0d9de16d0b62893",
-      "bytes": 3123
+      "sha256": "9b588c72f72858442aaf679864711375a8a8d9b5ae749c9b08119836f9d36165",
+      "bytes": 3489
     },
     {
       "path": "src/components/QuickActions.tsx",
-      "sha256": "0f049ba022d2ba97b8aab81d927062cbbb5e063e43ab832b430386583c7b388c",
-      "bytes": 24593
+      "sha256": "31ad6d7481b49f84e4e13f8d6f54510ccb376938005377c0330504f85d1e4a3d",
+      "bytes": 26231
     },
     {
       "path": "src/components/QuickActionsSettings.tsx",
-      "sha256": "2a5fccdf0399a3712617b884f55bc0673d2ac3e1087cc328162325c92ee40fe8",
-      "bytes": 35916
+      "sha256": "3b08b2cb6495fac27696ac03ec3ce188902d86a51cdae9a8ea2e23e425093fd1",
+      "bytes": 39934
     },
     {
       "path": "src/components/RecordingTargetFields.tsx",
-      "sha256": "bd8804e186fe4cfff6e65c181529a9ed85611045aedcbb15ac7dd2f01ccc9f05",
-      "bytes": 3005
+      "sha256": "36580cfaed56a7f6ec56d940b6f5c6e6f91774cdbd4f368c6b683128048907e7",
+      "bytes": 3259
+    },
+    {
+      "path": "src/components/ReplyAutomationSettings.tsx",
+      "sha256": "0587990fa094265f419ab766f3a0caa4d9586f89177c2aecf4500641832c1336",
+      "bytes": 21953
+    },
+    {
+      "path": "src/components/ReplyKnowledgePanel.tsx",
+      "sha256": "65de9e1ca8f6cba25bb9ba95882443002b3045b842b3f20b29c1afd2cdd144b3",
+      "bytes": 7806
     },
     {
       "path": "src/components/SharedEmbeddedWebview.tsx",
@@ -1686,8 +1761,8 @@
     },
     {
       "path": "src/components/Sidebar.tsx",
-      "sha256": "cca654a79d852f2079fd73d3d2cd881a35580dc8afffe5d4856d09fd3787af3c",
-      "bytes": 14814
+      "sha256": "eec832155b5f0aa334cd53c675334614ed851f4ac34ae37fede805d519323f28",
+      "bytes": 15585
     },
     {
       "path": "src/components/Sidebar.vue",
@@ -1696,28 +1771,28 @@
     },
     {
       "path": "src/components/SoloPiImport.tsx",
-      "sha256": "4a3410c3ea127eabcb0ba6ac9897635d63bc0f2129e920a240641c9d2da10d53",
-      "bytes": 14952
+      "sha256": "735cfedc3bf2ebfa7f0d09536cf2cb97c6443d8d53e1733a9a237c15b604081d",
+      "bytes": 19148
     },
     {
       "path": "src/components/SoloPiNativeEditor.tsx",
-      "sha256": "4f1c1d136912d3e1cc76ac8b0c75179616645d48c76788dd108e262dd92bd3a1",
-      "bytes": 4413
+      "sha256": "e2367f6df7137e9026d5e715de37f291b73672ede29ba001ee032420500a988b",
+      "bytes": 5926
     },
     {
       "path": "src/components/TaskActionNotice.tsx",
-      "sha256": "f894e42ca40c400bef94b05c2df152794568e9a1974235cb49c3bda01060debe",
-      "bytes": 1208
+      "sha256": "befdbed43fd31b3025291d5d7bacb9ba48d0f37bb67c429ae0e5140b550eed2d",
+      "bytes": 1307
     },
     {
       "path": "src/components/TeamConfiguration.tsx",
-      "sha256": "25b96942b0f865f8c1768bfc5104b5cc6c863192af81a442d2663bd18ec4a6a0",
-      "bytes": 19119
+      "sha256": "77de72c3282e9e982100fe8b17e6ecf465086c8bb8d882b4aa6aaa87864d1531",
+      "bytes": 23114
     },
     {
       "path": "src/components/WorkflowEditor.tsx",
-      "sha256": "b038f96265e837b25a5cc809a531836baa288030ca6986fb8e88e0fa9cb0de50",
-      "bytes": 856432
+      "sha256": "5491cbeeb532077904d39f6126f2f7fd69156f8d1dc2271aa2b5f6c05a240a82",
+      "bytes": 877761
     },
     {
       "path": "src/components/WorkflowEditor.vue",
@@ -1726,18 +1801,18 @@
     },
     {
       "path": "src/components/WorkflowMirrors.tsx",
-      "sha256": "337b316417114f5a6cd3f1d1de5ffb7a18732e55db7b8ef13791d295d61bf132",
-      "bytes": 1546
+      "sha256": "9327e12fc46966277a03ac9ba525904e08bd8c826c4452398af3da46a1f2cf8a",
+      "bytes": 1752
     },
     {
       "path": "src/components/WorkflowNode.tsx",
-      "sha256": "8b7e236c16bfc661dcf7e998e84e3575b5489d3197ddeb8576525154863b5dc1",
-      "bytes": 11724
+      "sha256": "855429083385ee3e6ca05bba968e07bc4556446447a6cd31416e8e075498e60c",
+      "bytes": 12159
     },
     {
       "path": "src/components/WorkflowVariablePanel.tsx",
-      "sha256": "f2b84d0151d6f2cddba868db35b50d169867eff858051c69c3ba115369bafe9e",
-      "bytes": 6815
+      "sha256": "b66093b3097ac1cbd371fae7758895a9e804de5cdd6285331cf1659693a5cd6b",
+      "bytes": 7552
     },
     {
       "path": "src/components/agent-chat-scroll.ts",
@@ -1748,6 +1823,11 @@
       "path": "src/components/agent-drafts.ts",
       "sha256": "9bcee62924c41dd4e7402d22154ec4644ed447bade694f7c9b7884457cb10bc6",
       "bytes": 2423
+    },
+    {
+      "path": "src/components/agent-error-copy.ts",
+      "sha256": "7be51ef05d88ef6c0a937a812acedcdbbe86d917214fe557d1e2429788cf4622",
+      "bytes": 4294
     },
     {
       "path": "src/components/agent-turns.ts",
@@ -2025,14 +2105,24 @@
       "bytes": 4069
     },
     {
+      "path": "src/language.ts",
+      "sha256": "7bda980b0d8e09b0230dbe8154fa546a9fbdc4a93893c8a6c57a7ed0672e87e1",
+      "bytes": 3018
+    },
+    {
       "path": "src/lib/automationCase.ts",
       "sha256": "4a27d954fca3679e10c32cbd972172f910a36c4528ed6866eb5c795ea5fcce89",
       "bytes": 62220
     },
     {
       "path": "src/lib/commonSites.ts",
-      "sha256": "c478f389cd68196cfe0eaf81c18ce7cbba2407f14c00679e019c8de5470c9cbc",
-      "bytes": 1535
+      "sha256": "2aef8df5a1c0dc44e9c9a014466bcd7c43541a2b049dfe9242371916dcd1e7e5",
+      "bytes": 1540
+    },
+    {
+      "path": "src/lib/componentDisplayCopy.ts",
+      "sha256": "db5d41a9f9c89b53fe83ab13ada9027acdf916c569bfb1bb8621b6c329c914d2",
+      "bytes": 7610
     },
     {
       "path": "src/lib/h264-preview.ts",
@@ -2076,8 +2166,8 @@
     },
     {
       "path": "src/main.tsx",
-      "sha256": "eac2825779f8a3fb0e09bddacc80f48a4ece1c5926c98f38a8b6fe5dc60e9d5d",
-      "bytes": 635
+      "sha256": "a2813fd08ebf0e22f7d8b973551f792b9726b32187e2fb87c6d6f0fe37a506fe",
+      "bytes": 719
     },
     {
       "path": "src/pages/NotFound.tsx",
@@ -2113,6 +2203,11 @@
       "path": "tests/agent-progress-policy.test.mjs",
       "sha256": "0ff90a6f45f3c87672e2e9f814e0fdc8fa336850746af8c5d0f621606d25ff2c",
       "bytes": 14172
+    },
+    {
+      "path": "tests/agent-screen-mode.test.mjs",
+      "sha256": "90dc9e3a2433cc735fc2f5bf712dcb4174180253de44d1ea710afed6a29b1cca",
+      "bytes": 34004
     },
     {
       "path": "tests/agent-skill-refresh.test.mjs",
@@ -2176,18 +2271,18 @@
     },
     {
       "path": "tests/harness-control.test.mjs",
-      "sha256": "aa272ef48c8d0a147a95d40df8b377ac1291c0e3d763701b68b0fb97b2ff0551",
-      "bytes": 6535
+      "sha256": "6fe0445158353690169bf230d0d564288d61be38af9f7b4655f0c6420687f2da",
+      "bytes": 20923
     },
     {
       "path": "tests/preview-performance-regression.test.mjs",
-      "sha256": "2d9b1098350758aa7ed9580b0b1afa68af38ecb156fbdd914ef5772b1875760a",
-      "bytes": 9535
+      "sha256": "147a3cc38726b23983f77fb132967194f19d0e830032fad580ec8f286eeac2af",
+      "bytes": 9597
     },
     {
       "path": "tests/public-source.test.mjs",
-      "sha256": "74cabe21d53bfcb72cb6c3c58c84bcd9a567074e4202eb4f3b14a22b35598a63",
-      "bytes": 6022
+      "sha256": "85116e0755aa1cc2ad613c684cfe052c0dfb6a416e2b709c36c314364c437b24",
+      "bytes": 5963
     },
     {
       "path": "tests/quick-action-template-audit.test.mjs",
@@ -2196,8 +2291,8 @@
     },
     {
       "path": "tests/recording-dialog-ui.test.mjs",
-      "sha256": "d729c51fda244d76df4d5dbc503894de7d225830fed6dbb71797daeb5e6e0e2d",
-      "bytes": 10940
+      "sha256": "f9d5646589553c2706ca400bd601db2606913613e78465121134242e32bb50dd",
+      "bytes": 11002
     },
     {
       "path": "tests/retired-app-update.test.mjs",
@@ -2211,38 +2306,28 @@
     },
     {
       "path": "tests/solopi-import.test.mjs",
-      "sha256": "d473ebcad3e8cea673335a812593949ce4c6050add15ecd2606148442c601c55",
-      "bytes": 21637
+      "sha256": "203add8abf02ba6a2d0f64bb25852617215e9d9f3d43fe18505fb4772c60aeca",
+      "bytes": 21721
     },
     {
       "path": "tests/solopi-native-replay.test.mjs",
-      "sha256": "f1e314c99b5fd7e308e18913378d0eb048445bfb30bfad1e3285881a282d3b3a",
-      "bytes": 15534
+      "sha256": "c9073427b3a1da3ebb29a102515769e1aec180e87359cfe4a5904a417e934c0f",
+      "bytes": 16103
     },
     {
       "path": "tests/solopi-permissions.test.mjs",
-      "sha256": "1fb39ba5dead92fb4217ea8a416455069d50d61af257c4a380296a85d56fb6a4",
-      "bytes": 5383
+      "sha256": "20217c3f0d7fdd77db57709a26e7d1d7aa112592e64fef522ae57e294255805d",
+      "bytes": 2723
     },
     {
       "path": "tests/solopi-provider.test.mjs",
-      "sha256": "4659ac56bc8d2dc5f088f137495e9f1120ec6b4bc4fdc3152097364bfdb33758",
-      "bytes": 23738
+      "sha256": "e75fccb00a9c6327b4d20c030afcb48ce05fbdf3e86b7f77de5d3a6e6bf1cff7",
+      "bytes": 18286
     },
     {
       "path": "tests/solopi-recording-recovery.test.mjs",
       "sha256": "3d8b6b9d6e468a2720f1855a3576034b4685f6f84416492c221f209faa67c448",
       "bytes": 7197
-    },
-    {
-      "path": "tests/solopi-stop-convert.test.mjs",
-      "sha256": "dc7a28e9cbd490afdc4f425df24f9a1b29792c796a5a3cb1fffaad9d7e5dfac2",
-      "bytes": 5699
-    },
-    {
-      "path": "tests/startup-adb-tcpip.test.mjs",
-      "sha256": "31c90ca93cdd723556722324ee5700b544127acd60bfc24f5a2dc9c702318131",
-      "bytes": 2323
     },
     {
       "path": "tests/task-result-delivery.test.mjs",
@@ -2253,6 +2338,16 @@
       "path": "tests/third-party-notices.test.mjs",
       "sha256": "f43b9e42810bbb71367e814ddbed1d350c5356b6bfc362ba792a32ab7aa7e54d",
       "bytes": 5820
+    },
+    {
+      "path": "tests/virtual-observation-context.test.mjs",
+      "sha256": "a4de6791058d29706eeeee9156d1a66884af89ac84a850ecfb3f844f08f55a12",
+      "bytes": 6140
+    },
+    {
+      "path": "tests/virtual-tools.test.mjs",
+      "sha256": "655f14b8f1eb767ae354c09fae7634f1cdee9457558c7390e53204e2cac973d7",
+      "bytes": 17198
     },
     {
       "path": "tests/workflow-assertion-policy.test.mjs",

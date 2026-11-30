@@ -5,54 +5,206 @@ import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url),{createSoloPiProvider,validateStatus,request}=require('../electron/solopi-provider');
-function fixture(t,{installed=false,versionCode=37,badHash=false,visible=true,cold=false,internalAdb=true,permissions={},preparationFailure=false,preparationForeign=false,recordFailure=false}={}){
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'solopi-native-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const apk=Buffer.from('PK synthetic apk');fs.writeFileSync(path.join(dir,'SoloPi.apk'),apk);fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify({packageName:'com.alipay.hulu',versionCode:37,sha256:badHash?'0'.repeat(64):createHash('sha256').update(apk).digest('hex')}));
- const calls=[],http=[];let current={success:true,kind:'recording',state:'idle',recording:false,active:false};let providerName='';let probes=0;let connectionRequestId;
- const entry={serial:'phone with space',targetPackage:'org.example.target',providerName:'desktop-fixture'};
- const provider=createSoloPiProvider({resourcesDirectory:()=>dir,runAdb:async(args)=>(await (async()=>{
-  const executable='/fixture/adb';
-  calls.push({executable,args});assert.equal(executable,'/fixture/adb');assert.equal(args[0],'-s');assert.equal(args[1],entry.serial);
-  if(args[2]==='get-state')return{stdout:'device'};
-  if(args[2]==='install'){installed=true;return{stdout:'Success'};}
-  if(args[2]==='forward')return{stdout:args[3]==='tcp:0'?'45678':''};
-  const command=args[3]||'';
-  if(args[3]===entry.preparationShell && entry.preparationShell){
-   if(preparationFailure)throw Error('synthetic preparation failed');
-   if(preparationForeign)current={...current,sessionId:'foreign-session'};
+const require = createRequire(import.meta.url);
+const { createSoloPiProvider, validateStatus, PACKAGE, APK } = require('../electron/solopi-provider');
+const { createSoloPiRecording } = require('../electron/solopi-recording');
+const { createWorkflowExecutionGate } = require('../electron/workflow-execution-gate');
+
+function fixture(t, options = {}) {
+ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'solopi-harness-provider-'));
+ t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+ const apk = Buffer.from('synthetic apk');
+ fs.writeFileSync(path.join(dir, APK), apk);
+ fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({
+  packageName: PACKAGE, file: APK, versionCode: 2,
+  sha256: options.badHash ? '0'.repeat(64) : createHash('sha256').update(apk).digest('hex'),
+ }));
+ let installed = options.installed || false;
+ let current = { status: 'idle', data: {} };
+ let readFailures = options.readFailures || 0;
+ const calls = [], queries = [], pending = new Map();
+ const entry = { id: 'recording', serial: 'fixture-phone', targetPackage: 'org.example.target', providerName: 'desktop-fixture' };
+ const reply = (requestId, fields) => {
+  const payload = Buffer.from(JSON.stringify({ protocolVersion: '1.0', requestId, ok: true, ...fields })).toString('base64');
+  return `Broadcast completed: result=-1, data="${JSON.stringify({ protocolVersion: '1.0', transportEncoding: 'base64', payload })}"`;
+ };
+ const provider = createSoloPiProvider({ resourcesDirectory: () => dir, pause: async () => {}, runAdb: async (args, _, signal) => {
+  calls.push(args);
+  assert.deepEqual(args.slice(0, 2), ['-s', entry.serial]);
+  if (args[2] === 'get-state') return 'device';
+  if (args[2] === 'install') { installed = true; return 'Success'; }
+  assert.equal(args[2], 'shell');
+  if (args[3]?.includes("'pm' 'path'")) return args[3].includes(PACKAGE) && !installed ? '' : 'package:/fixture/app.apk';
+  if (args[3]?.includes("'dumpsys' 'package'")) return `versionCode=${options.version ?? 2}`;
+  if (entry.preparationShell && args[3] === entry.preparationShell) {
+   if (options.preparationError) throw Error('preparation failed');
+   if (options.foreignAfterPrep) current.data.sessionId = 'foreign';
+   return '';
   }
-  if(command==="'id' '-u'"||command==="'su' '-c' 'id -u'")return{stdout:'2000'};
-  if(command.includes("'resolve-activity'"))return{stdout:'com.alipay.hulu/.activity.IndexActivity'};
-  if(command.includes("'pm' 'path'"))return{stdout:command.includes('com.alipay.hulu')&&!installed?'':'package:/fixture/app.apk'};
-  if(command.includes("'dumpsys'"))return{stdout:`versionCode=${versionCode}`};
-  if(command.includes('type=adb-connect')){connectionRequestId=command.match(/requestId=([a-f0-9-]+)/)[1];internalAdb=true;}
-  if(command.includes('recordMode=normal')){const sessionId=command.match(/sessionId=([a-f0-9-]+)/)[1];providerName=entry.providerName;current={success:true,kind:'recording',state:'recording',recording:true,active:true,sessionId,caseName:providerName,targetPackage:entry.targetPackage};if(recordFailure)current={...current,state:'failed',recording:false,active:false,error:'Phone denied recording'};}
-  if(command.includes('recordMode=stop'))current={...current,state:'stopped',recording:false,active:false};
-  return{stdout:'Starting: Intent'};
- })()).stdout,httpRequest:async(port,action,params)=>{assert.equal(port,45678);http.push({action,params});if(action==='record')return {...current};if(params.type==='capabilities')return{success:!cold || probes++>0};if(params.type==='health')return{success:true,permissions:{adb:internalAdb,float:true,background:true,powerSave:true,accessibility:true,...permissions}};if(action==='config')return{success:true,config:{value:'localhost:5555'}};if(params.type==='adb-connect-status')return{success:true,requestId:connectionRequestId,state:'connected',connected:true,terminal:true};if(params.type==='apps')return{success:true,apps:visible?[{packageName:entry.targetPackage}]:[]};return{success:true,case:{caseName:providerName,targetAppPackage:entry.targetPackage,operationLog:JSON.stringify({steps:[],storePath:'/phone/private/file'})}};}});
- return{provider,entry,calls,http,setStatus:v=>current=v};
+  assert.deepEqual(args.slice(3, 5), ['am', 'broadcast']);
+  assert.equal(args[args.indexOf('-n') + 1], `${PACKAGE}/.cli.CliReceiver`);
+  const command = JSON.parse(Buffer.from(args.at(-1), 'base64').toString());
+  const { requestId } = command;
+  if (command.op === 'health') return reply(requestId, { status: 'alive', data: { package: options.package || PACKAGE, versionCode: 2 } });
+  if (command.op === 'cli_status') {
+   const sent = pending.get(command.queryRequestId);
+   const query_request_id = options.wrongPoll ? 'wrong-request' : command.queryRequestId;
+   return reply(requestId, { status: sent.success ? 'completed' : 'failed', ok: sent.success,
+    tool: 'execute_solopi_scheme', query_request_id,
+    ...(sent.success ? { result: sent } : { error_details: sent }) });
+  }
+  assert.equal(command.name, 'execute_solopi_scheme');
+  const uri = new URL(command.arguments.uri);
+  const action = uri.pathname.slice(1), params = Object.fromEntries(uri.searchParams);
+  queries.push({ action, params });
+  let result = { action, status: 'completed', success: true, data: {} };
+  if (action === 'record') {
+   if (params.recordMode === 'status' && readFailures-- > 0) throw Error('device disconnected');
+   if (params.recordMode === 'normal') {
+    current = { status: 'recording', data: { sessionId: params.sessionId, caseName: params.caseName, targetApp: params.targetApp } };
+    if (options.disconnectedAfterStart) throw Error('device disconnected after recording began');
+   }
+   if (params.recordMode === 'stop') {
+    assert.equal(params.sessionId, current.data.sessionId);
+    current = { status: 'stopped', data: { ...current.data, caseId: 'case-fixture' } };
+   }
+   result = { ...result, ...current };
+  }
+  if (params.type === 'health') result.data = { appInitialized: true, permissions: { adb: true, accessibility: options.accessibility !== false } };
+  if (params.type === 'status') result.data = { state: 'idle', active: false, terminal: false };
+  if (params.type === 'capabilities' && options.holdReplayPreflight) await options.holdReplayPreflight(signal);
+  if (params.type === 'case') result.data = { case: { id: 'case-fixture', caseName: current.data.caseName, targetAppPackage: current.data.targetApp,
+   steps: [{ id: 'step-1', toolName: 'phone_press_back', arguments: {} }] } };
+  pending.set(requestId, result);
+  return reply(requestId, { status: 'pending', tool: 'execute_solopi_scheme' });
+ } });
+ return { provider, entry, calls, queries, dir, setStatus: value => { current = value; } };
 }
-test('native provider provisions bundled app once, directly starts/stops/exports and removes only owned forwards',async t=>{
- const f=fixture(t);const start=await f.provider.execute(f.entry,'record-start');assert.equal(start.state,'recording');assert.equal(f.calls.filter(c=>c.args[2]==='install').length,1);
- await f.provider.execute(f.entry,'record-stop',['--session-id',start.sessionId]);const result=await f.provider.execute(f.entry,'case-get');assert.deepEqual(result.case.operationLog.steps,[]);assert.equal(result.case.operationLog.storePath,undefined);
- assert.equal(f.calls.filter(c=>c.args[2]==='forward'&&c.args[3]==='--remove').length,3);assert.ok(f.calls.every(c=>c.executable!=='python3'));assert.equal(f.calls.some(c=>c.args[3]?.includes('monkey')),false);
+
+function assertScoped(calls) {
+ assert.ok(calls.every(args => args[0] === '-s' && args[1] === 'fixture-phone'));
+ assert.ok(calls.every(args => !['forward', 'tcpip', 'uninstall'].includes(args[2]) && !args.join(' ').includes('force-stop')));
+}
+
+test('installs the pinned APK, records and converts an owned session without a control port', async t => {
+ const f = fixture(t);
+ const recording = createSoloPiRecording({ directory: () => path.join(f.dir, 'desktop'), gate: createWorkflowExecutionGate(), provider: f.provider });
+ const session = await recording.start({ serial: f.entry.serial, targetPackage: f.entry.targetPackage, name: 'Fixture' });
+ const result = await recording.stop(session.id);
+ assert.equal(result.session.finished, true);
+ assert.equal(result.testCase.name, 'Fixture');
+ assert.equal(result.operationCount, 1);
+ assert.equal(JSON.parse(result.testCase.steps[1].inputs.nativeCase).steps[0].toolName, 'phone_press_back');
+ assert.deepEqual(f.calls.filter(args => args[2] === 'install').map(args => path.basename(args[4])), [APK]);
+ assertScoped(f.calls);
+ await recording.stopAll();
 });
-test('installed newer app is not downgraded; missing and older versions are updated with verified bundled APK',async t=>{
- for(const [installed,versionCode,installs] of [[true,40,0],[true,30,1],[false,0,1]]){const f=fixture(t,{installed,versionCode});await f.provider.execute(f.entry,'record-start');assert.equal(f.calls.filter(c=>c.args[2]==='install').length,installs);}
+
+test('keeps a current installation and refuses a mismatched package or tampered bundled APK', async t => {
+ const installed = fixture(t, { installed: true, version: 9 });
+ await installed.provider.execute(installed.entry, 'record-start');
+ assert.equal(installed.calls.some(args => args[2] === 'install'), false);
+ const wrong = fixture(t, { installed: true, package: 'org.other.control' });
+ await assert.rejects(wrong.provider.execute(wrong.entry, 'record-start'), /2.0.0/);
+ assert.deepEqual(wrong.queries, []);
+ const changed = fixture(t, { badHash: true });
+ await assert.rejects(changed.provider.execute(changed.entry, 'record-start'), /校验失败/);
+ assert.equal(changed.calls.some(args => args[2] === 'install'), false);
 });
-test('tampered bundled APK blocks installation and forwarding before any recording action',async t=>{
- const f=fixture(t,{badHash:true});await assert.rejects(f.provider.execute(f.entry,'record-start'),/校验失败/);assert.equal(f.calls.some(c=>['install','forward'].includes(c.args[2])),false);
+
+test('rejects mismatched asynchronous receipts and inconsistent recording flags', async t => {
+ const f = fixture(t, { installed: true, wrongPoll: true });
+ await assert.rejects(f.provider.execute(f.entry, 'record-start'), /异步回执不匹配/);
+ assert.equal(f.queries.some(query => query.params.recordMode === 'normal'), false);
+ assert.throws(() => validateStatus({ success: true, kind: 'recording', state: 'recording', active: false }), /协议/);
 });
-test('foreign recording is neither overwritten nor stopped and its forwarding is cleaned up',async t=>{
- const f=fixture(t,{installed:true});f.setStatus({success:true,kind:'recording',state:'recording',recording:true,active:true,sessionId:'foreign',caseName:'other',targetPackage:'org.other.app'});
- await assert.rejects(f.provider.execute(f.entry,'record-start'),/已有录制/);await assert.rejects(f.provider.execute(f.entry,'record-stop',['--session-id','owned']),/归属/);assert.equal(f.calls.some(c=>c.args[3]?.includes("'am' 'start'")),false);
+
+test('keeps foreign recordings and drafts owned by the phone', async t => {
+ const f = fixture(t, { installed: true });
+ f.setStatus({ status: 'draft', data: { sessionId: 'foreign', caseName: 'other', targetApp: 'org.other.app' } });
+ await assert.rejects(f.provider.execute(f.entry, 'record-start'), /未保存草稿/);
+ await assert.rejects(f.provider.execute(f.entry, 'record-stop', ['--session-id', 'owned']), /归属/);
+ assert.equal(f.queries.some(query => ['normal', 'stop'].includes(query.params.recordMode)), false);
 });
-test('inconsistent phone states cannot bypass foreign-session checks',()=>{
- assert.throws(()=>validateStatus({success:true,kind:'recording',state:'recording',recording:true,active:false}),/协议/);assert.throws(()=>validateStatus({success:false,error:'Grant permission',errorCode:'PERMISSION_REQUIRED'}),{code:'PERMISSION_REQUIRED'});
+
+test('a disconnected start dispatches once and preserves the session for recovery', async t => {
+ const f = fixture(t, { installed: true, disconnectedAfterStart: true });
+ await assert.rejects(f.provider.execute(f.entry, 'record-start'), error => {
+  assert.equal(error.code, 'SOLOPI_ADB_TRANSPORT');
+  assert.equal(error.receipt.phase, 'record-start');
+  f.entry.sessionId = error.receipt.sessionId;
+  return true;
+ });
+ const starts = f.queries.filter(query => query.params.recordMode === 'normal');
+ assert.equal(starts.length, 1);
+ assert.equal(f.entry.sessionId, starts[0].params.sessionId);
+ assert.equal((await f.provider.execute(f.entry, 'record-status')).sessionId, f.entry.sessionId);
+ assert.equal((await f.provider.execute(f.entry, 'record-stop', ['--session-id', f.entry.sessionId])).state, 'stopped');
 });
-test('native HTTP transport connects only to loopback, rejects redirects and invalid JSON',async t=>{
- const http=require('node:http');let content='{}',code=200;const server=http.createServer((_q,res)=>{res.writeHead(code,{Location:'http://external.invalid'});res.end(content);});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());const port=server.address().port;
- assert.deepEqual(await request(port,'record',{recordMode:'status'}),{});code=302;await assert.rejects(request(port,'record',{}),/HTTP 302/);code=200;content='not-json';await assert.rejects(request(port,'record',{}),/JSON/);
+
+test('the provider keeps replay cancellation registered through its asynchronous preflight', { timeout: 3000 }, async t => {
+ let entered;
+ const preflight = new Promise(resolve => { entered = resolve; });
+ const f = fixture(t, { installed: true, holdReplayPreflight: signal => new Promise((resolve, reject) => {
+  signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  entered();
+ }) });
+ f.entry.nativeCase = { name: 'Replay fixture', targetPackage: f.entry.targetPackage,
+  steps: [{ id: 'step-1', toolName: 'phone_press_back', arguments: {} }] };
+ const execution = f.provider.execute(f.entry, 'replay-case');
+ const rejected = assert.rejects(execution, { name: 'AbortError' });
+ await preflight;
+ f.provider.cancelPending(f.entry.id);
+ await rejected;
+ assert.equal(f.queries.some(query => query.action === 'replay'), false);
+});
+
+test('stop retries disconnected reads once recovered, preserves case ID, and leaves the Personal Agent running', async t => {
+ const f = fixture(t, { installed: true, readFailures: 2 });
+ f.entry.sessionId = 'owned';
+ f.setStatus({ status: 'recording', data: { sessionId: 'owned', caseName: f.entry.providerName, targetApp: f.entry.targetPackage } });
+ const receipt = await f.provider.execute(f.entry, 'record-stop', ['--session-id', f.entry.sessionId]);
+ assert.equal(receipt.state, 'stopped');
+ f.entry.caseId = receipt.caseId;
+ assert.equal((await f.provider.execute(f.entry, 'case-get')).case.id, 'case-fixture');
+ assert.equal((await f.provider.execute(f.entry, 'record-release')).released, true);
+ assert.equal(f.queries.filter(query => query.params.recordMode === 'stop').length, 1);
+ assert.equal(f.queries.find(query => query.params.type === 'case').params.caseId, 'case-fixture');
+ assertScoped(f.calls);
+});
+
+test('persistent read loss preserves the owned recording for later recovery', async t => {
+ const f = fixture(t, { installed: true, readFailures: 3 });
+ await assert.rejects(f.provider.execute(f.entry, 'record-stop', ['--session-id', 'owned']), { code: 'SOLOPI_SERVICE_UNAVAILABLE' });
+ assert.equal(f.queries.filter(query => query.params.recordMode === 'stop').length, 0);
+});
+
+test('prepared-page recording checks the acknowledged identity after the existing preparation command', async t => {
+ for (const options of [{}, { preparationError: true }, { foreignAfterPrep: true }]) {
+  const f = fixture(t, { installed: true, ...options });
+  f.entry.preparationShell = 'true';
+  if (options.preparationError || options.foreignAfterPrep) {
+   await assert.rejects(f.provider.execute(f.entry, 'record-start'), error => Boolean(error.receipt?.sessionId));
+  } else {
+   assert.equal((await f.provider.execute(f.entry, 'record-start')).state, 'recording');
+  }
+  assert.equal(f.calls.filter(args => args[3] === 'true').length, 1);
+  assert.equal(f.queries.filter(query => query.params.recordMode === 'normal').length, 1);
+ }
+});
+
+test('missing accessibility stops before recording or preparation unless the user selected the explicit override', async t => {
+ const f = fixture(t, { installed: true, accessibility: false });
+ f.entry.preparationShell = 'true';
+ await assert.rejects(f.provider.execute(f.entry, 'record-start'), error => {
+  assert.equal(error.notDispatched, true);
+  assert.deepEqual(error.permissionCheck.missing.map(item => item.key), ['accessibility']);
+  return true;
+ });
+ assert.equal(f.queries.some(query => query.params.recordMode === 'normal'), false);
+ assert.equal(f.calls.some(args => args[3] === 'true'), false);
+ f.entry.skipPermissionPrecheck = true;
+ assert.equal((await f.provider.execute(f.entry, 'record-start')).state, 'recording');
 });
 
 test('record dialog uses changing header device selection and exposes no external CLI configuration',async()=>{
@@ -75,34 +227,31 @@ test('record dialog uses changing header device selection and exposes no externa
  const start=calls.find(c=>c.channel==='solopi:record-start');assert.equal(start.value.serial,'phone-new');assert.equal(start.value.targetPackage,'org.example.new');assert.equal(calls.some(c=>c.channel==='solopi:configure'),false);
 });
 
-test('distribution includes checksum-pinned companion on Mac and Linux and rejects tampered public artifact',async t=>{
- const {verifySoloPiRuntime}=await import('../scripts/verify-solopi-runtime.mjs');const {linuxBuildConfig}=await import('../scripts/linux-build-config.mjs');const {isPublicSourceFile,checkPublicFile}=await import('../scripts/export-public-source.mjs');
- const root=path.resolve(import.meta.dirname,'..'),resource=path.join(root,'resources/solopi-recording');assert.equal(verifySoloPiRuntime(resource).version,'1.0.4');
- assert.ok(require('../package.json').build.extraResources.some(r=>r.from==='resources/solopi-recording'&&r.to==='solopi-recording'));assert.ok(linuxBuildConfig(root).extraResources.some(r=>r.from==='resources/solopi-recording'&&r.to==='solopi-recording'));
- assert.equal(isPublicSourceFile('resources/solopi-recording/SoloPi.apk'),true);checkPublicFile('resources/solopi-recording/SoloPi.apk',fs.readFileSync(path.join(resource,'SoloPi.apk')));assert.throws(()=>checkPublicFile('resources/solopi-recording/SoloPi.apk',Buffer.from('tampered')),/checksum/);
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'solopi-package-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));fs.cpSync(resource,dir,{recursive:true});fs.appendFileSync(path.join(dir,'SoloPi.apk'),'corruption');assert.throws(()=>verifySoloPiRuntime(dir),/checksum/);
-});
-
-test('managed ADB subprocess plus real loopback protocol completes an owned recording and conversion without Python',{skip:process.platform==='win32'},async t=>{
- const http=require('node:http'),{createSoloPiRecording}=require('../electron/solopi-recording'),{createWorkflowExecutionGate}=require('../electron/workflow-execution-gate');
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'solopi-native-integration-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const state=path.join(dir,'phone.json'),log=path.join(dir,'adb.jsonl');fs.writeFileSync(state,JSON.stringify({installed:false,status:{success:true,kind:'recording',state:'idle',active:false,recording:false}}));
- const server=http.createServer((req,res)=>{const s=JSON.parse(fs.readFileSync(state)),url=new URL(req.url,'http://localhost');res.setHeader('Content-Type','application/json');res.end(JSON.stringify(url.pathname==='/scheme/record'?s.status:url.searchParams.get('type')==='capabilities'?{success:true}:url.searchParams.get('type')==='health'?{success:true,permissions:{adb:true,float:true,background:true,powerSave:true,accessibility:true}}:url.searchParams.get('type')==='status'?{success:true,active:false,state:'idle',terminal:false}:url.searchParams.get('type')==='apps'?{success:true,apps:[{packageName:'org.example.target'}]}:{success:true,case:{caseName:s.status.caseName,targetAppPackage:s.status.targetPackage,operationLog:{steps:[{operationMethod:{actionEnum:'BACK',operationParam:{}}}]}}}));});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
- const adb=path.join(dir,'mock-adb');fs.writeFileSync(adb,`#!${process.execPath}
-const fs=require('fs'),args=process.argv.slice(2),file=process.env.MOCK_STATE;fs.appendFileSync(process.env.MOCK_LOG,JSON.stringify(args)+'\\n');const s=JSON.parse(fs.readFileSync(file));
-if(args[2]==='get-state')console.log('device');
-else if(args[2]==='forward'&&args[3]==='tcp:0')console.log(process.env.MOCK_PORT);
-else if(args[2]==='install'){s.installed=true;fs.writeFileSync(file,JSON.stringify(s));console.log('Success');}
-else if(args[2]==='shell'){const cmd=args[3];if(cmd.includes("'pm' 'path'")){if(cmd.includes('com.alipay.hulu')&&!s.installed)process.exit(1);console.log('package:/mock/app.apk');}else if(cmd.includes("'dumpsys'"))console.log('versionCode=37');else if(cmd.includes('solopi://')){const url=new URL(cmd.match(/solopi:\\/\\/[^']+/)[0]);if(url.searchParams.get('recordMode')==='normal')s.status={success:true,kind:'recording',state:'recording',active:true,recording:true,sessionId:url.searchParams.get('sessionId'),caseName:url.searchParams.get('caseName'),targetPackage:url.searchParams.get('targetApp')};else s.status={...s.status,state:'stopped',active:false,recording:false};fs.writeFileSync(file,JSON.stringify(s));console.log('Starting: Intent');}}
-`,{mode:0o700});
- const provider=createSoloPiProvider({runAdb:async(args,timeout,signal)=>{const {execFile}=require('node:child_process');return new Promise((resolve,reject)=>execFile(adb,args,{timeout,signal,env:{...process.env,MOCK_STATE:state,MOCK_LOG:log,MOCK_PORT:String(server.address().port)}},(error,stdout,stderr)=>error?reject(Object.assign(error,{exitCode:error.code,stdout,stderr})):resolve(stdout)));},resourcesDirectory:()=>path.resolve(import.meta.dirname,'../resources/solopi-recording')});
- const recording=createSoloPiRecording({directory:()=>path.join(dir,'desktop'),gate:createWorkflowExecutionGate(),provider});const started=await recording.start({serial:'mock-phone',name:'Recorded fixture',targetPackage:'org.example.target'});const stopped=await recording.stop(started.id);assert.equal(stopped.testCase.name,'Recorded fixture');assert.equal(stopped.testCase.defaults.phoneSerial,'mock-phone');assert.equal(stopped.operationCount,1);assert.equal(stopped.session.finished,true);
- const commands=fs.readFileSync(log,'utf8').trim().split('\n').map(JSON.parse);assert.ok(commands.some(a=>a[2]==='install'));assert.equal(commands.filter(a=>a[2]==='forward'&&a[3]==='--remove').length,4);assert.ok(commands.every(a=>a[0]==='-s'&&a[1]==='mock-phone'));await recording.stopAll();
+test('Mac, Linux and source export ship the pinned SoloPiHarness APK', async t => {
+ const { verifySoloPiRuntime } = await import('../scripts/verify-solopi-runtime.mjs');
+ const { linuxBuildConfig } = await import('../scripts/linux-build-config.mjs');
+ const { isPublicSourceFile, checkPublicFile } = await import('../scripts/export-public-source.mjs');
+ const root = path.resolve(import.meta.dirname, '..'), resources = path.join(root, 'resources/solopi-recording');
+ const bundle = `resources/solopi-recording/${APK}`;
+ assert.equal(verifySoloPiRuntime(resources).version, '2.0.0');
+ for (const config of [require('../package.json').build, linuxBuildConfig(root)]) {
+  assert.ok(config.extraResources.some(entry => entry.from === 'resources/solopi-recording' && entry.to === 'solopi-recording'));
+ }
+ assert.equal(isPublicSourceFile(bundle), true);
+ assert.equal(isPublicSourceFile('resources/solopi-recording/SoloPi.apk'), false);
+ checkPublicFile(bundle, fs.readFileSync(path.join(root, bundle)));
+ assert.throws(() => checkPublicFile(bundle, Buffer.from('tampered')), /checksum/);
+ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'solopi-package-'));
+ t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+ fs.cpSync(resources, directory, { recursive: true });
+ fs.appendFileSync(path.join(directory, APK), 'corruption');
+ assert.throws(() => verifySoloPiRuntime(directory), /checksum/);
 });
 
 test('recording uses the same Desktop runAdb boundary and settings resolver without its own binary fallback',async()=>{
  const vm=require('node:vm');
  const main=fs.readFileSync(new URL('../electron/main.js',import.meta.url),'utf8');
- assert.match(main,/createSoloPiProvider\(\{ runAdb: \(\.\.\.args\) => runAdb\(\.\.\.args\)/);
+ assert.match(main,/createSoloPiProvider\(\{\s*runAdb: \(\.\.\.args\) => runAdb\(\.\.\.args\)/);
  const providerSource=fs.readFileSync(new URL('../electron/solopi-provider.js',import.meta.url),'utf8');
  assert.doesNotMatch(providerSource,/runManagedCommand|getAdbPath|process\.env|child_process/);
  const resolver=main.slice(main.indexOf('function getAdbPath()'),main.indexOf('\nfunction getFfmpegPath()'));
@@ -123,87 +272,4 @@ test('recording preserves shared ADB diagnostics and never treats device errors 
  const provider=createSoloPiProvider({resourcesDirectory:()=>'/unused',runAdb:async args=>{calls.push(args);if(args[2]==='get-state')return'device';throw error;}});
  await assert.rejects(provider.execute({serial:'phone'},'record-start'),value=>value===error&&value.notDispatched===true);
  assert.equal(calls.length,2);
-});
-
-test('empty phone app visibility blocks recording dispatch with actionable permissions instead of a blank scheme page',async t=>{
- const f=fixture(t,{installed:true,visible:false});
- await assert.rejects(f.provider.execute(f.entry,'record-start'),error=>/获取应用列表/.test(error.message)&&error.notDispatched===true);
- assert.equal(f.calls.some(c=>String(c.args[3]).includes('solopi://')),false);
- assert.equal(f.calls.filter(c=>c.args[2]==='forward'&&c.args[3]==='--remove').length,1);
-});
-
-test('cold start initializes through the official scheme without opening the SoloPi homepage',async t=>{
- const f=fixture(t,{installed:true,cold:true});const r=await f.provider.execute(f.entry,'record-start');assert.equal(r.state,'recording');
- const commands=f.calls.map(c=>c.args[3]||'').join('\n');assert.match(commands,/startaction\/harness\?type=capabilities/);assert.match(commands,/AdbSchemeActivity/);assert.doesNotMatch(commands,/resolve-activity|IndexActivity|monkey|'\-W'/);
-});
-
- test('start prepares only the selected USB device before recording; status, stop and export never reopen TCP ADB',async t=>{
- const f=fixture(t,{installed:true,internalAdb:false});const result=await f.provider.execute(f.entry,'record-start');
- const args=f.calls.map(c=>c.args);assert.equal(args.filter(a=>a[2]==='tcpip').length,1);assert.ok(args.every(a=>a[0]==='-s'&&a[1]===f.entry.serial));
- const connect=args.findIndex(a=>a[3]?.includes('type=adb-connect'));const record=args.findIndex(a=>a[3]?.includes('recordMode=normal'));assert.ok(connect>=0&&record>connect);
- f.calls.length=0;f.http.length=0;await f.provider.execute(f.entry,'record-status');await f.provider.execute(f.entry,'record-stop',['--session-id',result.sessionId]);await f.provider.execute(f.entry,'case-get');
- assert.equal(f.calls.some(c=>c.args[2]==='tcpip'||c.args[3]?.includes('adb-connect')),false);assert.equal(f.http.some(c=>c.params.type==='health'||c.action==='config'),false);
- });
-
-
-test('prepared-page recording waits for recording acknowledgement before executing the selected-device shell', async t => {
- const f=fixture(t,{installed:true});f.entry.preparationShell='set -e\nam start -a android.intent.action.VIEW -d "example://miniapp"';
- await f.provider.execute(f.entry,'record-start');
- const commands=f.calls.map(c=>c.args);
- const start=commands.findIndex(a=>a[3]?.includes('recordMode=normal'));
- const prep=commands.findIndex(a=>a[3]===f.entry.preparationShell);
- assert.ok(prep>start);assert.equal(commands[prep][2],'shell');
- assert.ok(f.http.filter(q=>q.action==='record').length>=3);
- assert.equal(commands.filter(a=>a[3]===f.entry.preparationShell).length,1);
- assert.equal(commands.slice(prep+1).some(a=>a[3]?.includes('am start')||a[3]?.includes('force-stop')),false);
-});
-test('preparation failure keeps the owned session recoverable instead of claiming recording is ready', async t => {
- const f=fixture(t,{installed:true,preparationFailure:true});f.entry.preparationShell='false';
- await assert.rejects(f.provider.execute(f.entry,'record-start'),error=>{
-  assert.match(error.message,/preparation failed/);assert.equal(error.notDispatched,undefined);
-  assert.ok(error.receipt.sessionId);assert.equal(error.receipt.phase,'record-start');return true;
- });
-});
-test('missing permissions on a non-root phone block recording and preparation before dispatch', async t => {
- const f=fixture(t,{installed:true,permissions:{float:false,accessibility:false}});f.entry.preparationShell='am start example';
- await assert.rejects(f.provider.execute(f.entry,'record-start'),error=>{
-  assert.equal(error.notDispatched,true);assert.equal(error.code,'SOLOPI_PERMISSIONS_REQUIRED');
-  assert.deepEqual(error.permissionCheck.missing.map(x=>x.key),['float','accessibility']);return true;
- });
- assert.equal(f.calls.some(c=>c.args[3]?.includes('recordMode=normal')||c.args[3]===f.entry.preparationShell),false);
- assert.equal(f.calls.at(-1).args[3],'--remove');
-});
-
-test('a changed recording owner after preparation is never acknowledged as ready',async t=>{
- const f=fixture(t,{installed:true,preparationForeign:true});f.entry.preparationShell='true';
- await assert.rejects(f.provider.execute(f.entry,'record-start'),error=>{
-  assert.match(error.message,/会话已变化/);assert.ok(error.receipt.sessionId);assert.equal(error.notDispatched,undefined);return true;
- });
- assert.equal(f.calls.some(c=>c.args[3]?.includes('recordMode=stop')),false);
-});
-
-test('explicit override skips permission and visibility gates but prepares internal ADB then records and runs preparation',async t=>{
- const f=fixture(t,{installed:true,internalAdb:false,visible:false,permissions:{accessibility:false,float:false}});
- f.entry.skipPermissionPrecheck=true;f.entry.preparationShell='am start -d example://page';
- assert.equal((await f.provider.execute(f.entry,'record-start')).state,'recording');
- const commands=f.calls.map(c=>c.args[3]||'');const connect=commands.findIndex(c=>c.includes('type=adb-connect')),record=commands.findIndex(c=>c.includes('recordMode=normal')),prepare=commands.indexOf(f.entry.preparationShell);
- assert.ok(connect>=0&&record>connect&&prepare>record);assert.equal(f.http.some(c=>c.params.type==='apps'),false);
- assert.equal(commands.some(c=>c.includes("'su'")||c.includes("'appops'")||c.includes("'settings'")),false);
-});
-test('override still reports actual preparation failures and preserves owned recording recovery receipt',async t=>{
- const f=fixture(t,{installed:true,permissions:{accessibility:false},preparationFailure:true});
- f.entry.skipPermissionPrecheck=true;f.entry.preparationShell='synthetic failure';
- await assert.rejects(f.provider.execute(f.entry,'record-start'),error=>{assert.match(error.message,/synthetic preparation failed/);assert.ok(error.receipt.sessionId);assert.equal(error.notDispatched,undefined);assert.equal(error.permissionCheck,undefined);return true;});
-});
-test('override never takes over an existing phone recording',async t=>{
- const f=fixture(t,{installed:true});f.entry.skipPermissionPrecheck=true;
- f.setStatus({success:true,kind:'recording',state:'recording',recording:true,active:true,sessionId:'foreign',caseName:'foreign-case',targetPackage:'org.example.other'});
- await assert.rejects(f.provider.execute(f.entry,'record-start'),/已有录制会话/);
- assert.equal(f.calls.some(c=>c.args[3]?.includes('recordMode=normal')),false);
-});
-
-
-test('manual override preserves actual phone startup failures without reopening Desktop permission popup',async t=>{
- const f=fixture(t,{installed:true,permissions:{accessibility:false},recordFailure:true});f.entry.skipPermissionPrecheck=true;
- await assert.rejects(f.provider.execute(f.entry,'record-start'),error=>{assert.match(error.message,/Phone denied recording/);assert.equal(error.receipt.state,'failed');assert.equal(error.receipt.phase,'record-start');assert.ok(error.receipt.sessionId);assert.equal(error.permissionCheck,undefined);assert.equal(error.notDispatched,undefined);return true;});
 });

@@ -13,9 +13,10 @@ function createVirtualTools({ control, controlConfig, preview, timers = globalTh
     if (typeof serial !== 'string' || !/^[A-Za-z0-9_.:-]{1,128}$/.test(serial)) throw Error('请先在桌面顶部选择 Android 手机');
     const setting = controlConfig();
     if (!setting || typeof setting.packageName !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(setting.packageName)
-        || !Number.isInteger(setting.port) || setting.port < 1024 || setting.port > 65535) throw Error('SoloPi 控制服务配置无效');
+        || (setting.port != null && (!Number.isInteger(setting.port) || setting.port < 1024 || setting.port > 65535))) throw Error('SoloPi 控制服务配置无效');
     return { platform: 'android', deviceId: serial, deviceKind: serial.startsWith('emulator-') ? 'simulator' : 'physical',
-      appId: packageName, controlPackage: setting.packageName, controlPort: setting.port };
+      appId: packageName, controlPackage: setting.packageName,
+      ...(setting.port == null ? {} : { controlPort: setting.port }) };
   }
   function markUnavailable(session, state) {
     if (!state.stopping && !state.previewUnavailable) {

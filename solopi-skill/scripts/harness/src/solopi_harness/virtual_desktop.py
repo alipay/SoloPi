@@ -22,6 +22,10 @@ from .strict_png import validate_png
 from . import verification_engine
 
 
+FIXTURE_PACKAGE = 'com.solopi.fastpath.replyfixture'
+FIXTURE_IDS = 'com.solopi.fastpath.demo:id/'
+
+
 def _fixture_pipe_frame(params, send):
     fields = ('sessionId', 'ownerToken', 'stepId', 'observationId', 'contactId', 'messageId', 'reply')
     output = bytearray(b'SPF1' + bytes([int(send)]))
@@ -211,6 +215,7 @@ class VirtualDesktopSession:
     def _frame(self, observation):
         # Code security: a failed refresh must never leave an older observation actionable.
         self.current, self.targets = None, {}
+        protected = self.adb.control_package == solopi_ai.DEFAULT_PACKAGE
         if (not isinstance(observation, dict) or observation.get("screenMode") != "virtual"
                 or not isinstance(observation.get("displayId"), int) or observation["displayId"] <= 0
                 or (self.display_id is not None and observation["displayId"] != self.display_id)
@@ -219,18 +224,32 @@ class VirtualDesktopSession:
                 or observation["page"].get("packageName") != self.config["appId"]):
             raise Error("virtual_observation_identity_mismatch")
         self.display_id = observation['displayId']
-        remote = observation.get("screenshotPath")
-        expected = observation.get("screenshotSha256")
-        # Only the device-generated file for this exact session can become a preview.
-        suffix = r"/agent-sessions/" + re.escape(self.session_id) + r"/virtual-observation-[0-9a-f-]+\.png\Z"
-        if (not isinstance(remote, str) or not remote.startswith("/storage/emulated/0/")
-                or ".." in remote.split("/") or re.search(suffix, remote) is None
-                or not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected)):
-            raise Error("virtual_screenshot_identity_mismatch")
         local = self.root / (uuid.uuid4().hex + ".png")
         pull_started = time.monotonic()
-        self.adb.pull(remote, local)
-        raw = local.read_bytes()
+        if protected:
+            artifact = observation.get("screenshotArtifact")
+            remote = artifact.get("relative_path") if isinstance(artifact, dict) else None
+            prefix = "harness_exports/agent/" + self.session_id + "/"
+            # Code security: the artifact must be issued for this leased session.
+            if (not isinstance(remote, str) or not re.fullmatch(re.escape(prefix) + r"observation-[0-9]+\.png", remote)
+                    or artifact.get("media_type") != "image/png"):
+                raise Error("virtual_screenshot_identity_mismatch")
+            expected = artifact.get("sha256")
+            raw = solopi_ai.android_harness.AndroidHarness(self.adb).read_artifact(
+                artifact, solopi_ai.android_harness.MAX_IMAGE_BYTES
+            )
+            with local.open("xb") as image:
+                image.write(raw)
+        else:
+            remote = observation.get("screenshotPath")
+            expected = observation.get("screenshotSha256")
+            suffix = r"/agent-sessions/" + re.escape(self.session_id) + r"/virtual-observation-[0-9a-f-]+\.png\Z"
+            if (not isinstance(remote, str) or not remote.startswith("/storage/emulated/0/")
+                    or ".." in remote.split("/") or re.search(suffix, remote) is None
+                    or not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected)):
+                raise Error("virtual_screenshot_identity_mismatch")
+            self.adb.pull(remote, local)
+            raw = local.read_bytes()
         dimensions = validate_png(raw)
         if (type(observation.get('screenWidth')) is not int or type(observation.get('screenHeight')) is not int
                 or dimensions != (observation['screenWidth'], observation['screenHeight'])):
@@ -395,7 +414,7 @@ class VirtualDesktopSession:
     def fixture_crop(self, value):
         # Code security: only the fixed test package and the current session's
         # bound screenshot may supply pixels; callers cannot provide bounds.
-        if self.config['appId'] != 'com.solopi.fastpath.replyfixture': raise Error('fixture_unavailable')
+        if self.config['appId'] != FIXTURE_PACKAGE: raise Error('fixture_unavailable')
         if self.action_outcome_unknown: raise Error('virtual_action_outcome_unconfirmed')
         if (not isinstance(value, dict) or set(value) != {'observationId', 'messageId'}
                 or not isinstance(value['messageId'], str)
@@ -407,7 +426,7 @@ class VirtualDesktopSession:
                 or not self.evidence or self.evidence[-1].get('observationId') != value['observationId']):
             raise Error('stale_observation')
         nodes = list(solopi_ai.verification_nodes(observation))
-        targets = [node for node in nodes if node.get('resourceId') == 'com.solopi.fastpath.demo:id/chat_image_content'
+        targets = [node for node in nodes if node.get('resourceId') == FIXTURE_IDS + 'chat_image_content'
                    and node.get('description') == 'fixture:image:' + value['messageId']]
         if len(targets) != 1 or _visible_node_reason(targets[0], observation, self.config['appId']) is not None:
             raise Error('fixture_image_unconfirmed')
@@ -443,7 +462,7 @@ class VirtualDesktopSession:
 
     def fixture_reply(self, value, send=False):
         # Code security: this test-only path is limited to the fixed synthetic fixture.
-        if self.config['appId'] != 'com.solopi.fastpath.replyfixture': raise Error('fixture_unavailable')
+        if self.config['appId'] != FIXTURE_PACKAGE: raise Error('fixture_unavailable')
         if self.action_outcome_unknown: raise Error('virtual_action_outcome_unconfirmed')
         if not isinstance(value, dict) or set(value) != {'observationId', 'contactId', 'messageId', 'reply'}:
             raise Error('invalid_fixture_reply')
@@ -453,8 +472,10 @@ class VirtualDesktopSession:
                for key in ('contactId', 'messageId')):
             raise Error('invalid_fixture_reply')
         reply = value['reply']
-        if not isinstance(reply, str) or not reply.strip() or len(reply) > 2000:
+        if not isinstance(reply, str) or not reply.strip() or '\0' in reply or len(reply) > 2000:
             raise Error('invalid_fixture_reply')
+        if self.adb.control_package == solopi_ai.DEFAULT_PACKAGE:
+            return self._harness_fixture_reply(value, send)
         step_id = 'fixture-' + uuid.uuid4().hex
         params = {'type': 'fixture-reply-send' if send else 'fixture-reply-input',
                   'sessionId': self.session_id, 'ownerToken': self.owner_token, 'stepId': step_id, **value}
@@ -510,8 +531,46 @@ class VirtualDesktopSession:
         event['state'] = 'succeeded'
         return {'receipt': {'status': 'succeeded', 'stepId': step_id}, **frame}
 
+    def _harness_fixture_reply(self, value, send):
+        observation = self.current
+        contact, message, reply = value['contactId'], value['messageId'], value['reply']
+        if time.monotonic() - getattr(self, 'current_frame_at', 0) > 30:
+            raise Error('stale_observation')
+        if (observation.get('page', {}).get('packageName') != FIXTURE_PACKAGE
+                or observation.get('displayId') != self.display_id or contact != 'friend-1'):
+            raise Error('fixture_pre_dispatch_rejected')
+        try:
+            reply.encode('utf-8')
+        except UnicodeError as exc:
+            raise Error('invalid_fixture_reply') from exc
+
+        # Use the same owned, settled Agent observation for the message identity
+        # and the control target. Never take a node ID or a coordinate from IPC.
+        visible = [node for node in solopi_ai.verification_nodes(observation)
+                   if node.get('isEnabled') is True
+                   and _visible_node_reason(node, observation, FIXTURE_PACKAGE) is None]
+        identity = [node for node in visible if node.get('resourceId') == FIXTURE_IDS + 'chat_identity']
+        draft = [node for node in visible if node.get('resourceId') == FIXTURE_IDS + 'chat_input']
+        buttons = [node for node in visible if node.get('resourceId') == FIXTURE_IDS + 'chat_send']
+        subject = f'fixture:message:{message}:'
+        messages = [node['description'] for node in visible if node.get('resourceId') == FIXTURE_IDS + 'chat_message'
+                    and isinstance(node.get('description'), str) and node['description'].startswith(subject)]
+        if (len(identity) != 1 or identity[0].get('description') != f'fixture:conversation:{contact}:single:unique'
+                or len(draft) != 1 or draft[0].get('isEditable') is not True
+                or len(buttons) != 1 or buttons[0].get('isClickable') is not True
+                or len(messages) != 1 or messages[0] not in {subject + 'incoming:text:active', subject + 'incoming:image:active'}):
+            raise Error('fixture_pre_dispatch_rejected')
+        # An older fixture APK exposes its hint as text. Rebuild that fixture
+        # rather than treating identical user-entered text as an empty draft.
+        draft_text = draft[0].get('text')
+        if (send and draft_text != reply) or (not send and draft_text not in (None, '')):
+            raise Error('fixture_pre_dispatch_rejected')
+        target_id = (buttons[0] if send else draft[0]).get('nodeId')
+        if not isinstance(target_id, str) or not target_id or (send and 'click' not in self.targets.get(target_id, ())):
+            raise Error('fixture_pre_dispatch_rejected')
+        return self._perform_action('click' if send else 'input', target_id, text=None if send else reply)
+
     def act(self, value):
-        action_started = time.monotonic()
         if self.action_outcome_unknown:
             raise Error('virtual_action_outcome_unconfirmed')
         if not isinstance(value, dict) or set(value) - {"observationId", "targetId", "action", "direction"}:
@@ -527,12 +586,19 @@ class VirtualDesktopSession:
             raise Error("invalid_scroll_direction")
         if action != "scroll" and "direction" in value:
             raise Error("invalid_virtual_action")
-        command = ["agent-act", *self._identity(), "--step-id", "desktop-" + uuid.uuid4().hex,
-                   "--observation-id", self.current["observationId"], "--action", action,
+        return self._perform_action(action, target_id, direction=value.get('direction'))
+
+    def _perform_action(self, action, target_id, *, direction=None, text=None):
+        action_started = time.monotonic()
+        step_id = 'desktop-' + uuid.uuid4().hex
+        observation_id = self.current['observationId']
+        command = ["agent-act", *self._identity(), "--step-id", step_id,
+                   "--observation-id", observation_id, "--action", action,
                    "--node-id", target_id, "--action-timeout", "60"]
-        if action == "scroll": command += ["--direction", value["direction"]]
-        event = {'type': 'action', 'stepId': command[command.index('--step-id') + 1],
-                 'observationId': self.current['observationId'], 'targetId': target_id,
+        if direction is not None: command += ["--direction", direction]
+        if text is not None: command.append("--text=" + text)
+        event = {'type': 'action', 'stepId': step_id,
+                 'observationId': observation_id, 'targetId': target_id,
                  'action': action, 'state': 'submitted', 'timestamp': int(time.time() * 1000)}
         self.events.append(event)
         self._write_report('pending')
@@ -548,7 +614,9 @@ class VirtualDesktopSession:
             receipt_file.write_bytes(receipt_raw)
             event['receipt'] = receipt_file.name
             event['receiptSha256'] = hashlib.sha256(receipt_raw).hexdigest()
-        if code or receipt.get("status") != "succeeded" or not isinstance(receipt.get("settledObservation"), dict):
+        mismatch = (self.adb.control_package == solopi_ai.DEFAULT_PACKAGE and
+                    (receipt.get('stepId') != step_id or receipt.get('observationId') != observation_id))
+        if code or mismatch or receipt.get("status") != "succeeded" or not isinstance(receipt.get("settledObservation"), dict):
             event['state'] = 'unconfirmed'
             event['durationMs'] = round((time.monotonic() - action_started) * 1000)
             self._write_report('pending')

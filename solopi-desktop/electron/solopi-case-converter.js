@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const {needsNativeCase,convertNativeCase,nativeCaseIssues}=require('./solopi-native-case');
+const {isHarnessCase}=require('./solopi-native-schema');
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_STEPS = 2000;
@@ -36,6 +37,18 @@ function convertSoloPiCase(input, options = {}) {
   if (typeof encoded !== 'string' || Buffer.byteLength(encoded) > MAX_BYTES) throw new Error('SoloPi 用例文件不能超过 10 MiB');
   let source = parse(input, 'SoloPi 用例');
   if (source?.success === true && object(source.case)) source = source.case;
+  if (isHarnessCase(source)) {
+    const name = source.caseName || source.name;
+    const targetPackage = source.targetAppPackage || source.targetPackage;
+    if (typeof name !== 'string' || !name.trim() || typeof targetPackage !== 'string'
+        || !/^[A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+$/.test(targetPackage)
+        || source.steps.length < 1 || source.steps.length > MAX_STEPS) throw Error('SoloPiHarness 用例名称、包名或步骤无效');
+    const result = convertNativeCase({ name: name.trim(), targetPackage, intent: source.intent || source.caseDesc,
+      parameterConfig: source.parameterConfig, steps: source.steps }, options);
+    result.testCase.conversionSource = { type: 'solopi', title: name.trim(),
+      summary: `source SHA-256: ${crypto.createHash('sha256').update(encoded).digest('hex')}`, createdAt: new Date().toISOString() };
+    return attachPreparation(result, options);
+  }
   if (!object(source) || typeof source.caseName !== 'string' || !source.caseName.trim()
     || typeof source.targetAppPackage !== 'string' || !source.targetAppPackage.trim()) throw new Error('缺少 SoloPi caseName 或 targetAppPackage');
   if (!/^[A-Za-z][\w]*(?:\.[A-Za-z][\w]*)+$/.test(source.targetAppPackage.trim())) throw new Error('SoloPi targetAppPackage 不是有效 Android 包名');

@@ -215,7 +215,7 @@ public final class MainActivity extends Activity {
         EditText input = new EditText(this);
         input.setId(R.id.chat_input);
         input.setSingleLine(false);
-        input.setHint("输入测试回复");
+        input.setContentDescription("输入测试回复");
         body.addView(input, new LinearLayout.LayoutParams(-1, dp(52)));
         button(body, R.id.chat_send, "发送", true, true, () -> {
             String value = input.getText().toString().trim();

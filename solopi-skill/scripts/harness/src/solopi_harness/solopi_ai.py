@@ -48,9 +48,11 @@ import native_recording
 import native_decision
 import native_report
 import visual_observation
+import android_harness
+from android_harness import CliError
 
 
-DEFAULT_PACKAGE = "com.alipay.hulu"
+DEFAULT_PACKAGE = android_harness.PACKAGE
 MODEL_COMPANION_PACKAGE = "com.alipay.hulu.agentmodel"
 MODEL_CONTROL_URI = "content://com.alipay.hulu.agentmodel.control"
 MODEL_STAGING_URI = MODEL_CONTROL_URI + "/staging"
@@ -454,13 +456,6 @@ def provider_action_catalog() -> List[Dict[str, Any]]:
     return catalog
 
 
-class CliError(Exception):
-    def __init__(self, message: str, exit_code: int = 3, **details: Any) -> None:
-        super().__init__(message)
-        self.exit_code = exit_code
-        self.details = details
-
-
 class ChineseHelpFormatter(argparse.HelpFormatter):
     def _format_usage(
         self,
@@ -648,6 +643,8 @@ def select_device(devices: Iterable[Dict[str, str]], requested: Optional[str]) -
 
 
 def validate_android_package(package_name: str) -> str:
+    if not isinstance(package_name, str):
+        raise CliError("目标应用包名格式无效", 3)
     normalized = package_name.strip()
     if not ANDROID_PACKAGE_PATTERN.fullmatch(normalized):
         raise CliError("目标应用包名格式无效", 3, targetPackage=normalized)
@@ -879,6 +876,11 @@ class AdbClient:
         return result.returncode == 0 and result.stdout.strip().startswith("package:")
 
     def launch(self, package_name: str) -> None:
+        if self.control_package == android_harness.PACKAGE:
+            component = self.resolve_launcher_component(package_name)
+            if not self.restore_foreground(component):
+                raise CliError("无法启动目标应用", 4, targetPackage=package_name)
+            return
         result = self.shell(
             ["monkey", "-p", package_name, "-c", "android.intent.category.LAUNCHER", "1"],
             timeout=20,
@@ -1027,6 +1029,19 @@ class AdbClient:
     ) -> str:
         uri = build_scheme_uri(action, params)
         control_package = validate_android_package(self.control_package)
+        if control_package == android_harness.PACKAGE:
+            # Replay may run for minutes. The existing owned run-status loop
+            # checks acceptance, final verdict and cancellation independently.
+            result = android_harness.AndroidHarness(self).workflow(
+                action, params, timeout, wait=action != "replay"
+            )
+            # Some failed mutations publish a typed failure receipt that the
+            # command's existing receipt validator must still read.
+            if result is not None and not result["success"] and not any(
+                key in result for key in ("requestId", "sessionId", "mutation")
+            ):
+                raise CliError(result["error"], 4, errorCode=result["errorCode"])
+            return uri
         activity = ADB_AGENT_ACTIVITY if action == "agent" else ADB_SCHEME_ACTIVITY
         component = "%s/%s" % (control_package, activity)
         result = self.shell(
@@ -1366,7 +1381,7 @@ class HarnessSession:
         self.preserve_foreground = preserve_foreground
         self.http_connection = http_connection
         self.local_port: Optional[int] = None
-        self.http: Optional[HarnessHttpClient] = None
+        self.http: Optional[HarnessHttpClient | android_harness.AndroidHarness] = None
         self.capabilities: Optional[Dict[str, Any]] = None
 
     @timing.measured("connection.open")
@@ -1374,6 +1389,11 @@ class HarnessSession:
         self.adb.connect()
         if not self.adb.package_installed(self.package_name):
             raise CliError("所选设备未安装 SoloPi", 3, package=self.package_name)
+        if self.package_name == android_harness.PACKAGE:
+            transport = android_harness.AndroidHarness(self.adb, self.request_timeout)
+            self.capabilities = transport.capabilities(self.startup_timeout)
+            self.http = transport
+            return self
         foreground = None
         try:
             if self.preserve_foreground:
@@ -1419,6 +1439,10 @@ class HarnessSession:
             if self.local_port is not None:
                 self.adb.remove_forward(self.local_port)
                 self.local_port = None
+
+    @property
+    def uses_android_harness(self) -> bool:
+        return isinstance(self.http, android_harness.AndroidHarness)
 
     def validate_control_identity(self, response: Mapping[str, Any]) -> None:
         # A different installed SoloPi copy may own the selected TCP port.
@@ -1514,13 +1538,28 @@ class HarnessSession:
         timeout: Optional[float] = None,
     ) -> Dict[str, Any]:
         assert self.http is not None
-        return self.http.get("performance", {"mode": mode}, timeout=timeout)
+        result = self.http.get("performance", {"mode": mode}, timeout=timeout)
+        return android_performance_status(result) if self.uses_android_harness and mode != "listItems" else result
 
     def performance_display(
         self,
         timeout: Optional[float] = None,
     ) -> Dict[str, Any]:
         assert self.http is not None
+        if self.uses_android_harness:
+            values = self.http.get("performance", {"mode": "current"}, timeout=timeout)
+            result = self.performance("status", timeout)
+            if (result.get("session") or {}).get("workflowMode") != "display":
+                result = {"success": True, "state": "idle", "active": False, "terminal": False}
+            return {
+                **result, "kind": "performance-display", "running": result["state"] == "recording",
+                "state": "running" if result["state"] == "recording" else result["state"],
+                "items": result.get("items", []), "stopRetryable": False,
+                "runningItems": values.get("runningItems", []) if result["active"] else [],
+                "ownedDisplayNames": values.get("runningItems", []) if result["active"] else [],
+                "values": values.get("values", {}) if result["active"] else {},
+                "sampledAt": values.get("sampledAt") or int(time.time() * 1000),
+            }
         return self.http.get(
             "performance",
             {"mode": "display", "action": "status"},
@@ -1676,6 +1715,34 @@ def normalize_performance_items(raw_items: str) -> List[str]:
     if not items:
         raise CliError("至少需要一个性能指标", 3)
     return items
+
+
+def android_performance_status(result: Dict[str, Any]) -> Dict[str, Any]:
+    if result.get("success") is not True:
+        return result
+    session = result.get("session")
+    if session is None and result.get("status") == "idle":
+        return {**result, "state": "idle", "active": False, "terminal": False, "recording": False}
+    if not isinstance(session, dict):
+        raise CliError("SoloPiHarness 性能采样会话无效", 4)
+    state = {"running": "recording", "completed": "stopped", "failed": "failed",
+             "interrupted": "failed"}.get(session.get("status"))
+    started, finished = session.get("startedAt"), session.get("endedAt")
+    if state is None or type(started) is not int or (state != "recording" and type(finished) is not int):
+        raise CliError("SoloPiHarness 性能采样状态无效", 4)
+    sampled_ats = result.get("sampledAtByMetric")
+    if "sampledAt" not in result and isinstance(sampled_ats, dict):
+        last = max((sample for sample in sampled_ats.values() if type(sample) is int), default=0)
+        if last:
+            result["sampledAt"] = last
+    return {
+        **result, "state": state, "active": state == "recording", "recording": state == "recording",
+        "terminal": state != "recording", "sessionId": session.get("id"),
+        "targetPackage": session.get("targetPackage"), "startedAt": started, "finishedAt": finished,
+        "durationMs": (finished if type(finished) is int else int(time.time() * 1000)) - started,
+        "items": [item for item in (session.get("selectedItems") or "").split(",") if item],
+        **({"error": session.get("errorMsg") or "性能采样失败"} if state == "failed" else {}),
+    }
 
 
 def performance_display_session_id(raw_value: str) -> str:
@@ -2140,9 +2207,7 @@ def validate_record_status(response: Dict[str, Any]) -> None:
             raise CliError("SoloPi 返回的已取消录制无效", 4, response=response)
     elif state == "stopped":
         if (
-            isinstance(case_id, bool)
-            or not isinstance(case_id, int)
-            or case_id <= 0
+            not android_harness.valid_case_id(case_id)
             or started_at is None
         ):
             raise CliError("SoloPi 返回的已停止录制缺少 caseId", 4, response=response)
@@ -2154,6 +2219,10 @@ def validate_record_status(response: Dict[str, Any]) -> None:
 
 
 def validate_screen_record_captures_root(raw_path: Any) -> str:
+    if isinstance(raw_path, str) and android_harness.RECORDING_PATH.fullmatch(
+        raw_path + "/recording-00000000-0000-0000-0000-000000000000.mp4"
+    ):
+        return raw_path
     if (
         not isinstance(raw_path, str)
         or not raw_path
@@ -2192,7 +2261,8 @@ def validate_screen_record_output_path(raw_path: Any, captures_root: Any) -> str
         not output.is_absolute()
         or str(output) != raw_path
         or output.parent != root
-        or SCREEN_RECORD_FILE_PATTERN.fullmatch(output.name) is None
+        or (SCREEN_RECORD_FILE_PATTERN.fullmatch(output.name) is None
+            and not android_harness.RECORDING_PATH.fullmatch(raw_path))
     ):
         raise CliError(
             "SoloPi 返回的录屏文件位于采集根目录之外",
@@ -3733,6 +3803,48 @@ def pull_performance_output(
     return str(output.resolve())
 
 
+def export_android_performance(session: HarnessSession, session_id: str, output: Path) -> str:
+    # The APK's history identifier is derived from the exact persisted session.
+    digest = hashlib.sha256(f"performance\0session:{session_id}".encode()).hexdigest()
+    artifact = session.history("exportPerformance", {"id": f"performance-{digest}"}, timeout=30)
+    path = artifact.get("relative_path")
+    if (artifact.get("success") is not True or artifact.get("media_type") != "application/zip"
+            or not isinstance(path, str) or not android_harness.PERFORMANCE_ARCHIVE.fullmatch(path)):
+        raise CliError("SoloPiHarness 未返回本次性能会话的 CSV 归档", 4)
+    raw = session.http.read_artifact(artifact, 16 * 1024 * 1024)
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        names = archive.infolist()
+        # Code security: only bounded regular files with fixed archive member names.
+        if (not names or len(names) != len({item.filename for item in names})
+                or sum(item.file_size for item in names) > 40 * 1024 * 1024
+                or not any(item.filename.endswith(".csv") for item in names)
+                or any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}\.(?:json|csv)", item.filename)
+                       or stat.S_ISLNK(item.external_attr >> 16) for item in names)
+                or "session.json" not in archive.namelist()):
+            raise CliError("SoloPiHarness 性能归档结构无效", 4)
+        metadata = json.loads(archive.read("session.json"))
+        if not isinstance(metadata, dict) or metadata.get("session", {}).get("id") != session_id:
+            raise CliError("SoloPiHarness 性能归档的会话不匹配", 4)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            output.mkdir(mode=0o700)
+        except FileExistsError as exc:
+            raise CliError("性能输出路径已存在", 3, output=str(output)) from exc
+        created = []
+        try:
+            for member in names:
+                target = output / member.filename
+                with target.open("xb") as stream:
+                    created.append(target)
+                    stream.write(archive.read(member))
+        except (OSError, zipfile.BadZipFile):
+            for target in created:
+                target.unlink(missing_ok=True)
+            output.rmdir()
+            raise
+    return str(output.resolve())
+
+
 def pull_screen_record_output(
     adb: AdbClient,
     remote_path: Any,
@@ -4967,6 +5079,11 @@ class VerificationTransport:
         # Code security: diagnostics contain no device IDs, ports, owners or URLs.
         if self._session is not None:
             self._capture_http_summary(self._session)
+        if self._configuration[0] == android_harness.PACKAGE:
+            return {"mode": "shared", "scope": "single_verify_run",
+                    "borrowCount": self.borrow_count, "openCount": self.open_count,
+                    "closeCount": self.close_count, "cachedState": ["startup_capabilities"],
+                    "caseImportCache": False, "adb": copy.deepcopy(self._http_summary)}
         return {"mode": "shared", "scope": "single_verify_run",
                 "borrowCount": self.borrow_count, "openCount": self.open_count,
                 "closeCount": self.close_count,
@@ -5336,7 +5453,7 @@ def command_query(args: argparse.Namespace, adb: AdbClient, query_type: str) -> 
 def command_app_status(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
     with session_from_args(args, adb) as session:
         result = session.resolver_get("status", {"type": "status"})
-    if not isinstance(result.get("status"), str):
+    if result.get("success") is False or not isinstance(result.get("status"), str):
         result.update({"success": False, "error": result.get("error", "应用状态无效")})
         return result, 2
     result["success"] = True
@@ -5383,6 +5500,8 @@ def command_config_get(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[s
 
 def command_control_port_set(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
     """Recover an idle installed copy from a port collision, through ADB only."""
+    if args.package == android_harness.PACKAGE:
+        raise CliError("SoloPiHarness 使用 ADB 广播，无需设置控制端口", 3, errorCode="unsupported_control_port")
     if isinstance(args.port, bool) or not isinstance(args.port, int) or not 1024 <= args.port <= 65535:
         raise CliError("控制端口必须在 1024～65535 之间", 3)
     if getattr(args, "confirm_idle", False) is not True:
@@ -5578,7 +5697,13 @@ def command_plugin_list(
 ) -> tuple[Dict[str, Any], int]:
     with session_from_args(args, adb) as session:
         result = session.plugin("list")
-    validate_plugin_list(result)
+        if getattr(session, "uses_android_harness", False) is True:
+            if (result.get("success") is True and
+                    (result.get("mutationTransport") != "unsupported" or result.get("plugins") != []
+                     or not isinstance(result.get("builtInReplacements"), list))):
+                raise CliError("SoloPiHarness 返回的插件能力无效", 4)
+        else:
+            validate_plugin_list(result)
     return result, 0 if result["success"] else 2
 
 
@@ -5632,6 +5757,8 @@ def command_plugin_install(
     args: argparse.Namespace,
     adb: AdbClient,
 ) -> tuple[Dict[str, Any], int]:
+    if args.package == android_harness.PACKAGE:
+        raise CliError("SoloPiHarness 提供内置替代能力，请使用 plugin-list 查看", 3, errorCode="unsupported_dynamic_plugins")
     request_id = str(uuid.uuid4())
     file_name = generated_plugin_file_name(request_id)
     pushed = False
@@ -5762,6 +5889,8 @@ def command_plugin_remove(
     args: argparse.Namespace,
     adb: AdbClient,
 ) -> tuple[Dict[str, Any], int]:
+    if args.package == android_harness.PACKAGE:
+        raise CliError("SoloPiHarness 的内置能力由应用管理", 3, errorCode="unsupported_dynamic_plugins")
     stable_plugin_id = plugin_id(args.id)
     request_id = str(uuid.uuid4())
     with session_from_args(args, adb) as session:
@@ -5817,15 +5946,22 @@ def command_result(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, 
 def command_case_get(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
     with session_from_args(args, adb) as session:
         response = session.query("case", {"caseName": args.case})
+        detail = response.get("case")
+        if (getattr(session, "uses_android_harness", False) is True and response.get("success") is True
+                and isinstance(detail, dict) and "operationLog" not in detail):
+            response["case"] = session.http.get_case(
+                detail.get("id"), args.case, detail.get("caseFingerprint"), args.request_timeout
+            )
     if not response.get("success"):
         return response, 2
     case_payload = response.get("case")
     if not isinstance(case_payload, dict):
         raise CliError("SoloPi 返回的用例载荷无效", 4)
-    expanded = expand_case_for_authoring(case_payload)
+    expanded = (expand_case_for_authoring(case_payload) if "operationLog" in case_payload else
+                harness_case_document(case_payload))
     result: Dict[str, Any] = {
         "success": True,
-        "caseName": expanded.get("caseName"),
+        "caseName": expanded.get("caseName") or expanded.get("name"),
         "case": expanded,
     }
     if args.output:
@@ -5847,7 +5983,19 @@ def command_case_template(args: argparse.Namespace, adb: AdbClient) -> tuple[Dic
 def command_case_validate(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
     del adb
     source = Path(args.file)
-    normalized = normalize_case(load_json_file(source))
+    raw = load_json_file(source)
+    if isinstance(raw, dict) and "steps" in raw and "operationLog" not in raw:
+        if args.running_params_file or args.clear_running_params:
+            raise CliError("原生步骤用例使用 parameterConfig 配置参数")
+        document = harness_case_document(raw)
+        android_harness.validate_case_steps(document["steps"])
+        result = {"success": True, "valid": True, "caseName": document["name"],
+                  "stepCount": len(document["steps"]), "case": document}
+        if args.output:
+            result["output"] = write_json_file(Path(args.output), document)
+            result.pop("case")
+        return result, 0
+    normalized = normalize_case(raw)
     confirmed_high_risk_steps = enforce_case_authoring_policy(
         normalized,
         operation="validate",
@@ -5890,12 +6038,14 @@ def command_case_validate(args: argparse.Namespace, adb: AdbClient) -> tuple[Dic
 
 @timing.measured("fixed.import")
 def command_case_import(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
-    normalized = normalize_case(load_json_file(Path(args.file)))
-    enforce_case_authoring_policy(
-        normalized,
-        operation="import",
-        confirm_high_risk=args.confirm_high_risk,
-    )
+    source = load_json_file(Path(args.file))
+    if (args.package == android_harness.PACKAGE and isinstance(source, dict)
+            and "steps" in source and "operationLog" not in source):
+        normalized = harness_case_document(source)
+        android_harness.validate_case_steps(normalized["steps"])
+    else:
+        normalized = normalize_case(source)
+        enforce_case_authoring_policy(normalized, operation="import", confirm_high_risk=args.confirm_high_risk)
     request_id = str(uuid.uuid4())
     remote_dir = "/sdcard/Android/data/%s/files/harness-import" % args.package
     remote_path = "%s/%s.json" % (remote_dir, request_id)
@@ -5904,20 +6054,25 @@ def command_case_import(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[
         upload_path = Path(temporary_dir) / "case.json"
         write_json_file(upload_path, normalized)
         with session_from_args(args, adb, preserve_foreground=True) as session:
-            adb.make_directory(remote_dir)
-            adb.push(upload_path, remote_path)
-            adb.invoke_scheme(
-                "harness",
-                {
-                    "type": "case-import",
-                    "path": remote_path,
-                    "replace": str(args.replace).lower(),
-                    "requestId": request_id,
-                },
-            )
-            result = wait_for_import_receipt(
-                session, request_id, args.import_timeout, args.poll_interval
-            )
+            protected = getattr(session, "uses_android_harness", False) is True
+            if protected:
+                remote_path = session.http.stage_case(normalized)
+            else:
+                adb.make_directory(remote_dir)
+                adb.push(upload_path, remote_path)
+            try:
+                adb.invoke_scheme("harness", {
+                    "type": "case-import", "path": remote_path,
+                    "replace": str(args.replace).lower(), "requestId": request_id,
+                })
+                result = wait_for_import_receipt(session, request_id, args.import_timeout, args.poll_interval)
+            finally:
+                if protected:
+                    # Code security: stage_case verified the exact app-owned file from this upload.
+                    try:
+                        adb.shell(["rm", "-f", "--", remote_path], timeout=5)
+                    except CliError:
+                        pass
 
     if result.get("requestId") != request_id:
         raise CliError(
@@ -5927,6 +6082,22 @@ def command_case_import(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[
             response=result,
         )
     return result, 0 if result.get("success") else 2
+
+
+def harness_case_document(value):
+    name_value = value.get("name") or value.get("caseName")
+    if not isinstance(name_value, str):
+        raise CliError("SoloPiHarness 用例名称无效")
+    name = require_non_blank(name_value, "用例名称")
+    package = validate_android_package(value.get("targetPackage") or value.get("targetAppPackage"))
+    steps = value.get("steps")
+    if not isinstance(steps, list) or not steps or not all(isinstance(step, dict) for step in steps):
+        raise CliError("SoloPiHarness 用例步骤无效")
+    result = {"name": name, "targetPackage": package, "steps": steps,
+              "intent": value.get("intent") or value.get("caseDesc") or "", "source": "imported"}
+    if isinstance(value.get("parameterConfig"), dict):
+        result["parameterConfig"] = value["parameterConfig"]
+    return result
 
 
 def command_case_delete(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
@@ -6369,6 +6540,8 @@ def command_perf_current(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict
         return result, 2
     sampled_at = result.get("sampledAt")
     values = result.get("values")
+    if sampled_at is None and result.get("queryMode") == "current":
+        return {**result, "success": False, "errorCode": "no_performance_sample", "error": "当前没有可用的性能采样"}, 2
     if (
         isinstance(sampled_at, bool)
         or not isinstance(sampled_at, int)
@@ -6848,23 +7021,13 @@ def command_perf_stop(
             ) from exc
 
         if current.get("state") == "stopped" and output is not None:
-            output_path = current.get("outputPath")
-            if not isinstance(output_path, str) or not output_path:
-                raise CliError(
-                    "SoloPi 未发布性能输出路径",
-                    4,
-                    performance=current,
-                )
-            records_root = current.get("recordsRoot")
             try:
-                current["artifacts"] = {
-                    "performance": pull_performance_output(
-                        adb,
-                        output_path,
-                        records_root,
-                        Path(output),
-                    )
-                }
+                if getattr(session, "uses_android_harness", False) is True:
+                    saved = export_android_performance(session, session_id, Path(output))
+                else:
+                    saved = pull_performance_output(adb, current.get("outputPath"),
+                                                    current.get("recordsRoot"), Path(output))
+                current["artifacts"] = {"performance": saved}
             except CliError as exc:
                 exc.details.setdefault("sessionId", session_id)
                 exc.details.setdefault("phase", "performance-artifact-pull")
@@ -6963,7 +7126,8 @@ def command_record_stop(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[
                 "latestRecording": current,
             }, 2
         try:
-            if current.get("state") in {"starting", "recording"}:
+            if current.get("state") in {"starting", "recording"} or (
+                    getattr(session, "uses_android_harness", False) is True and current.get("state") == "stopping"):
                 adb.invoke_scheme(
                     "record",
                     {"recordMode": "stop", "sessionId": session_id},
@@ -7425,15 +7589,21 @@ def command_screen_record_stop(
             and current.get("cancelledBeforeStart") is not True
         ):
             try:
-                current["artifacts"] = {
-                    "screenRecording": pull_screen_record_output(
-                        adb,
-                        current.get("outputPath"),
-                        current.get("capturesRoot"),
-                        current.get("fileSize"),
-                        output,
-                    )
-                }
+                if getattr(session, "uses_android_harness", False) is True:
+                    raw = session.http.export_recording(current.get("outputPath"), current.get("fileSize"))
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    with tempfile.TemporaryDirectory(prefix=".solopi-screen-record-", dir=output.parent) as staging:
+                        staged = Path(staging) / "capture.mp4"
+                        staged.write_bytes(raw)
+                        try:
+                            os.link(staged, output)
+                        except FileExistsError as exc:
+                            raise CliError("录屏输出路径已存在", 3, output=str(output)) from exc
+                    saved = str(output.resolve())
+                else:
+                    saved = pull_screen_record_output(adb, current.get("outputPath"),
+                        current.get("capturesRoot"), current.get("fileSize"), output)
+                current["artifacts"] = {"screenRecording": saved}
             except CliError as exc:
                 exc.details.setdefault("sessionId", session_id)
                 exc.details.setdefault("phase", "screen-record-artifact-pull")
@@ -7459,7 +7629,9 @@ def command_video_analysis_start(
     args: argparse.Namespace,
     adb: AdbClient,
 ) -> tuple[Dict[str, Any], int]:
-    video_path = validate_video_analysis_device_path(args.video_path)
+    video_path = (args.video_path if args.package == android_harness.PACKAGE
+                  and android_harness.RECORDING_PATH.fullmatch(args.video_path)
+                  else validate_video_analysis_device_path(args.video_path))
     action_offset = args.action_offset_ms
     threshold = args.difference_threshold
     if (
@@ -7766,7 +7938,7 @@ def command_run(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any
                 )
             case_id = case_payload.get("id")
             case_fingerprint = case_payload.get("caseFingerprint")
-            if isinstance(case_id, bool) or not isinstance(case_id, int) or case_id <= 0:
+            if not android_harness.valid_case_id(case_id):
                 raise CliError(
                     "SoloPi 在回放前返回的用例 ID 无效",
                     4,
@@ -7783,12 +7955,20 @@ def command_run(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any
                 )
             replay_params["caseId"] = str(case_id)
             replay_params["caseFingerprint"] = case_fingerprint
-            confirmed_high_risk_steps = enforce_case_authoring_policy(
-                case_payload,
-                operation="run",
-                confirm_high_risk=args.confirm_high_risk,
-            )
-            required_plugins = required_replay_plugins(case_payload)
+            protected = getattr(session, "uses_android_harness", False) is True
+            if protected and "operationLog" not in case_payload:
+                android_harness.validate_case_steps(case_payload.get("steps"))
+                confirmed_high_risk_steps = []
+                required_plugins = {}
+            else:
+                confirmed_high_risk_steps = enforce_case_authoring_policy(
+                    case_payload, operation="run", confirm_high_risk=args.confirm_high_risk,
+                )
+                required_plugins = required_replay_plugins(case_payload)
+                if protected:
+                    # The migrated APK converts compatible legacy image and video
+                    # actions at import and runs its built-in implementations.
+                    required_plugins = {}
             if required_plugins:
                 plugin_response = session.plugin("list")
                 unavailable_plugins = unavailable_replay_plugins(
@@ -7872,7 +8052,7 @@ def command_run(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any
         current.update(execution_info)
         if not args.wait:
             current["confirmedHighRiskSteps"] = confirmed_high_risk_steps
-            return current, 0 if current.get("active") else 2
+            return current, 0 if current.get("active") or current.get("state") == "passed" else 2
 
         if current.get("state") not in TERMINAL_STATES:
             try:
@@ -8057,7 +8237,8 @@ def agent_settle_selection(args: argparse.Namespace, session: HarnessSession) ->
                  "selected": "legacy", "compatibility": "legacy_default"}
     if requested == "legacy" or (requested is None and not prefer_event):
         return selection
-    capabilities = getattr(session, "capabilities", None)
+    capabilities = (session.agent("capabilities") if getattr(session, "uses_android_harness", False) is True
+                    else getattr(session, "capabilities", None))
     if not isinstance(capabilities, dict):
         capabilities = session.query("capabilities")
     if not isinstance(capabilities, dict) or capabilities.get("success") is not True:
@@ -8093,7 +8274,8 @@ def agent_action_validation_selection(args: argparse.Namespace, session: Harness
                  "compatibility": "full_page_default"}
     if requested != "target-context-v1":
         return selection
-    capabilities = getattr(session, "capabilities", None)
+    capabilities = (session.agent("capabilities") if getattr(session, "uses_android_harness", False) is True
+                    else getattr(session, "capabilities", None))
     if not isinstance(capabilities, dict):
         capabilities = session.query("capabilities")
     if not isinstance(capabilities, dict) or capabilities.get("success") is not True:
@@ -8161,11 +8343,16 @@ def command_agent_session_start(
     with session_from_args(args, adb, preserve_foreground=True) as session:
         if screen_mode == "virtual":
             capabilities = session.agent("capabilities", {})
+            supports_virtual = (
+                capabilities.get("virtualScreenshotAvailable") is True
+                if getattr(session, "uses_android_harness", False) is True and isinstance(capabilities, dict)
+                else isinstance(capabilities, dict) and capabilities.get("virtualExperimental") is True
+            )
             if (not isinstance(capabilities, dict) or capabilities.get("success") is not True
                     or not isinstance(capabilities.get("screenModes"), list)
                     or "virtual" not in capabilities["screenModes"]
-                    or capabilities.get("virtualExperimental") is not True):
-                raise CliError("设备没有声明实验性副屏能力，已停止；不会切换到主屏", 3)
+                    or not supports_virtual):
+                raise CliError("设备尚未启用可截图的副屏能力，请检查系统版本、本机 ADB 和无障碍服务", 3)
             mutation.update(screenMode="virtual", targetPackage=target_package)
         settle_selection = agent_settle_selection(args, session)
         validation_selection = agent_action_validation_selection(args, session)
@@ -9089,21 +9276,22 @@ class SoloPiVerificationAdapter:
         start_args.ack_timeout = self.args.agent_start_timeout
         start_args.poll_interval = self.args.poll_interval
         try:
+            target_package = scenario["targetAppPackage"]
             try:
-                target_component = self.adb.resolve_launcher_component(
-                    scenario["targetAppPackage"]
-                )
-                target_restored = self.adb.restore_foreground(target_component)
-            except CliError as exc:
+                # Code security: keep the visible page only for the plan's exact
+                # target package. Never dispatch a command using the observed component.
+                foreground = (self.adb.foreground_component()
+                              if self.args.package == android_harness.PACKAGE else None)
+                target_visible = (isinstance(foreground, str)
+                                  and foreground.partition("/")[0] == target_package)
+                target_restored = target_visible
+                if not target_visible:
+                    component = self.adb.resolve_launcher_component(target_package)
+                    target_restored = self.adb.restore_foreground(component)
+            except CliError:
                 target_restored = False
-                transcript["events"].append(
-                    {"type": "target_app_restore_failed", "error": str(exc)}
-                )
             if not target_restored:
-                if not transcript["events"]:
-                    transcript["events"].append(
-                        {"type": "target_app_restore_failed"}
-                    )
+                transcript["events"].append({"type": "target_app_restore_failed"})
                 final_reason = "target_app_restore_failed"
                 return {
                     "state": final_state,
@@ -9112,7 +9300,7 @@ class SoloPiVerificationAdapter:
                     "observation": None,
                     "evidence": evidence,
                 }
-            transcript["events"].append({"type": "target_app_restored"})
+            transcript["events"].append({"type": "target_app_preserved" if target_visible else "target_app_restored"})
             dynamic_deadline = time.monotonic() + int(dynamic_step["budget"]["maxDurationMs"]) / 1000
             started, start_exit = command_agent_session_start(start_args, self.adb)
             if isinstance(started.get("settle"), dict):
@@ -10649,8 +10837,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--adb", default=os.environ.get("ADB", "adb"), help="ADB 可执行文件路径")
     parser.add_argument("--serial", help="ADB 设备序列号；连接多台设备时必须指定")
     parser.add_argument("--package", default=DEFAULT_PACKAGE, help="SoloPi 应用包名")
-    parser.add_argument("--device-port", type=int, default=DEFAULT_DEVICE_PORT, help="设备控制服务端口")
-    parser.add_argument("--local-port", type=int, default=0, help="本地转发端口；0 表示自动分配")
+    parser.add_argument("--device-port", type=int, default=DEFAULT_DEVICE_PORT, help="仅经典 SoloPi 使用的设备端口")
+    parser.add_argument("--local-port", type=int, default=0, help="仅经典 SoloPi 使用的本地转发端口")
     parser.add_argument("--request-timeout", type=positive_float, default=5, help="单次控制请求超时秒数")
     parser.add_argument("--startup-timeout", type=positive_float, default=15, help="控制服务启动超时秒数")
     parser.add_argument("--pretty", action="store_true", help="缩进输出 JSON")

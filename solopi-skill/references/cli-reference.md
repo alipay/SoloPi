@@ -9,8 +9,7 @@
 - 设备命令需要 `adb` 和至少一台状态为 `device` 的安卓设备；多设备时必须指定 `--serial`。
 - `actions`、`case-template`、`case-validate`、`case-step-*`、`perf-analyze`、`model-verify` 和 `model-release-check` 是纯本地命令。
 - `startup-time`、`screenshot`、`logs` 只要求 ADB 设备；`startup-time` 还要求目标包存在可解析的 Launcher Activity。其他设备命令要求兼容的 SoloPi。
-- CLI 会为查询建立临时 ADB 端口转发并在结束时移除。
-- 所有设备变更通过显式 `AdbSchemeActivity` 发送；该组件要求系统 `android.permission.DUMP`，只有 ADB shell 可进入，普通深链不能代替。
+- SoloPiHarness 使用受 `android.permission.DUMP` 保护的 ADB 广播查询和变更。显式选择经典 APK 时，查询通过临时 ADB 端口转发，变更通过受保护的 `AdbSchemeActivity`。
 
 ```bash
 scripts/solopi-ai [全局选项] <命令> [命令选项]
@@ -22,9 +21,9 @@ scripts/solopi-ai [全局选项] <命令> [命令选项]
 |---|---|---|
 | `--adb <path>` | 环境变量 `ADB`，否则为 `adb` | ADB 可执行文件。 |
 | `--serial <serial>` | 自动选择唯一在线设备 | 多设备在线时必填。 |
-| `--package <package>` | `com.alipay.hulu` | SoloPi 包名，不是被测应用包名。 |
-| `--device-port <port>` | `23342` | 设备端只读控制服务端口。 |
-| `--local-port <port>` | `0` | 本机转发端口；`0` 表示自动分配。 |
+| `--package <package>` | `com.alipay.pi` | 设备侧控制 App 的包名。 |
+| `--device-port <port>` | `23342` | 经典 App 的设备端只读服务端口。 |
+| `--local-port <port>` | `0` | 经典 App 的本机转发端口。`0` 表示自动分配。 |
 | `--request-timeout <秒>` | `5` | 单次查询超时。 |
 | `--startup-timeout <秒>` | `15` | 等待控制服务就绪超时。 |
 | `--pretty` | 关闭 | 缩进输出 JSON。 |
@@ -115,9 +114,9 @@ scripts/solopi-ai [全局选项] <命令> [命令选项]
 
 | 命令 | 重要选项 | 行为 |
 |---|---|---|
-| `plugin-list` | 无 | 列出已安装插件、稳定 `pluginId`、版本、加载状态、依赖和可移除性。 |
-| `plugin-install` | `--file` 必填；`--install-timeout 120`；`--poll-interval 0.5` | 校验本地 ZIP，自动计算 SHA-256，使用受控随机名称暂存到设备后安装，并在所有终止路径清理该暂存文件。 |
-| `plugin-remove` | `--id` 必填；`--remove-timeout 30`；`--poll-interval 0.5` | 使用 `plugin-list` 返回的稳定 `pluginId` 移除准确非内置插件；保护内置插件和被依赖插件。 |
+| `plugin-list` | 无 | 查看 SoloPiHarness 内置能力，或查询经典 App 已注册插件及稳定 `pluginId`。 |
+| `plugin-install` | `--file` 必填，`--install-timeout 120`，`--poll-interval 0.5` | 经典 App 专用。校验 ZIP 和 SHA-256 后暂存并安装，按变更回执确认清理。 |
+| `plugin-remove` | `--id` 必填，`--remove-timeout 30`，`--poll-interval 0.5` | 经典 App 专用。使用 `plugin-list` 返回的稳定 `pluginId` 移除对应的可移除插件。 |
 
 插件包含可在 SoloPi 进程中运行的动态代码。安装前必须核对用户指定的本地文件、目标设备、来源和 CLI 返回的 SHA-256；不接受 URL，不自动下载或跳过哈希校验。
 

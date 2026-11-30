@@ -15,18 +15,19 @@ const source=steps=>({caseName:'Fixture',targetAppPackage:'org.example.app',adva
 const plain=()=>source([step('SLEEP',{text:'10'})]);
 const caps={success:true,commands:['replay','cancel','config','case-import','case-delete'],queries:['health','status','case','case-import-status','case-delete-status']};
 function fixture(options={}){
- let clock=0,autoStart=false,status={success:true,state:'idle',active:false,terminal:false},importId,deleteId,caseName,replayReads=0;
- const calls=[],controller=new AbortController();let payload,localPath;
+ let clock=0,status={success:true,state:'idle',active:false,terminal:false},importId,deleteId,caseName,replayReads=0;
+ const calls=[],controller=new AbortController();let payload;
+ const caseId='b92fc462-5683-45a3-959d-5a13233adbd1';
  const io={entry:{nativeCase:plain(),restartApp:false,runTimeoutMs:500},signal:controller.signal,now:()=>clock,pause:async ms=>{clock+=ms;},
   read:async(action,p,signal)=>{
    (signal||controller.signal).throwIfAborted();calls.push({kind:'read',action,p,signal});
    if(action==='record')return{success:true,active:!!options.recording};
    if(p.type==='capabilities')return options.noCapabilities?{success:true}:caps;
-   if(p.type==='health')return{success:true,appInitialized:true,autoStart,permissions:{adb:true,accessibility:true,float:true,background:true,powerSave:true,...options.permissions},...options.health};
-   if(action==='plugin')return{success:true,plugins:options.plugins||[]};
-   if(p.type==='case-import-status')return{success:!options.importFailure,requestId:importId};
+   if(p.type==='health')return{success:true,appInitialized:true,permissions:{adb:true,accessibility:true,...options.permissions},
+    executionProfiles:{host:{replayMode:'headless',requiredPermissions:['adb','accessibility'],ready:true}},...options.health};
+   if(p.type==='case-import-status')return{success:!options.importFailure,requestId:importId,caseId,caseName};
    if(p.type==='case-delete-status')return{success:true,requestId:deleteId};
-   if(p.type==='case')return{success:true,case:{id:7,caseName,caseFingerprint:options.badFingerprint?'bad':'a'.repeat(64)}};
+   if(p.type==='case')return{success:true,case:{id:caseId,caseName,caseFingerprint:options.badFingerprint?'bad':'a'.repeat(64)}};
    if(p.type==='status'){
     if(options.foreignBefore&&!caseName)return{success:true,state:'running',active:true,terminal:false,runId:'someone-else'};
     if(status.requestId){
@@ -40,17 +41,16 @@ function fixture(options={}){
    throw Error(`unexpected read ${action} ${JSON.stringify(p)}`);
   },
   invoke:async(action,p,signal)=>{(signal||controller.signal).throwIfAborted();calls.push({kind:'invoke',action,p,signal});
-   if(action==='config'){autoStart=p.value==='true';return;}
    if(p.type==='case-import'){importId=p.requestId;return;}
-   if(p.type==='case-delete'){deleteId=p.requestId;assert.equal(p.confirmCaseName,caseName);return;}
+   if(p.type==='case-delete'){deleteId=p.requestId;assert.equal(p.confirmCaseName,caseName);assert.equal(p.caseId,caseId);return;}
    if(p.type==='cancel'){assert.equal(p.runId,status.runId);status={...status,state:'cancelled',active:false,terminal:true,results:[]};return;}
-   if(action==='replay'){assert.equal(p.caseFingerprint,'a'.repeat(64));assert.equal(p.caseId,'7');assert.equal(p.restartApp,'false');status={success:true,state:'running',active:true,terminal:false,runId:'own-run',requestId:p.requestId,caseName:p.caseName};return;}
+   if(action==='replay'){assert.equal(p.caseFingerprint,'a'.repeat(64));assert.equal(p.caseId,caseId);assert.equal(p.restartApp,'false');status={success:true,state:'running',active:true,terminal:false,runId:'own-run',requestId:p.requestId,caseName:p.caseName};return;}
    throw Error('unexpected invoke');
   },
-  command:async(args)=>{calls.push({kind:'command',args});assert.equal(args[0],'push');localPath=args[1];payload=JSON.parse(await fs.readFile(localPath,'utf8'));assert.equal(fsSync.statSync(localPath).mode&0o777,0o600);caseName=payload.caseName;},
+  stageCase:async(value)=>{payload=value;caseName=payload.caseName||payload.name;return '/fixture/staged-case.json';},
   shell:async(args,signal)=>{(signal||controller.signal).throwIfAborted();calls.push({kind:'shell',args});}
  };
- return{io,calls,controller,get payload(){return payload;},get localPath(){return localPath;}};
+ return{io,calls,controller,get payload(){return payload;}};
 }
 test('47 normal actions preserve their ordered native wire payload, IDs, selectors, parameters and context',async()=>{
  const steps=Object.values(ACTION_CODES).map(action=>step(action,Object.fromEntries((REQUIRED_PARAMS[action]||[]).map(k=>[k,k==='text'?'10':k==='allocValue'?'${previous}':'value']))));
@@ -64,7 +64,7 @@ test('47 normal actions preserve their ordered native wire payload, IDs, selecto
  const wire=JSON.parse(f.payload.operationLog);assert.deepEqual(wire.steps.map(s=>s.operationMethod.actionEnum),steps.map(s=>s.operationMethod.actionEnum));
  assert.deepEqual(wire.steps.map(s=>s.stepId),steps.map(s=>s.stepId));assert.equal(wire.steps.find(s=>s.operationMethod.actionEnum==='LET').operationMethod.operationParam.allocValue,'${previous}');assert.deepEqual(JSON.parse(f.payload.advanceSettings),JSON.parse(original.advanceSettings));
  for(const [i,s]of wire.steps.entries()){assert.equal(s.operationIndex,i);if(s.operationNode)assert.equal(s.operationNode.packageName,'org.example.other');assert.deepEqual(s.operationMethod.operationParam,INPUT_ACTIONS.has(s.operationMethod.actionEnum)?{...steps[i].operationMethod.operationParam,text:'replacement'}:steps[i].operationMethod.operationParam);}
- assert.equal(fsSync.existsSync(f.localPath),false);assert.ok(f.calls.some(c=>c.p?.type==='case-delete-status'));
+ assert.ok(f.calls.some(c=>c.p?.type==='case-delete-status'));
 });
 test('native input edit, save, reload and validator unblock only after every input is filled; no recorded secret survives',()=>{
  const original=source([step('INPUT',{text:'private-value'})]);original.operationLog.steps[0].operationNode.assistantNodes=[{text:'private-value'}];
@@ -87,15 +87,32 @@ test('real phone failure details remain in the execution error; no synthetic pas
 });
 test('timeout and user cancellation cancel only the acknowledged owned run with a fresh cleanup signal',async()=>{
  for(const options of [{hang:true},{abort:true}]){
-  const f=fixture(options);await assert.rejects(executeNativeReplay(f.io));const cancelled=f.calls.filter(c=>c.p?.type==='cancel');assert.equal(cancelled.length,1);assert.equal(cancelled[0].p.runId,'own-run');assert.notEqual(cancelled[0].signal,f.controller.signal);assert.equal(cancelled[0].signal.aborted,false);assert.equal(f.calls.filter(c=>c.action==='config').at(-1).p.value,'false');assert.equal(fsSync.existsSync(f.localPath),false);
+  const f=fixture(options);await assert.rejects(executeNativeReplay(f.io));const cancelled=f.calls.filter(c=>c.p?.type==='cancel');assert.equal(cancelled.length,1);assert.equal(cancelled[0].p.runId,'own-run');assert.notEqual(cancelled[0].signal,f.controller.signal);assert.equal(cancelled[0].signal.aborted,false);
  }
 });
 test('replacement by another run fails without cancelling or altering the foreign run',async()=>{
- const f=fixture({foreignAfter:true});await assert.rejects(executeNativeReplay(f.io),/替换/);assert.equal(f.calls.some(c=>c.p?.type==='cancel'),false);assert.equal(f.calls.some(c=>c.p?.type==='case-delete'),false);assert.equal(f.calls.filter(c=>c.action==='config').length,1);
+ const f=fixture({foreignAfter:true});await assert.rejects(executeNativeReplay(f.io),/替换/);assert.equal(f.calls.some(c=>c.p?.type==='cancel'),false);assert.equal(f.calls.some(c=>c.p?.type==='case-delete'),false);
 });
-test('native CaptureTree requires an already loaded plugin; no remote plugin installation is attempted',async()=>{
+test('legacy CaptureTree is staged for the built-in importer without a dynamic plugin',async()=>{
  const f=fixture();f.io.entry.nativeCase=source([step('LONG_CLICK',{text:'500'})]);f.io.entry.nativeCase.operationLog.steps[0].operationNode.nodeType='CaptureTree';
- await assert.rejects(executeNativeReplay(f.io),/hulu_imageCompare/);assert.equal(f.calls.some(c=>c.action==='replay'),false);assert.deepEqual(f.calls.find(c=>c.action==='plugin').p,{action:'list'});
+ await executeNativeReplay(f.io);
+ assert.equal(JSON.parse(f.payload.operationLog).steps[0].operationNode.nodeType,'CaptureTree');
+ assert.equal(f.calls.some(c=>c.action==='plugin'),false);
+});
+test('recorded Harness steps retain typed parameters and remove recorded input from the workflow',async()=>{
+ const source={name:'Harness recording',targetPackage:'org.example.app',steps:[
+  {id:'one',toolName:'phone_input_text',arguments:{text:'fixture input',clearFirst:true}},
+  {id:'two',toolName:'phone_click_element',arguments:{text:'fixture input',exact_text:true}},
+ ]};
+ const result=convertSoloPiCase(source);
+ assert.equal(JSON.stringify(result).includes('fixture input'),false);
+ const native=result.testCase.steps[1],doc=JSON.parse(native.inputs.nativeCase);
+ assert.equal(result.runnable,false);
+ native.inputs.inputText_0='explicit input';
+ assertImportReviewed(result.testCase);
+ const f=fixture();f.io.entry.nativeCase=applyNativeInputs(doc,native.inputs);
+ assert.equal((await executeNativeReplay(f.io)).operationCount,2);
+ assert.deepEqual(f.payload.steps[0].arguments,{text:'explicit input',clearFirst:true});
 });
 test('packaged converter has all dependencies and can convert a native operation outside the checkout',async t=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'solopi-packaged-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));

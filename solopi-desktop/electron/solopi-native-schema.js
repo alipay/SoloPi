@@ -144,11 +144,50 @@ const REQUIRED_PARAMS = {
   ]
 };
 const INPUT_ACTIONS=new Set(['INPUT','CLICK_AND_INPUT','INPUT_SEARCH','KEYBOARD_INPUT','INPUT_GLOBAL']);
+const HARNESS_INPUT_TOOLS = new Set(['phone_input_text', 'phone_input_text_at']);
+const HARNESS_RECORD_TOOLS = new Set([
+  'phone_open_app', 'phone_click', 'phone_click_element', 'phone_click_if_exists',
+  'phone_long_click', 'phone_focus_element', 'phone_multi_click', ...HARNESS_INPUT_TOOLS,
+  'phone_scroll', 'phone_swipe', 'phone_gesture', 'phone_pinch', 'phone_recorded_multi_touch',
+  'phone_press_back', 'phone_press_home', 'phone_press_recents', 'phone_wait',
+  'phone_wait_for_element', 'phone_reveal_and_wait_for_element',
+  'phone_wait_for_image', 'phone_click_image', 'phone_assert_image', 'phone_assert_toast',
+  'phone_get_element_text', 'phone_hide_keyboard', 'phone_hide_keyboard_if_visible', 'phone_screenshot',
+]);
 const ALLOWED=new Set(Object.values(ACTION_CODES));
 const decode=(value,label)=>{try{return typeof value==='string'?JSON.parse(value):value;}catch{throw Error(`${label}不是有效 JSON`);}};
+function isHarnessCase(value) {
+  return Array.isArray(value?.steps) && value.operationLog === undefined;
+}
+function harnessCaseIssues(doc) {
+  const issues = [];
+  if (typeof doc.name !== 'string' || !doc.name.trim()
+      || typeof doc.targetPackage !== 'string' || !/^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/.test(doc.targetPackage)) {
+    issues.push({ index: -1, reason: 'SoloPiHarness 用例缺少名称或目标包名' });
+  }
+  if (!doc.steps.length || doc.steps.length > 2000) {
+    return [...issues, { index: -1, reason: 'SoloPiHarness 用例必须包含 1 至 2000 个动作' }];
+  }
+  const ids = new Set();
+  doc.steps.forEach((step, index) => {
+    if (!step || !HARNESS_RECORD_TOOLS.has(step.toolName) || typeof step.id !== 'string'
+        || !step.id || ids.has(step.id) || !step.arguments || Array.isArray(step.arguments)
+        || typeof step.arguments !== 'object' || (step.assertion != null
+          && !['element_exists', 'element_gone', 'text_contains', 'text_matches'].includes(step.assertion?.type))) {
+      issues.push({ index, reason: '步骤包含不受支持的录制操作或断言' });
+    } else if (HARNESS_INPUT_TOOLS.has(step.toolName)
+        && (typeof step.arguments.text !== 'string' || !step.arguments.text.trim())) {
+      issues.push({ index, reason: '请填写本步骤的输入内容' });
+    }
+    if (step?.id) ids.add(step.id);
+  });
+  return issues;
+}
 function nativeCaseIssues(document, inputs = {}){
  const issues=[];let doc,log;
- try{doc=applyNativeInputs(decode(document,'原生用例'),inputs);log=decode(doc?.operationLog,'operationLog');}catch(e){return[{index:-1,reason:e.message}];}
+ try{doc=applyNativeInputs(decode(document,'原生用例'),inputs);}catch(e){return[{index:-1,reason:e.message}];}
+ if(isHarnessCase(doc))return harnessCaseIssues(doc);
+ log=doc?.operationLog;
  if(!doc||!/^([A-Za-z][\w]*\.)+[A-Za-z][\w]*$/.test(doc.targetAppPackage||''))issues.push({index:-1,reason:'原生用例缺少有效目标包名'});
  if(!Array.isArray(log?.steps)||!log.steps.length||log.steps.length>2000)return [...issues,{index:-1,reason:'原生用例必须有 1–2000 个动作'}];
  const ids=new Set();
@@ -168,9 +207,18 @@ function nativeCaseIssues(document, inputs = {}){
 }
 function applyNativeInputs(document, inputs = {}) {
  const doc=JSON.parse(JSON.stringify(document));
+ if (isHarnessCase(doc)) {
+  doc.steps.forEach((step, index) => {
+   const key = `inputText_${index}`;
+   if (HARNESS_INPUT_TOOLS.has(step?.toolName) && Object.hasOwn(inputs, key)) {
+    step.arguments = { ...step.arguments, text: String(inputs[key]) };
+   }
+  });
+  return doc;
+ }
  const log=decode(doc?.operationLog,'operationLog');
  if(Array.isArray(log?.steps))log.steps.forEach((s,index)=>{if(INPUT_ACTIONS.has(s.operationMethod?.actionEnum)&&inputs[`inputText_${index}`]!==undefined)s.operationMethod.operationParam={...s.operationMethod.operationParam,text:String(inputs[`inputText_${index}`])};});
  if(doc)doc.operationLog=log;
  return doc;
 }
-module.exports={ACTION_CODES,NODE_ACTIONS,REQUIRED_PARAMS,INPUT_ACTIONS,nativeCaseIssues,applyNativeInputs,decode};
+module.exports={ACTION_CODES,NODE_ACTIONS,REQUIRED_PARAMS,INPUT_ACTIONS,HARNESS_INPUT_TOOLS,isHarnessCase,nativeCaseIssues,applyNativeInputs,decode};

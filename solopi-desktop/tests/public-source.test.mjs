@@ -18,7 +18,7 @@ test('only CLI Skill is in either desktop distribution',()=>{
  assert.ok(linuxBuildConfig(sourceRoot).extraResources.find(x=>x.from==='resources').filter.includes('!**/*.jar'));
 });
 test('source boundary excludes history, records, private Skills and native binaries',()=>{
- for(const file of ['.git/config','AGENTS.md','cert.pem','artifacts/run/report.json','issues/record.md','skills/private-skill/SKILL.md','resources/media-runtime/linux-x64/bin/ffmpeg','resources/quick-actions/private.sh','build/app-update.yml']) assert.equal(isPublicSourceFile(file),false,file);
+ for(const file of ['.git/config','docs/configuration.md','AGENTS.md','cert.pem','artifacts/run/report.json','issues/record.md','skills/private-skill/SKILL.md','resources/media-runtime/linux-x64/bin/ffmpeg','resources/quick-actions/private.sh','build/app-update.yml']) assert.equal(isPublicSourceFile(file),false,file);
  assert.equal(isPublicSourceFile('skills/solopi-desktop-cli/SKILL.md'),true);
  assert.equal(isPublicSourceFile('electron/main.js'),true);
 });
@@ -64,7 +64,7 @@ test('CLI Skill can be installed without private companion Skills',()=>{
  assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(result.stdout).skills,['solopi-desktop-cli']);
 });
 test('public entry documents link only to included files',()=>{
- for(const file of ['README.md','docs/configuration.md','docs/public-source.md','docs/agent/glassbox-cli-usage.md']) {
+ for(const file of ['README.md']) {
   const source=fs.readFileSync(path.join(sourceRoot,file),'utf8');
   for(const match of source.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)){
    const href=match[1].split('#')[0];if(!href||/^(https?:|mailto:)/.test(href))continue;

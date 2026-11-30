@@ -84,8 +84,8 @@ solopi-skill/scripts/solopi-ai --serial SERIAL --package com.alipay.hulu.fastpat
   --artifacts /tmp/fastpath-renamed-mlx --restart-app
 ```
 
-使用原版 SoloPi 时，省略 `--package` 和 `--device-port`，但必须使用已导出
-`isEnabled` 的本次构建并通过 doctor。安装独立调试副本及其边界见 Android Demo README。
+复现实验的经典 SoloPi 正式包时，显式指定 `--package com.alipay.hulu`，只读服务使用默认端口
+`23342`。使用已导出 `isEnabled` 的构建并通过 `doctor`。安装独立调试副本及其边界见 Android Demo README。
 设备权限、内部 ADB RSA 以及 TCP ADB 开启遵循 SoloPi Skill 的显式授权规则。
 
 ## 其他 backend
