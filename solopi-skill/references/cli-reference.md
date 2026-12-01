@@ -32,7 +32,7 @@ scripts/solopi-ai [全局选项] <命令> [命令选项]
 
 本版 CLI 公开 103 个顶层命令，分组如下。该数字只表示命令入口数量，不代表已经用真机证明所有应用功能和所有动作均可执行。
 
-### 设备、本地与发现（10）
+### 设备、本地与发现（15）
 
 | 命令 | 重要选项 | 行为 |
 |---|---|---|
@@ -46,6 +46,13 @@ scripts/solopi-ai [全局选项] <命令> [命令选项]
 | `inspect` | 无 | 查询当前辅助功能页面树。 |
 | `screenshot` | `--output` 必填 | 通过受限 ADB 保存 PNG，会覆盖同名文件。 |
 | `logs` | `--output` 必填 | 保存当前 `logcat`，会覆盖同名文件。 |
+| `ocr-screen` | 无 | 通过主机 ADB 截取当前屏幕，在装有 Swift 的 macOS 上用 Vision 识别，返回归一化文字框和截图摘要。结果仅用于观察。 |
+| `device-tools` | `--filter <名称片段>` 可选 | 读取连接的 SoloPiHarness 返回的工具名称、说明和参数定义。目录只供发现，执行时使用相应的类型化命令。 |
+| `permission-status` | 无 | 读取 App 当前权限及本机 ADB 连接状态。返回 `permissions`；支持项由当前 Android 版本决定。 |
+| `compatibility-status` | 无 | 读取 `capabilities` 和 `dynamicCodePolicy`，用于核对经典插件能力的内置替代。 |
+| `network-restriction-status` | 无 | 读取 `network_restriction`，检查当前设备是否处于限时断网以及是否仍待恢复。 |
+
+四个只读诊断命令使用 `com.alipay.pi` 的受保护 ADB 广播，可在 `doctor` 未就绪时查询。旧版缺少对应工具时，命令以非零退出码报告不可用。`device-tools` 的工具定义仅描述设备声明的接口。
 
 `adb-connect` 不运行 `adb tcpip 5555`，不修改 `KEY_ADB_SERVER`，也不能代替用户确认设备上的 RSA 授权弹窗。只有连接终态为 `connected`、随后 `doctor.success=true` 且退出码为 `0` 才表示门禁通过。`state=connecting` 只表示后台连接仍在进行；`state=failed` 时保留 `errorCode`、`userActionRequired` 和中文 `requiredUserAction`，不得盲目重复调用。
 

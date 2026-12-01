@@ -1,5 +1,6 @@
 package com.alipay.pi.skill
 
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.google.gson.JsonObject
 
 /**
@@ -21,5 +22,6 @@ data class ToolCall(
 data class ToolResult(
     val toolCallId: String,
     val content: String,
-    val isError: Boolean = false
+    val isError: Boolean = false,
+    val requiredPermission: CapabilityPermission? = null
 )

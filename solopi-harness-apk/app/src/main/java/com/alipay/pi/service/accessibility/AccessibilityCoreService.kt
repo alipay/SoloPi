@@ -16,6 +16,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import com.alipay.pi.service.adb.AdbFallbackExecutor
 import com.alipay.pi.service.adb.AdbManager
+import com.alipay.pi.service.adb.WirelessAdbPairing
 import com.alipay.pi.testing.DirectRecordingCoordinator
 import com.alipay.pi.testing.LiveControlCoordinator
 import com.alipay.pi.testing.ImageTemplateAction
@@ -52,6 +53,7 @@ class AccessibilityCoreService : AccessibilityService() {
     @Inject lateinit var toastEventTracker: ToastEventTracker
     @Inject lateinit var responseTimeTracker: ResponseTimeTracker
     @Inject lateinit var adbManager: AdbManager
+    @Inject internal lateinit var wirelessAdbPairing: WirelessAdbPairing
     @Inject internal lateinit var skillRegistry: dagger.Lazy<com.alipay.pi.skill.SkillRegistry>
     @Inject lateinit var soloPiSettingsRepository: com.alipay.pi.data.repository.SoloPiSettingsRepository
     @Inject lateinit var testOperationGate: com.alipay.pi.testing.TestOperationGate
@@ -111,6 +113,7 @@ class AccessibilityCoreService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        wirelessAdbPairing.observeSettings(event) { rootInActiveWindow }
         if (event.eventType in UI_TRANSITION_EVENTS) AccessibilityUiEventClock.changed(this)
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             lastWindowChangeUptimeMs = maxOf(lastWindowChangeUptimeMs, event.eventTime.takeIf { it > 0 } ?: SystemClock.uptimeMillis())

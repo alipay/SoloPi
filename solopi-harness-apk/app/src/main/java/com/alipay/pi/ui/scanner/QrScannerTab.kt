@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -47,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +74,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
+import com.alipay.pi.ui.navigation.WorkspacePanel
 import com.alipay.pi.data.model.PerformanceSnapshot
 import com.alipay.pi.workflow.SoloPiWorkflowResult
 import com.google.gson.Gson
@@ -127,16 +127,7 @@ fun QrScannerTab(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.scanner_title)) },
-                navigationIcon = {
-                    onOpenDrawer?.let { open ->
-                        IconButton(onClick = open) {
-                            Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_open_drawer))
-                        }
-                    }
-                }
-            )
+            WorkspaceTopBar(title = stringResource(R.string.scanner_title), onOpenDrawer = onOpenDrawer)
         }
     ) { padding ->
         Column(
@@ -215,7 +206,8 @@ fun QrScannerTab(
                     // Camera preview
                     ScannerCameraPreview(
                         onBarcodeDetected = viewModel::onBarcodeDetected,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)
+                            .clip(MaterialTheme.shapes.large)
                     )
                 }
             }
@@ -412,77 +404,28 @@ private fun ScanResultView(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Success icon
-        Icon(
-            Icons.Filled.QrCodeScanner,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-
-        Text(
-            stringResource(R.string.scanner_result),
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        // Format badge
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        ) {
-            Text(
-                result.formatName,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelMedium
-            )
-        }
-
-        // Content card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    result.content,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 6,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-
-        // Action buttons
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedButton(
-                onClick = onCopy,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.scanner_copy))
-            }
-
-            val isUrl = result.content.startsWith("http://") || result.content.startsWith("https://")
-            if (isUrl) {
-                OutlinedButton(
-                    onClick = onOpenUrl,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+        WorkspacePanel(stringResource(R.string.scanner_result)) {
+            Text(result.formatName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(result.content, style = MaterialTheme.typography.bodyMedium,
+                maxLines = 8, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onCopy, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.scanner_open))
+                    Text(stringResource(R.string.scanner_copy))
+                }
+                if (result.content.startsWith("http://") || result.content.startsWith("https://")) {
+                    OutlinedButton(onClick = onOpenUrl, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.scanner_open))
+                    }
                 }
             }
+        }
 
-            OutlinedButton(
-                onClick = onSendToAgent,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
+        if (workflowAction == null) {
+            Button(onClick = onSendToAgent, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.scanner_send_agent))
             }
         }
@@ -502,6 +445,9 @@ private fun ScanResultView(
                         stringResource(R.string.scanner_execute_workflow, workflowAction)
                     }
                 )
+            }
+            OutlinedButton(onClick = onSendToAgent, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.scanner_send_agent))
             }
         }
 

@@ -3,13 +3,17 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="?attr/colorSurfaceContainerLow">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar_mcp_server"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="64dp"
+        android:background="?attr/colorSurface"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
         app:title="@string/mcp_server_title"
+        app:navigationContentDescription="@string/common_back"
         app:navigationIcon="?attr/homeAsUpIndicator" />
 
     <ScrollView
@@ -22,7 +26,22 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Add MCP Server Form -->
+            <LinearLayout
+                android:id="@+id/mcp_list_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="12dp" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Material3.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -58,7 +77,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginBottom="12dp"
-                android:background="?android:attr/selectableItemBackground"
                 android:padding="8dp"/>
 
             <com.google.android.material.button.MaterialButton
@@ -66,22 +84,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/mcp_add_server"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_marginBottom="16dp"/>
-
-            <!-- Divider -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?android:attr/listDivider"
-                android:layout_marginBottom="12dp"/>
-
-            <!-- MCP Server List -->
-            <LinearLayout
-                android:id="@+id/mcp_list_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"/>
+                style="@style/Widget.Material3.Button" />
+            </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </ScrollView>

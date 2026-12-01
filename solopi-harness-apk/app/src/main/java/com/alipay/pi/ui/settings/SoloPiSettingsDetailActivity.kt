@@ -3,7 +3,7 @@ package com.alipay.pi.ui.settings
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.material3.MaterialTheme
+import com.alipay.pi.ui.navigation.SoloPiTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Internal settings page; the intent keeps the section across locale changes. */
@@ -18,7 +18,7 @@ class SoloPiSettingsDetailActivity : AppCompatActivity() {
             return
         }
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 SoloPiSettingsDetailScreen(section = section, onBack = ::finish)
             }
         }

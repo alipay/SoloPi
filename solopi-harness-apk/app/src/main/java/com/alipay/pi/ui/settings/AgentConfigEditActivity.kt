@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
+import com.alipay.pi.ui.navigation.WorkspacePanel
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.clickable
@@ -11,7 +14,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Message
@@ -19,17 +21,30 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alipay.pi.R
 import dagger.hilt.android.AndroidEntryPoint
 
+internal enum class AgentEditorSection(val title: Int, val fileName: String = "") {
+    BASICS(R.string.agent_basics),
+    RULES(R.string.agent_rules_tab, "AGENTS.md"),
+    SOUL(R.string.agent_soul_tab, "SOUL.md"),
+    PROFILE(R.string.agent_profile_tab, "PROFILE.md");
+
+    companion object {
+        val files = listOf(RULES, SOUL, PROFILE)
+    }
+}
+
 @AndroidEntryPoint
 class AgentConfigEditActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_AGENT_ID = "agent_id"
+        internal const val EXTRA_SECTION = "agent_editor_section"
     }
 
     private val viewModel: AgentConfigEditViewModel by viewModels()
@@ -37,13 +52,16 @@ class AgentConfigEditActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val agentId = intent.getStringExtra(EXTRA_AGENT_ID)
+        val initialSection = AgentEditorSection.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_SECTION) }
+            ?: AgentEditorSection.BASICS
         viewModel.loadAgent(agentId)
 
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 AgentConfigEditScreen(
                     viewModel = viewModel,
                     isEditing = agentId != null,
+                    initialSection = initialSection,
                     onBack = { finish() }
                 )
             }
@@ -53,9 +71,10 @@ class AgentConfigEditActivity : AppCompatActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AgentConfigEditScreen(
+private fun AgentConfigEditScreen(
     viewModel: AgentConfigEditViewModel,
     isEditing: Boolean,
+    initialSection: AgentEditorSection,
     onBack: () -> Unit
 ) {
     val name by viewModel.name.collectAsState()
@@ -85,44 +104,45 @@ fun AgentConfigEditScreen(
         return
     }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf(stringResource(R.string.agent_basics), "AGENTS", "SOUL", "PROFILE")
+    var selectedSection by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = {
-            TopAppBar(
-                title = { Text(if (isEditing) stringResource(R.string.agent_edit_title) else stringResource(R.string.agent_add_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+            WorkspaceTopBar(stringResource(if (isEditing) R.string.agent_edit_title else R.string.agent_add_title), onBack = onBack)
+        },
+        bottomBar = {
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Button(onClick = viewModel::save, enabled = name.isNotBlank() && (!isEditing || agentId != null),
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Text(stringResource(R.string.common_save))
                 }
-            )
-        }
+            }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
         ) {
-            // Tab row
-            ScrollableTabRow(
-                selectedTabIndex = selectedTab,
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selectedSection.ordinal,
                 modifier = Modifier.fillMaxWidth(),
-                edgePadding = 16.dp
+                edgePadding = 12.dp
             ) {
-                tabs.forEachIndexed { index, title ->
+                AgentEditorSection.entries.forEach { section ->
                     Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = { Text(title, style = MaterialTheme.typography.labelLarge) }
+                        selected = selectedSection == section,
+                        onClick = { selectedSection = section },
+                        text = { Text(stringResource(section.title)) }
                     )
                 }
             }
 
             Box(modifier = Modifier.weight(1f)) {
-                when (selectedTab) {
-                    0 -> BasicInfoTab(
+                when (selectedSection) {
+                    AgentEditorSection.BASICS -> BasicInfoTab(
                         name = name,
                         description = description,
                         onNameChanged = viewModel::onNameChanged,
@@ -131,20 +151,20 @@ fun AgentConfigEditScreen(
                         onKnowledge = { subpage = "knowledge" },
                         onWechatReplies = { subpage = "replies" },
                     )
-                    1 -> MarkdownEditTab(
-                        title = "AGENTS.md",
+                    AgentEditorSection.RULES -> MarkdownEditTab(
+                        title = selectedSection.fileName,
                         description = stringResource(R.string.agent_rules_description),
                         value = agentsMd,
                         onValueChange = viewModel::onAgentsMdChanged
                     )
-                    2 -> MarkdownEditTab(
-                        title = "SOUL.md",
+                    AgentEditorSection.SOUL -> MarkdownEditTab(
+                        title = selectedSection.fileName,
                         description = stringResource(R.string.agent_soul_description),
                         value = soulMd,
                         onValueChange = viewModel::onSoulMdChanged
                     )
-                    3 -> MarkdownEditTab(
-                        title = "PROFILE.md",
+                    AgentEditorSection.PROFILE -> MarkdownEditTab(
+                        title = selectedSection.fileName,
                         description = stringResource(R.string.agent_profile_description),
                         value = profileMd,
                         onValueChange = viewModel::onProfileMdChanged
@@ -152,15 +172,6 @@ fun AgentConfigEditScreen(
                 }
             }
 
-            // Save button
-            Button(
-                onClick = viewModel::save,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Text(stringResource(R.string.common_save))
-            }
         }
     }
 }
@@ -182,85 +193,47 @@ private fun BasicInfoTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedTextField(
-            value = name,
-            onValueChange = onNameChanged,
-            label = { Text(stringResource(R.string.agent_name)) },
-            placeholder = { Text(stringResource(R.string.agent_name_hint)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-        OutlinedTextField(
-            value = description,
-            onValueChange = onDescriptionChanged,
-            label = { Text(stringResource(R.string.agent_description)) },
-            placeholder = { Text(stringResource(R.string.agent_description_hint)) },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 2,
-            maxLines = 4
-        )
-
-        if (showAgentSettings) {
-            HorizontalDivider()
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.agent_settings_knowledge)) },
-                supportingContent = { Text(stringResource(R.string.agent_settings_knowledge_summary)) },
-                leadingContent = { Icon(Icons.Filled.Description, contentDescription = null) },
-                trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onKnowledge),
+        WorkspacePanel {
+            OutlinedTextField(
+                value = name,
+                onValueChange = onNameChanged,
+                label = { Text(stringResource(R.string.agent_name)) },
+                placeholder = { Text(stringResource(R.string.agent_name_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.messaging_entry)) },
-                leadingContent = { Icon(Icons.Filled.Message, contentDescription = null) },
-                trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onWechatReplies),
+            OutlinedTextField(
+                value = description,
+                onValueChange = onDescriptionChanged,
+                label = { Text(stringResource(R.string.agent_description)) },
+                placeholder = { Text(stringResource(R.string.agent_description_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3,
+                maxLines = 8
             )
-            HorizontalDivider()
         }
 
-        // Help text
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = stringResource(R.string.agent_about_sections),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
+        if (showAgentSettings) {
+            OutlinedCard(colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.agent_settings_knowledge)) },
+                    supportingContent = { Text(stringResource(R.string.agent_settings_knowledge_summary)) },
+                    leadingContent = { Icon(Icons.Filled.Description, contentDescription = null) },
+                    trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onKnowledge),
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.agent_prompt_sections),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.agent_section_rules),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.agent_section_soul),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.agent_section_profile),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.agent_section_edit),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                HorizontalDivider()
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.messaging_entry)) },
+                    leadingContent = { Icon(Icons.Filled.Message, contentDescription = null) },
+                    trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onWechatReplies),
                 )
             }
         }
+
+        Text(stringResource(R.string.agent_prompt_sections), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -278,25 +251,17 @@ private fun MarkdownEditTab(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        WorkspacePanel(title) {
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = false)
-                .heightIn(min = 300.dp),
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 8,
+            maxLines = 18,
             placeholder = { Text(stringResource(R.string.agent_markdown_hint)) },
-            textStyle = MaterialTheme.typography.bodyMedium
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
         )
     }
 }

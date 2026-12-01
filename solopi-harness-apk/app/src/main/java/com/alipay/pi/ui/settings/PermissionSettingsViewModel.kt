@@ -8,7 +8,11 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityManager
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
+import com.alipay.pi.R
+import com.alipay.pi.data.model.AdbEndpoint
+import com.alipay.pi.data.repository.SoloPiSettingsRepository
 import com.alipay.pi.service.accessibility.AccessibilityCoreService
 import com.alipay.pi.service.accessibility.ShellExecutor
 import com.alipay.pi.service.adb.AdbConnectionState
@@ -16,10 +20,12 @@ import com.alipay.pi.service.adb.AdbManager
 import com.alipay.pi.service.notification.NotificationListenerService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -28,11 +34,13 @@ import javax.inject.Inject
  */
 data class PermissionItem(
     val id: String,
-    val label: String,
-    val description: String,
+    val label: String = "",
+    val description: String = "",
     val status: PermissionStatus,
     val canToggle: Boolean = false,       // 是否可以在应用内直接切换
     val isOpenSystemPage: Boolean = true,  // 是否需要跳转系统设置页
+    @param:StringRes val labelRes: Int? = null,
+    @param:StringRes val descriptionRes: Int? = null,
 )
 
 enum class PermissionStatus {
@@ -50,7 +58,8 @@ data class PermissionSettingsState(
 
 @HiltViewModel
 class PermissionSettingsViewModel @Inject constructor(
-    @ApplicationContext private val appContext: Context
+    @ApplicationContext private val appContext: Context,
+    private val settings: SoloPiSettingsRepository,
 ) : ViewModel() {
 
     companion object {
@@ -116,41 +125,25 @@ class PermissionSettingsViewModel @Inject constructor(
         )
     }
 
-    /**
-     * 检测本地 ADB 连接状态（localhost:5555）
-     */
-    private fun checkAdbConnection(): PermissionItem {
-        val state = adbManager.connectionState.value
-        return when (state) {
-            is AdbConnectionState.Connected -> PermissionItem(
-                id = PERMISSION_ADB,
-                label = "本地 ADB 连接",
-                description = "ADB 已连接 localhost:5555，支持 tap/swipe/install 等操作",
-                status = PermissionStatus.GRANTED,
-                isOpenSystemPage = false,
-            )
-            is AdbConnectionState.Connecting -> PermissionItem(
-                id = PERMISSION_ADB,
-                label = "本地 ADB 连接",
-                description = "正在连接 localhost:5555…",
-                status = PermissionStatus.CHECKING,
-                isOpenSystemPage = false,
-            )
-            is AdbConnectionState.Error -> PermissionItem(
-                id = PERMISSION_ADB,
-                label = "本地 ADB 连接",
-                description = "ADB 连接失败: ${state.message}。请确认 adbd 已开启 5555 端口监听",
-                status = PermissionStatus.DENIED,
-                isOpenSystemPage = false,
-            )
-            is AdbConnectionState.Disconnected -> PermissionItem(
-                id = PERMISSION_ADB,
-                label = "本地 ADB 连接",
-                description = "ADB 未连接 localhost:5555，部分自动化操作将回退到 Shell 模式。请确认 adbd 已开启 5555 端口监听",
-                status = PermissionStatus.DENIED,
-                isOpenSystemPage = false,
-            )
+    private suspend fun checkAdbConnection(): PermissionItem {
+        val (status, description) = when {
+            adbManager.isLocalWirelessConnected -> PermissionStatus.GRANTED to R.string.setup_wireless_ready
+            adbManager.isLocalConnected -> PermissionStatus.GRANTED to R.string.setup_legacy_ready
+            adbManager.connectionState.value == AdbConnectionState.Connecting ->
+                PermissionStatus.CHECKING to R.string.setup_connecting
+            else -> PermissionStatus.DENIED to R.string.setup_adb_disconnected
         }
+        val endpoint = if (status == PermissionStatus.GRANTED) {
+            adbManager.connectedEndpoint()?.takeIf { it.isLoopback }
+        } else null
+        return PermissionItem(
+            id = PERMISSION_ADB,
+            description = endpoint?.let { "${it.host}:${it.port}" }.orEmpty(),
+            status = status,
+            isOpenSystemPage = false,
+            labelRes = R.string.setup_adb_title,
+            descriptionRes = description,
+        )
     }
 
     /**
@@ -304,19 +297,17 @@ class PermissionSettingsViewModel @Inject constructor(
         return NotificationListenerService.isNotificationListenerEnabled(appContext)
     }
 
-    /**
-     * 重新连接本地 ADB（用户手动触发）
-     */
-    suspend fun reconnectAdb(): Boolean {
-        return withContext(Dispatchers.IO) {
-            try {
-                Log.i(TAG, "Manual ADB reconnect triggered from permission settings")
-                adbManager.connect(AdbManager.DEFAULT_HOST, AdbManager.DEFAULT_PORT)
-                adbManager.isConnected
-            } catch (e: Exception) {
-                Log.e(TAG, "ADB reconnect failed", e)
-                false
-            }
+    suspend fun reconnectAdb(): Boolean = withContext(Dispatchers.IO) {
+        if (adbManager.isLocalWirelessConnected) return@withContext true
+        try {
+            val endpoint = AdbEndpoint.parse(settings.settingsFlow.first().adbServer)
+            adbManager.connect(endpoint.host, endpoint.port)
+            adbManager.connectedEndpoint() == endpoint
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "ADB reconnect failed", e)
+            false
         }
     }
 

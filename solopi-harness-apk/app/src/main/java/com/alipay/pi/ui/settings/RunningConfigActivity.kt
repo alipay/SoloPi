@@ -2,6 +2,11 @@ package com.alipay.pi.ui.settings
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
+import com.alipay.pi.ui.navigation.WorkspacePanel
+import androidx.compose.ui.res.stringResource
+import com.alipay.pi.R
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
@@ -24,7 +29,7 @@ class RunningConfigActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 RunningConfigScreen(
                     viewModel = viewModel,
                     onBack = { finish() }
@@ -44,14 +49,7 @@ fun RunningConfigScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("运行配置") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                }
-            )
+            WorkspaceTopBar(stringResource(R.string.solopi_settings_runtime), onBack = onBack)
         }
     ) { padding ->
         Column(
@@ -155,22 +153,7 @@ fun ConfigSection(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            content()
-        }
-    }
+    WorkspacePanel(title = title, content = content)
 }
 
 @Composable

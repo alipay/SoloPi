@@ -7,6 +7,8 @@ import com.alipay.pi.skill.SkillRegistry
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.requiring
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -81,8 +83,7 @@ class RunToolBatchSkill(private val skillRegistry: SkillRegistry) : Skill {
                             name = name,
                             arguments = arguments
                         )
-                        val result = skillRegistry.executeTool(subCall)
-                        "[$name] ${if (result.isError) "ERROR: " else ""}${result.content}"
+                        name to skillRegistry.executeTool(subCall)
                     }
                 }.awaitAll()
             }
@@ -90,13 +91,16 @@ class RunToolBatchSkill(private val skillRegistry: SkillRegistry) : Skill {
             val output = buildString {
                 appendLine("Batch execution completed (${results.size} tools):")
                 appendLine("---")
-                results.forEachIndexed { index, result ->
-                    appendLine("${index + 1}. $result")
+                results.forEachIndexed { index, (name, result) ->
+                    appendLine("${index + 1}. [$name] ${if (result.isError) "ERROR: " else ""}${result.content}")
                 }
             }
 
-            ToolResult(toolCallId = toolCall.id, content = output)
+            val result = ToolResult(toolCallId = toolCall.id, content = output)
+            val permission = results.firstNotNullOfOrNull { it.second.requiredPermission }
+            if (permission == null) result else result.requiring(permission)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             ToolResult(toolCallId = toolCall.id, content = "Batch execution failed: ${e.message}", isError = true)
         }
     }

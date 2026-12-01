@@ -196,6 +196,8 @@ python3 -m unittest discover -s solopi-skill/scripts/harness/tests -v
 - [经典 Android 使用与功能说明](solopi-app/README.md)
 - [Desktop 使用说明](solopi-desktop/README.md)
 - [Skill 与 Harness](solopi-skill/SKILL.md)
+- [Android CLI 命令与设备诊断](solopi-skill/references/cli-reference.md)
+- [Desktop CLI Skill](solopi-desktop/skills/solopi-desktop-cli/SKILL.md)
 - [内置工作流](solopi-skill/references/workflows.md)
 - [验证计划与结果判定](solopi-skill/references/verification-engine.md)
 - [托管执行与设备池](solopi-skill/references/managed-execution.md)

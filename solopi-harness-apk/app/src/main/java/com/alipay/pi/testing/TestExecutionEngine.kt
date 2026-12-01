@@ -25,6 +25,7 @@ import com.alipay.pi.data.repository.TestRepository
 import com.alipay.pi.a2a.A2ARegistry
 import com.alipay.pi.a2a.A2ARole
 import com.alipay.pi.skill.SkillRegistry
+import com.alipay.pi.skill.ReplayPermissionRequirement
 import com.alipay.pi.skill.ToolCall
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -909,6 +910,7 @@ class TestExecutionEngine @Inject constructor(
 
         val toolFailure = toolFailureMessage(toolResult)
         if (toolFailure != null) {
+            toolResult.requiredPermission?.let { kotlin.coroutines.coroutineContext[ReplayPermissionRequirement]?.record(it) }
             val evidence = captureStepEvidence(toolCall.id, step.id, screenshotDir)
             return TestStepResult(
                 stepId = step.id,

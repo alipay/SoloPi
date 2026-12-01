@@ -3,30 +3,32 @@ package com.alipay.pi.ui.settings
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alipay.pi.data.model.AgentConfig
 import com.alipay.pi.R
@@ -41,17 +43,18 @@ class AgentConfigActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 AgentConfigScreen(
                     viewModel = viewModel,
                     onBack = { finish() },
                     onAddAgent = {
                         startActivity(Intent(this, AgentConfigEditActivity::class.java))
                     },
-                    onEditAgent = { agent ->
+                    onEditAgent = { agent, section ->
                         startActivity(
                             Intent(this, AgentConfigEditActivity::class.java).apply {
                                 putExtra(AgentConfigEditActivity.EXTRA_AGENT_ID, agent.id)
+                                putExtra(AgentConfigEditActivity.EXTRA_SECTION, section.name)
                             }
                         )
                     }
@@ -63,102 +66,86 @@ class AgentConfigActivity : AppCompatActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AgentConfigScreen(
+private fun AgentConfigScreen(
     viewModel: AgentConfigViewModel,
     onBack: () -> Unit,
     onAddAgent: () -> Unit,
-    onEditAgent: (AgentConfig) -> Unit
+    onEditAgent: (AgentConfig, AgentEditorSection) -> Unit
 ) {
     val agents by viewModel.agents.collectAsState()
     val activeAgentId by viewModel.activeAgentId.collectAsState()
     val orphanRules by viewModel.orphanRules.collectAsState()
     val operationError by viewModel.operationError.collectAsState()
+    val context = LocalContext.current
     var assigning by remember { mutableStateOf<WechatReplyRule?>(null) }
     var deletingOrphan by remember { mutableStateOf<WechatReplyRule?>(null) }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_agent_config)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddAgent) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.agent_add_title))
-            }
+            WorkspaceTopBar(stringResource(R.string.settings_agent_config), onBack = onBack)
         }
     ) { padding ->
-        if (agents.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.agent_list_empty), style = MaterialTheme.typography.bodyLarge)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Button(onClick = onAddAgent, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.agent_add_title))
+                }
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Entry to the A2A specialist config (per独立配置模型与身份).
+            orphanRules?.takeIf { it.isNotEmpty() }?.let { orphans ->
                 item {
-                    val ctx = androidx.compose.ui.platform.LocalContext.current
-                    Card(onClick = {
-                        ctx.startActivity(android.content.Intent(ctx, A2AAgentConfigActivity::class.java))
-                    }, modifier = Modifier.fillMaxWidth(),
-                        colors = androidx.compose.material3.CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        )) {
-                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.SmartToy, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.agent_a2a_title), style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer)
-                                Text(stringResource(R.string.agent_a2a_description),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer)
-                            }
+                    Text(stringResource(R.string.agent_orphan_rules_title), style = MaterialTheme.typography.titleSmall)
+                }
+                items(orphans, key = { "orphan-${it.id}" }) { rule ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(rule.displayName, style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.agent_orphan_rule_detail), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { assigning = rule }) {
+                            Icon(Icons.Filled.Link, stringResource(R.string.agent_orphan_reassign))
+                        }
+                        IconButton(onClick = { deletingOrphan = rule }) {
+                            Icon(Icons.Filled.Delete, stringResource(R.string.agent_orphan_delete))
                         }
                     }
+                    HorizontalDivider()
                 }
-                orphanRules?.takeIf { it.isNotEmpty() }?.let { orphans ->
-                    item {
-                        Text(stringResource(R.string.agent_orphan_rules_title), style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(top = 12.dp))
-                    }
-                    items(orphans, key = { "orphan-${it.id}" }) { rule ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(rule.displayName, style = MaterialTheme.typography.bodyLarge)
-                                Text(stringResource(R.string.agent_orphan_rule_detail), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            IconButton(onClick = { assigning = rule }) {
-                                Icon(Icons.Filled.Link, stringResource(R.string.agent_orphan_reassign))
-                            }
-                            IconButton(onClick = { deletingOrphan = rule }) {
-                                Icon(Icons.Filled.Delete, stringResource(R.string.agent_orphan_delete))
-                            }
+            }
+            if (agents.isEmpty()) item {
+                Text(stringResource(R.string.agent_list_empty), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            items(agents, key = { it.id }) { agent ->
+                AgentConfigItem(
+                    agent = agent,
+                    isActive = agent.id == activeAgentId,
+                    onSetActive = { viewModel.setActiveAgent(agent.id) },
+                    onEdit = { section -> onEditAgent(agent, section) },
+                    onDelete = { viewModel.deleteAgent(agent) }
+                )
+            }
+            item {
+                OutlinedCard(
+                    onClick = { context.startActivity(Intent(context, A2AAgentConfigActivity::class.java)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.agent_a2a_title), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.agent_a2a_description), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        HorizontalDivider()
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null)
                     }
-                }
-                items(agents, key = { it.id }) { agent ->
-                    AgentConfigItem(
-                        agent = agent,
-                        isActive = agent.id == activeAgentId,
-                        onSetActive = { viewModel.setActiveAgent(agent.id) },
-                        onEdit = { onEditAgent(agent) },
-                        onDelete = { viewModel.deleteAgent(agent) }
-                    )
                 }
             }
         }
@@ -199,103 +186,80 @@ fun AgentConfigScreen(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AgentConfigItem(
+private fun AgentConfigItem(
     agent: AgentConfig,
     isActive: Boolean,
     onSetActive: () -> Unit,
-    onEdit: () -> Unit,
+    onEdit: (AgentEditorSection) -> Unit,
     onDelete: () -> Unit
 ) {
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
 
-    Card(
+    val colors = MaterialTheme.colorScheme
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isActive)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surface
-        )
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, if (isActive) colors.primary else colors.outlineVariant),
     ) {
-        Row(
-            modifier = Modifier
-                .combinedClickable(onClick = onSetActive, onLongClick = onEdit)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.SmartToy,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = if (isActive) MaterialTheme.colorScheme.primary
-                               else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = agent.name,
-                        style = MaterialTheme.typography.titleMedium
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(shape = MaterialTheme.shapes.small, color = if (isActive) colors.primaryContainer else colors.surfaceContainerLow) {
+                    Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.SmartToy, contentDescription = null, Modifier.size(20.dp),
+                            tint = if (isActive) colors.primary else colors.onSurfaceVariant)
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(agent.name, style = MaterialTheme.typography.titleMedium)
                     if (isActive) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(stringResource(R.string.model_profile_active), style = MaterialTheme.typography.labelSmall) },
-                            colors = AssistChipDefaults.assistChipColors(
-                                containerColor = Color(0xFF4CAF50).copy(alpha = 0.15f),
-                                labelColor = Color(0xFF2E7D32)
-                            ),
-                            modifier = Modifier.height(24.dp)
-                        )
+                        Text(stringResource(R.string.model_profile_active), style = MaterialTheme.typography.labelMedium,
+                            color = colors.primary)
                     }
                 }
-                if (agent.description.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = agent.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                // Preview of MD sections
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    if (agent.agentsMd.isNotBlank()) {
-                        SuggestionChip(
-                            onClick = {},
-                            label = { Text("AGENTS", style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.height(24.dp)
-                        )
+                Box {
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Filled.MoreVert, stringResource(R.string.agent_more_actions, agent.name))
                     }
-                    if (agent.soulMd.isNotBlank()) {
-                        SuggestionChip(
-                            onClick = {},
-                            label = { Text("SOUL", style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.height(24.dp)
-                        )
-                    }
-                    if (agent.profileMd.isNotBlank()) {
-                        SuggestionChip(
-                            onClick = {},
-                            label = { Text("PROFILE", style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.height(24.dp)
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.agent_delete_title), color = colors.error) },
+                            onClick = { showMenu = false; showDeleteDialog = true },
                         )
                     }
                 }
             }
-
-            IconButton(onClick = onEdit) {
-                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.skill_edit))
+            if (agent.description.isNotBlank()) {
+                Text(agent.description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
-            IconButton(onClick = { showDeleteDialog = true }) {
-                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.common_delete))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (section in AgentEditorSection.files) {
+                    OutlinedButton(
+                        onClick = { onEdit(section) },
+                        shape = MaterialTheme.shapes.small,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                    ) {
+                        Text(section.fileName, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                    }
+                }
+            }
+            HorizontalDivider(color = colors.outlineVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onEdit(AgentEditorSection.BASICS) }) {
+                    Text(stringResource(R.string.agent_edit_title))
+                }
+                if (!isActive) {
+                    TextButton(onClick = onSetActive) { Text(stringResource(R.string.agent_make_active)) }
+                }
             }
         }
     }

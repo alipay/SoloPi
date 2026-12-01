@@ -1,6 +1,9 @@
 package com.alipay.pi.data.model
 
 data class AdbEndpoint(val host: String, val port: Int) {
+    internal val isLoopback: Boolean
+        get() = host == "localhost" || host == "127.0.0.1" || host == "::1"
+
     companion object {
         private const val DEFAULT_PORT = 5555
 

@@ -2,8 +2,8 @@ package com.alipay.pi.ui.scanner
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.material3.MaterialTheme
 import com.alipay.pi.R
 import com.alipay.pi.testing.ScanSessionGate
 import com.alipay.pi.testing.ScanWorkflowCoordinator
@@ -25,7 +25,7 @@ class ProtocolScanActivity : AppCompatActivity() {
         if (id == null || token < 0L || !workflow.attach(id, token, this)) { finish(); return }
         sessionId = id; generation = token; attached = true
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 ScannerCaptureScreen(
                     title = getString(R.string.scanner_title),
                     onBack = ::finish,

@@ -12,6 +12,7 @@ import com.alipay.pi.service.adb.AdbResult
 import com.alipay.pi.testing.SoloPiRetentionCleaner
 import com.alipay.pi.testing.NetworkRestrictionController
 import com.alipay.pi.notificationdaily.DailySummaryScheduler
+import com.alipay.pi.ui.setup.PermissionSetupNavigator
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class QwenPawApplication : Application() {
     @Inject lateinit var retentionCleaner: SoloPiRetentionCleaner
     @Inject lateinit var networkRestrictionController: NetworkRestrictionController
     @Inject lateinit var dailySummaryScheduler: DailySummaryScheduler
+    @Inject lateinit var permissionSetupNavigator: PermissionSetupNavigator
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     // Constructed only to trigger its init{} which registers the 5 A2A specialists into
     // A2ARegistry. Held to prevent garbage collection; the fields above already keep Hilt
@@ -52,6 +54,7 @@ class QwenPawApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLanguage.initialize(this)
+        registerActivityLifecycleCallbacks(permissionSetupNavigator)
         // Build the registrar eagerly so A2A specialists are registered at startup (its init{}
         // does the registration). Referencing it avoids lazy-deferral until first sendTask.
         @Suppress("UNUSED_EXPRESSION")

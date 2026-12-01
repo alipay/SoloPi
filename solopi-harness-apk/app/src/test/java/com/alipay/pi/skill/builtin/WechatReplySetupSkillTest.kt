@@ -8,16 +8,35 @@ import com.alipay.pi.wechat.SecondaryRuleConflictException
 import com.alipay.pi.wechat.SecondaryRuleAmbiguousException
 import com.alipay.pi.wechat.SecondaryWechatDiagnosticState
 import com.alipay.pi.service.notification.SecondaryWechatNotificationDiagnostic
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.skill.ToolCall
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WechatReplySetupSkillTest {
+    @Test fun promptsOnlyWhenNotificationAccessWasNotGranted() = runBlocking {
+        fun listenerSkill(granted: Boolean) = WechatReplySetupSkill(
+            { false }, { emptyList() }, { WechatNotificationCompatibility.NO_NOTIFICATION },
+            { emptyList() }, { true }, { }, { _, _, _ -> error("unexpected") },
+            listenerAccessGranted = { granted },
+        )
+        val call = ToolCall("permission", "list_wechat_reply_candidates", JsonObject())
+        val disconnected = listenerSkill(true).execute(call)
+        val denied = listenerSkill(false).execute(call)
+        assertNull(disconnected.requiredPermission)
+        assertEquals(CapabilityPermission.NOTIFICATION_ACCESS, denied.requiredPermission)
+        val data = JsonParser.parseString(denied.content).asJsonObject
+        assertEquals("LISTENER_DISCONNECTED", data["code"].asString)
+        assertEquals("notification_access", data["required_permission"].asString)
+        assertFalse(data["retryable"].asBoolean)
+    }
+
     @Test fun secondaryDiagnosticSummaryExposesOnlyFixedFields() {
         assertEquals("NOT_OBSERVED", secondaryDiagnosticSummary(SecondaryWechatDiagnosticState.NotObserved).get("state").asString)
         assertEquals("UNAVAILABLE", secondaryDiagnosticSummary(SecondaryWechatDiagnosticState.Unavailable).get("state").asString)

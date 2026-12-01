@@ -5,12 +5,15 @@ import com.alipay.pi.skill.Skill
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.ReplayPermissionRequirement
+import com.alipay.pi.skill.requiring
 import com.alipay.pi.workflow.SoloPiWorkflowRouter
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.withContext
 
 @Singleton
 class SoloPiWorkflowSkill @Inject constructor(
@@ -64,12 +67,16 @@ class SoloPiWorkflowSkill @Inject constructor(
         }
         val uri = toolCall.arguments.get("uri")?.takeIf { it.isJsonPrimitive }?.asString
             ?: return ToolResult(toolCall.id, "Workflow URI is required", isError = true)
-        val result = if (protectedCaller) router.executeProtected(uri) else router.execute(uri)
-        return ToolResult(
+        val requirement = ReplayPermissionRequirement()
+        val result = withContext(requirement) {
+            if (protectedCaller) router.executeProtected(uri) else router.execute(uri)
+        }
+        val toolResult = ToolResult(
             toolCallId = toolCall.id,
             content = result.toJson(gson),
             isError = !result.success
         )
+        return (result.requiredPermission ?: requirement.permission)?.let(toolResult::requiring) ?: toolResult
     }
 
     private fun compatibilityStatus(): JsonObject = JsonObject().apply {

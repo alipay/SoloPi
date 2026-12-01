@@ -5450,6 +5450,18 @@ def command_query(args: argparse.Namespace, adb: AdbClient, query_type: str) -> 
         return result, 0 if result.get("success", True) else 2
 
 
+def command_device_diagnostic(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
+    if args.package != android_harness.PACKAGE:
+        raise CliError("此命令需要 SoloPiHarness（com.alipay.pi）", 3,
+                       errorCode="unsupported_control_package")
+    adb.connect()
+    transport = android_harness.AndroidHarness(adb, args.request_timeout)
+    transport.require_identity(args.request_timeout)
+    if args.command == "device-tools":
+        return transport.device_tools(args.filter), 0
+    return transport.device_diagnostic(args.command), 0
+
+
 def command_app_status(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], int]:
     with session_from_args(args, adb) as session:
         result = session.resolver_get("status", {"type": "status"})
@@ -10863,6 +10875,11 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("capabilities", help="输出机器可读的能力契约")
     subparsers.add_parser("cases", help="列出 SoloPi 已录制用例")
     subparsers.add_parser("apps", help="列出 SoloPi 可选目标应用")
+    tool_parser = subparsers.add_parser("device-tools", help="发现 SoloPiHarness 设备侧工具及参数定义")
+    tool_parser.add_argument("--filter", help="按工具名称过滤")
+    subparsers.add_parser("permission-status", help="读取 SoloPiHarness 权限和本机 ADB 状态")
+    subparsers.add_parser("compatibility-status", help="读取 SoloPiHarness 兼容能力和动态代码策略")
+    subparsers.add_parser("network-restriction-status", help="读取设备级限时断网和恢复状态")
     subparsers.add_parser("app-info", help="查询 SoloPi、设备、协议和许可证信息")
     subparsers.add_parser("actions", help="列出枚举动作和动态 Provider 动作")
     subparsers.add_parser("status", help="查询最近一次回放状态和结果摘要")
@@ -11831,6 +11848,8 @@ def dispatch(args: argparse.Namespace, adb: AdbClient) -> tuple[Dict[str, Any], 
         return command_adb_connect(args, adb)
     if args.command in {"capabilities", "cases", "apps", "status"}:
         return command_query(args, adb, args.command)
+    if args.command == "device-tools" or args.command in android_harness.DEVICE_DIAGNOSTICS:
+        return command_device_diagnostic(args, adb)
     if args.command == "app-info":
         return command_query(args, adb, "info")
     if args.command == "actions":

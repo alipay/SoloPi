@@ -2706,7 +2706,10 @@ Complete
         parser = solopi_ai.build_parser()
         command_action = next(action for action in parser._actions if action.dest == "command")
 
-        self.assertEqual(110, len(command_action.choices))
+        self.assertEqual(114, len(command_action.choices))
+        self.assertTrue({
+            "device-tools", "permission-status", "compatibility-status", "network-restriction-status",
+        }.issubset(command_action.choices))
         self.assertIn("native-doctor", command_action.choices)
         self.assertIn("control-port-set", command_action.choices)
         self.assertTrue(

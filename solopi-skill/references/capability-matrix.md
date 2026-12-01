@@ -1,6 +1,6 @@
 # SoloPi 能力矩阵
 
-本矩阵按当前 Skill 自带 CLI 的 100 个顶层命令整理能力入口，不代表真机验证结论。只有在目标设备上完成相应命令、状态机终态和证据核验后，才能把该项标记为本次任务已验证。
+本矩阵按当前 Skill 自带 CLI 的各类命令整理能力入口，不代表真机验证结论。只有在目标设备上完成相应命令、状态机终态和证据核验后，才能把该项标记为本次任务已验证。
 
 ## 状态说明
 
@@ -19,6 +19,8 @@
 | 1. 设备与动作 | 设备、安装、权限和协议诊断 | 直接 CLI | `doctor`、`capabilities`；新版电脑端仅要求内部 ADB 与辅助功能；电池优化白名单为建议，浮窗按交互功能检查。旧版 APK 保留原门禁并提示升级；只诊断、不静默授权。 |
 | 1. 设备与动作 | SoloPi 内部 ADB 连接初始化与终态核验 | 直接 CLI + 用户确认 | `adb-connect` 只在内部 `adb` 为唯一缺口时发起应用既有连接流程，按 `requestId` 轮询并重新核对 `doctor`；RSA 弹窗仍由用户确认，不执行 `adb tcpip 5555`。 |
 | 1. 设备与动作 | 应用、版本、运行状态、页面树 | 直接 CLI | `apps`、`app-info`、`app-status`、`inspect`；查询结果不是业务验证。 |
+| 1. 设备与动作 | SoloPiHarness 工具目录与权限状态 | 直接 CLI | `device-tools` 查看设备发布的参数定义，`permission-status` 诊断当前权限及本机 ADB。 |
+| 1. 设备与动作 | 设备级断网与恢复状态 | 直接 CLI | `network-restriction-status` 只读查询当前状态；断网和恢复由 App 管理。 |
 | 1. 设备与动作 | 66 个安卓枚举与 6 个内置动态 ActionProvider 动作契约 | 直接 CLI | `actions` 返回当前源码的离线编写契约，不访问设备；6 个动作由三个 Android `ActionProvider` 实现发布，插件、权限和真机可执行性仍需另证。它们不是 AI 控制层的 `DecisionProvider`。 |
 | 1. 设备与动作 | 52 个可编写普通回放动作 | 用例间接 | 55 个枚举在步骤结构上可出现，但 `EXECUTE_SHELL`、`HANDLE_PERMISSION_ALERT`、`HIDE_INPUT_METHOD` 只允许查看且不得校验、导入或回放；高风险动作需逐阶段确认。 |
 | 1. 设备与动作 | 插件新增的入口和 Provider 动作动态枚举 | 暂不可安全自动化 | App 会运行时扫描插件类；当前 `capabilities`、`plugin-list` 和 `actions` 没有发布这些动态入口或参数契约，不得把内置清单冒充设备发现。 |
@@ -44,7 +46,7 @@
 | 5. 结果与证据 | AI 验证统一三态报告 | 直接 CLI | `verify-run --artifacts` 的 Result Judge 是唯一最终裁决主体；Oracle 只是 checkpoint 的确定性预期规则/字段。`not_tested` 表示未到达、缺证据或不可归因等，不能笼统称 Oracle 失败；Agent `done` 不能直接判定通过。 |
 | 5. 结果与证据 | 同一次运行证据链与可比结果摘要 | 直接 CLI | 结论沿 `plan -> task/shard/attempt -> session/observation/step -> receipt/settled observation/timeline -> checkpoint/cleanup -> Result Judge -> report/digest` 反查。`outcomeFingerprint` 只比较规范化裁决摘要，不证明证据来自同一次运行，也不能拼接其他 attempt 或性能会话。 |
 | 5. 结果与证据 | 多设备汇总、稳定 CI 退出码和持久 evidence digest | 直接 CLI | `managed-report` 与受 Bearer 鉴权的 `managed-serve`；服务重启后任务/事件/attempt 仍可查询，owner secret 不落报告。 |
-| 5. 结果与证据 | 独立截图与日志 | 直接 CLI | `screenshot`、`logs`；可能覆盖同名文件并包含敏感数据。 |
+| 5. 结果与证据 | 独立截图、日志和屏幕文字识别 | 直接 CLI | `screenshot`、`logs` 可能覆盖同名文件。`ocr-screen` 在 macOS 本机识别，输出只供观察。这些结果可能包含敏感数据。 |
 | 5. 结果与证据 | 回放历史列表、受限详情与精确删除 | 直接 CLI | `replay-history-list/get/delete`；详情中的大文件和日志仅返回有界内容，删除不可逆且必须等待匹配回执。 |
 | 5. 结果与证据 | App 历史结果的完整目录导出 | 需用户交互 | App 可导出完整截图、日志、步骤、设备和动作文件；当前 CLI 没有按不透明 `id` 拉取整个目录的安全入口，不得用 `run --artifacts` 冒充。 |
 | 6. 性能 | 指标发现和即时值 | 直接 CLI | `perf-list`、`perf-current`；可发现不等于设备已满足权限或指标已验证。 |
@@ -69,6 +71,7 @@
 | 9. 插件 | 远程 URL 安装、自动下载与无重启生效 | 暂不可安全自动化 | CLI 只接受用户指定的本地 ZIP，不接受 URL；安装或移除后不伪造已无重启加载。 |
 | 10. 设置与元信息 | 17 个类型化设置的列表、读取、修改 | 直接 CLI | `config-list`、`config-get`、`config-set`；只允许已发布键、类型和范围，写后只读确认。 |
 | 10. 设置与元信息 | 版本、设备、协议和许可证标识 | 直接 CLI | `app-info` 仅查询元信息；完整 `NOTICE.html` 和帮助链接仍在 App 查看。 |
+| 10. 设置与元信息 | 经典插件兼容状态 | 直接 CLI | `compatibility-status` 查询 SoloPiHarness 内置替代能力及动态代码策略。 |
 | 10. 设置与元信息 | 加密密钥和数据根目录切换 | 需用户交互 | `writable=false`；数据根目录设置不等于自动迁移，必须在 App 界面核对。 |
 | 10. 设置与元信息 | 全局参数等敏感配置 | 需用户交互 | 当前值脱敏且 `writable=false`；只允许在 App 界面查看和修改。 |
 | 10. 设置与元信息 | 性能/录屏上传地址、远程插件源和内部 ADB 地址 | 需用户交互 | 四项固定 `writable=false`；它们会外发数据、加载动态代码或改变连接目标，只能在 App 中配置。新安装默认使用仓库 ABI 兼容清单，用户可在 App 中清空或替换。 |

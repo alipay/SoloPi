@@ -1,0 +1,11 @@
+<resources>
+    <color name="workspace_primary">#B7CAFF</color>
+    <color name="workspace_on_primary">#13295D</color>
+    <color name="workspace_surface">#171D2A</color>
+    <color name="workspace_on_surface">#E2E7F2</color>
+    <color name="workspace_surface_low">#1B2230</color>
+    <color name="workspace_on_surface_variant">#B9C3D6</color>
+    <color name="workspace_outline">#8B96AC</color>
+    <color name="workspace_outline_variant">#374359</color>
+    <bool name="workspace_light_system_bars">false</bool>
+</resources>

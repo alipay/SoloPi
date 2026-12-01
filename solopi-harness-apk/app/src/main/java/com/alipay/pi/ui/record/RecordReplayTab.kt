@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.Button
@@ -49,13 +48,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +86,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.alipay.pi.data.model.TestStep
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import com.alipay.pi.testing.DirectRecordingState
 import com.alipay.pi.testing.DirectRecordingNotification
 import com.alipay.pi.testing.ReplayNotification
@@ -179,17 +179,9 @@ fun RecordReplayTab(
     Scaffold(
         modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()).imePadding(),
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    onOpenDrawer?.let { open ->
-                        IconButton(onClick = open) {
-                            Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_open_drawer))
-                        }
-                    }
-                },
-                title = {
-                    Text(stringResource(R.string.record_title))
-                },
+            WorkspaceTopBar(
+                title = stringResource(R.string.record_title),
+                onOpenDrawer = onOpenDrawer,
                 actions = {
                     if (runningCaseId != null || runningRunId != null) {
                         IconButton(onClick = viewModel::cancelReplay) {
@@ -262,17 +254,17 @@ fun RecordReplayTab(
                             modifier = Modifier.fillMaxWidth().heightIn(max = formMaxHeight)
                         )
                     }
-                    PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                         tabTitles.forEachIndexed { index, title ->
-                            Tab(
+                            SegmentedButton(
                                 selected = selectedTabIndex == index,
+                                shape = SegmentedButtonDefaults.itemShape(index, tabTitles.size),
                                 onClick = {
                                     focusManager.clearFocus()
                                     keyboard?.hide()
                                     selectedTabIndex = index
                                 },
-                                text = { Text(title) }
-                            )
+                            ) { Text(title) }
                         }
                     }
                     Box(Modifier.weight(1f)) {

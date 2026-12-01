@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.applyWorkspaceInsets
 import com.alipay.pi.databinding.ActivityMcpServerListBinding
 import com.alipay.pi.mcp.McpManager
 import com.alipay.pi.mcp.McpServerConfig
@@ -34,6 +35,7 @@ class McpServerListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMcpServerListBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applyWorkspaceInsets()
 
         binding.toolbarMcpServer.setNavigationOnClickListener { finish() }
 

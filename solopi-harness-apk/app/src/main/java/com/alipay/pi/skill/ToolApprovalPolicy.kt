@@ -1,6 +1,7 @@
 package com.alipay.pi.skill
 
 import com.alipay.pi.skill.builtin.SecondaryDisplayTools
+import com.alipay.pi.skill.builtin.PermissionSetupSkill
 
 /** Deterministic execution gate driven by RunningConfig.approvalLevel. */
 object ToolApprovalPolicy {
@@ -20,6 +21,7 @@ object ToolApprovalPolicy {
     )
 
     private val readOnlyTools = setOf(
+        PermissionSetupSkill.STATUS,
         com.alipay.pi.skill.builtin.SecondaryTakeoverSkill.NAME, // Requests user action; never moves a task without it.
         "get_current_time", "get_device_info", "read_clipboard", "memory_search",
         "list_agents", "list_configured_agents", "list_wechat_reply_candidates", "list_wechat_reply_rules", "list_python_packages", "check_accessibility_status",

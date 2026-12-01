@@ -3,6 +3,10 @@ package com.alipay.pi.ui.settings
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
+import androidx.compose.ui.res.stringResource
+import com.alipay.pi.R
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +72,7 @@ class A2AEndpointActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val viewModel: A2AEndpointViewModel by viewModels()
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 A2AEndpointScreen(viewModel = viewModel, onBack = { finish() })
             }
         }
@@ -96,14 +100,7 @@ private fun A2AEndpointScreen(viewModel: A2AEndpointViewModel, onBack: () -> Uni
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("远程 Agent 管理") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                }
-            )
+            WorkspaceTopBar(stringResource(R.string.solopi_settings_a2a), onBack = onBack)
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
@@ -233,23 +230,17 @@ private fun EndpointCard(
                     tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.size(8.dp))
-                Text(
-                    endpoint.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-                AssistChip(
-                    onClick = {},
-                    label = { Text(endpoint.role, style = MaterialTheme.typography.labelSmall) }
-                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(endpoint.name, style = MaterialTheme.typography.titleMedium)
+                    Text(endpoint.role, style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Spacer(Modifier.height(4.dp))
             Text(
                 endpoint.url,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             if (endpoint.agentId.isNotBlank()) {
                 Text(

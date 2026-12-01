@@ -9,11 +9,14 @@ import com.alipay.pi.data.model.ScreenRecordingConfig
 import com.alipay.pi.data.model.ScreenRecordingSession
 import com.alipay.pi.data.model.ScreenRecordingStatus
 import com.alipay.pi.data.repository.ScreenRecordingRepository
+import com.alipay.pi.service.accessibility.AccessibilityCoreService
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.testing.ScreenRecordingAnalyzer
 import com.alipay.pi.testing.ScreenRecordingConsentCoordinator
 import com.alipay.pi.testing.ScreenRecordingService
 import com.alipay.pi.testing.ScreenRecordingUploader
 import com.alipay.pi.ui.UiMessage
+import com.alipay.pi.ui.setup.PermissionSetupNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +35,7 @@ class ScreenRecordingViewModel @Inject constructor(
     private val uploader: ScreenRecordingUploader,
     private val application: Application,
     private val consent: ScreenRecordingConsentCoordinator,
-    private val adb: com.alipay.pi.service.adb.AdbManager
+    private val permissionSetup: PermissionSetupNavigator,
 ) : ViewModel() {
     data class State(
         val config: ScreenRecordingConfig,
@@ -96,26 +99,30 @@ class ScreenRecordingViewModel @Inject constructor(
         if (snapshot.active != null || snapshot.isBusy) return
         viewModelScope.launch {
             runOperation {
-                if (coldStartTarget != null) {
-                    check(adb.isLocalConnected && coldStartTarget != application.packageName &&
-                        application.packageManager.getLaunchIntentForPackage(coldStartTarget) != null) {
-                        application.getString(R.string.perf_cold_start_unavailable)
-                    }
-                    check(android.provider.Settings.canDrawOverlays(application)) {
-                        application.getString(R.string.perf_overlay_permission_required)
-                    }
-                }
-                if (manualTarget != null) {
-                    check(adb.isLocalConnected && com.alipay.pi.service.accessibility.AccessibilityCoreService.isRunning() &&
-                        android.provider.Settings.canDrawOverlays(application) && manualTarget != application.packageName &&
-                        application.packageManager.getLaunchIntentForPackage(manualTarget) != null) {
-                        application.getString(R.string.screen_record_manual_unavailable)
-                    }
-                }
                 val config = snapshot.config.copy(
                     manualResponseTarget = manualTarget,
                     coldStartTarget = coldStartTarget
                 ).let { if (coldStartTarget == null) it else it.copy(maxDurationSeconds = 20) }.validated()
+                val target = coldStartTarget ?: manualTarget
+                if (target != null) {
+                    val unavailable = if (coldStartTarget != null) R.string.perf_cold_start_unavailable
+                        else R.string.screen_record_manual_unavailable
+                    check(target != application.packageName &&
+                        application.packageManager.getLaunchIntentForPackage(target) != null) {
+                        application.getString(unavailable)
+                    }
+                    val required = listOf(CapabilityPermission.LOCAL_ADB, CapabilityPermission.OVERLAY) +
+                        if (manualTarget == null) emptyList() else listOf(CapabilityPermission.ACCESSIBILITY)
+                    val missing = required.firstOrNull(permissionSetup::needsPermission)
+                    if (missing != null) {
+                        mutableState.update { it.copy(error = UiMessage.Plain(permissionSetup.blockedMessage(missing))) }
+                        permissionSetup.openMissing(missing)
+                        return@runOperation
+                    }
+                    check(manualTarget == null || AccessibilityCoreService.isRunning()) {
+                        application.getString(unavailable)
+                    }
+                }
                 val session = repository.reserve(config)
                 try {
                     consent.launch(application, session.id, config)

@@ -136,8 +136,18 @@ class PerformancePageFlowInstrumentedTest {
                 assertEquals("1", wifiBefore)
                 app.soloPiSettingsRepository.updateSetting { it.copy(adbServer = "localhost:1") }
                 withTimeout(5_000) { do { app.adbManager.disconnect(); delay(100) } while (app.adbManager.isLocalConnected) }
+                val networkBefore = controller.state.value
                 click(app.getString(R.string.perf_network_start))
-                withTimeout(15_000) { while (controller.state.value.stopReason != "start_failed") delay(100) }
+                withTimeout(15_000) {
+                    while (true) {
+                        val root = automation.rootInActiveWindow
+                        val guide = try { find(root) { it.text?.toString() == app.getString(R.string.setup_device_title) } }
+                            finally { root?.recycle() }
+                        if (guide != null) { guide.recycle(); break }
+                        delay(100)
+                    }
+                }
+                assertEquals(networkBefore, controller.state.value)
                 assertFalse(controller.state.value.active || controller.state.value.restorePending)
                 assertEquals(wifiBefore, wifiState())
                 withTimeout(10_000) { while (model.state.value.networkBusy || model.state.value.networkMessage == null) delay(100) }

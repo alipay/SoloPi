@@ -2,6 +2,8 @@ package com.alipay.pi.ui.settings
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.horizontalScroll
@@ -44,7 +46,7 @@ class MemoryManagementActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 MemoryManagementScreen(
                     viewModel = viewModel,
                     onBack = { finish() }
@@ -98,13 +100,9 @@ fun MemoryManagementScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_memory_management)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                },
+            WorkspaceTopBar(
+                title = stringResource(R.string.settings_memory_management),
+                onBack = onBack,
                 actions = {
                     IconButton(onClick = { showDeleteAllConfirm = true }) {
                         Icon(Icons.Filled.DeleteSweep, contentDescription = stringResource(R.string.memory_clear_all))
@@ -386,29 +384,8 @@ private fun MemoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = memory.topic,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    AssistChip(
-                        onClick = {},
-                        label = { Text(typeLabel, style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.height(24.dp)
-                    )
-                    AssistChip(
-                        onClick = {},
-                        label = { Text(scopeLabel, style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.height(24.dp)
-                    )
-                }
+                Text(memory.topic, modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 // Action buttons
                 Row {
                     IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
@@ -430,6 +407,8 @@ private fun MemoryCard(
                 }
             }
 
+            Text("$typeLabel · $scopeLabel", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(6.dp))
 
             // Content

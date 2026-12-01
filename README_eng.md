@@ -158,6 +158,8 @@ An existing SoloPi installation with a different signature cannot be overwritten
 - [Android usage and features](solopi-app/README_eng.md)
 - [Desktop workbench](solopi-desktop/README.md)
 - [Skill and Harness](solopi-skill/SKILL.md)
+- [Android CLI commands and device diagnostics](solopi-skill/references/cli-reference.md)
+- [Desktop CLI Skill](solopi-desktop/skills/solopi-desktop-cli/SKILL.md)
 - [Built-in workflows](solopi-skill/references/workflows.md)
 - [Verification plans and result adjudication](solopi-skill/references/verification-engine.md)
 - [Managed execution and device pools](solopi-skill/references/managed-execution.md)

@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -103,7 +105,7 @@ class ImageTemplateEditorActivity : AppCompatActivity() {
         ).coerceIn(0.5, 1.0)
 
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 var saving by remember { mutableStateOf(false) }
                 ImageTemplateEditorScreen(
                     bitmap = bitmap,
@@ -222,16 +224,11 @@ private fun ImageTemplateEditorScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.image_template_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, enabled = !saving) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_cancel)
-                        )
-                    }
-                },
+            WorkspaceTopBar(
+                title = stringResource(R.string.image_template_title),
+                onBack = onBack,
+                backEnabled = !saving,
+                backLabel = R.string.common_cancel,
                 actions = {
                     if (saving) {
                         CircularProgressIndicator(

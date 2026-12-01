@@ -1,5 +1,6 @@
 package com.alipay.pi.ui.chat
 
+import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolResult
 import com.alipay.pi.skill.builtin.WECHAT_INPUT_POSITION_INVALID
 import com.alipay.pi.skill.builtin.WECHAT_INPUT_POSITION_REOBSERVE
@@ -37,6 +38,27 @@ class SecondaryOcrLoopGuardTest {
             guard.record("secondary_screenshot", fullScreenshot)
             assertNull(guard.blockedResult("secondary_click", "recent-chat"))
         }
+    }
+
+    @Test fun screenshotRecoveryUsesFullFrameEvenWhenModelProvidesRegion() {
+        val guard = SecondaryOcrLoopGuard { 100L }
+        val wechat = JsonObject().apply { addProperty("package_name", "com.tencent.mm") }
+        val fullBoundsAsCrop = JsonParser.parseString(
+            """{"region":{"left":0,"top":0,"right":1080,"bottom":2400}}"""
+        ).asJsonObject
+        val call = ToolCall("screenshot", "secondary_screenshot", fullBoundsAsCrop)
+        assertEquals(call, guard.prepareScreenshot(call))
+
+        guard.record("secondary_open_app", actionWithObservation(success), wechat)
+        val execution = guard.prepareScreenshot(call)
+        assertEquals(call.id, execution.id)
+        assertFalse(execution.arguments.has("region"))
+        assertTrue(call.arguments.has("region"))
+        assertNotNull(guard.blockedResult("secondary_click", "before-observation"))
+
+        guard.record(call.name, fullScreenshot, execution.arguments)
+        assertNull(guard.blockedResult("secondary_click", "after-observation"))
+        assertEquals(call, guard.prepareScreenshot(call))
     }
 
     @Test fun failedWechatLaunchAndSuccessfulOtherAppLaunchDoNotRequireScreenshot() {
@@ -400,6 +422,53 @@ class SecondaryOcrLoopGuardTest {
         assertEquals(SecondaryOcrOutcome.WINDOW_UNAVAILABLE, guard.lastObservationOutcome())
         guard.record("secondary_read_screen_text", noFrame)
         assertEquals(SecondaryOcrOutcome.FRAME_UNAVAILABLE, guard.lastObservationOutcome())
+    }
+
+    @Test fun changingScreenBlocksClickUntilFreshReadAndStopsIfChangePersists() {
+        val guard = SecondaryOcrLoopGuard { 100L }
+        val changed = ToolResult("read", """{"success":false,"message":"Screen changed during text recognition; observe again"}""")
+        assertFalse(guard.record("secondary_read_screen_text", changed))
+        val blocked = requireNotNull(guard.blockedResult("secondary_click", "click"))
+        assertTrue(blocked.content.contains("Never reuse old coordinates"))
+        assertNull(guard.blockedResult("secondary_read_screen_text", "reread"))
+        assertFalse(guard.record("secondary_read_screen_text", fullOcr("target")))
+        assertNull(guard.blockedResult("secondary_click", "new-click"))
+        repeat(2) { assertFalse(guard.record("secondary_read_screen_text", changed)) }
+        assertTrue(guard.record("secondary_read_screen_text", changed))
+        assertEquals(SecondaryOcrOutcome.SCREEN_CHANGED, guard.lastObservationOutcome())
+    }
+
+    @Test fun changingScreenAllowsOnlyOneClickWithTheFreshCrop() {
+        val guard = SecondaryOcrLoopGuard { 100L }
+        val changed = ToolResult("read", """{"success":false,"message":"Screen changed during text recognition; observe again"}""")
+        val crop = ToolResult("crop", """{"success":true,"coordinate_space":"image_pixels","crop_id":"fresh"}""")
+        val arguments = JsonObject().apply { addProperty("crop_id", "fresh") }
+        guard.record("secondary_read_screen_text", changed)
+        assertNotNull(guard.blockedResult("secondary_click", "unobserved", arguments))
+        guard.record("secondary_screenshot", crop)
+        assertNotNull(guard.blockedResult("secondary_click", "missing-id"))
+        assertNotNull(guard.blockedResult("secondary_input_text_at", "wrong-action", arguments))
+        assertNull(guard.blockedResult("secondary_click", "observed", arguments))
+        assertNotNull(guard.blockedResult("secondary_click", "repeated", arguments))
+    }
+
+    @Test fun wechatCanRecoverOneClickAfterPostActionOcrTimeout() {
+        val guard = SecondaryOcrLoopGuard { 100L }
+        val timeout = ToolResult("ocr", """{"success":false,"message":"Post-action OCR timed out"}""")
+        val wechat = JsonObject().apply { addProperty("package_name", "com.tencent.mm") }
+        guard.record("secondary_open_app", actionWithObservation(timeout), wechat)
+        assertEquals(SecondaryOcrOutcome.OCR_TIMEOUT, guard.lastObservationOutcome())
+        guard.record("secondary_screenshot", fullScreenshot)
+        val crop = ToolResult("crop", """{"success":true,"coordinate_space":"image_pixels","crop_id":"fresh"}""")
+        val arguments = JsonObject().apply { addProperty("crop_id", "fresh") }
+        assertNotNull(guard.blockedResult("secondary_click", "before-crop", arguments))
+        guard.record("secondary_screenshot", crop)
+        assertNull(guard.blockedResult("secondary_click", "after-crop", arguments))
+        assertNotNull(guard.blockedResult("secondary_click", "stale-crop", arguments))
+        assertNotNull(guard.blockedResult("secondary_input_text_at", "still-blocked", arguments))
+        guard.record("secondary_read_screen_text", windowFailure)
+        guard.record("secondary_screenshot", crop)
+        assertNotNull(guard.blockedResult("secondary_click", "window-unavailable", arguments))
     }
 
     @Test fun oldFailuresAndTransientFramesDoNotStopButDoNotUnlockActions() {

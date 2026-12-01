@@ -60,7 +60,7 @@ fun ModelSelectorSheet(
                             onClick = null
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Column(Modifier.weight(1f)) {
                             Text(
                                 text = profile.displayName.ifBlank { profile.modelName.ifBlank { stringResource(R.string.model_unnamed) } },
                                 style = MaterialTheme.typography.bodyLarge
@@ -76,14 +76,10 @@ fun ModelSelectorSheet(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        }
-                        if (profile.isDefault) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            AssistChip(
-                                onClick = {},
-                                label = { Text(stringResource(R.string.model_profile_default), style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.height(24.dp)
-                            )
+                            if (profile.isDefault) {
+                                Text(stringResource(R.string.model_profile_default),
+                                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            }
                         }
                     }
                 }

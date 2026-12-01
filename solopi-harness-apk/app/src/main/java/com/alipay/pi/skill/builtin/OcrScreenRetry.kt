@@ -30,13 +30,13 @@ internal fun isFreshActiveOcrScreenshot(timestampMillis: Long, requestedAtMillis
 
 /** Retries only an observation invalidated by a screen change. */
 internal suspend fun <T : Any> retryOcrScreenChanges(
-    pause: suspend () -> Unit = { delay(150) },
+    pause: suspend (Long) -> Unit = { delay(it) },
     attempt: suspend () -> T?,
 ): T? {
     repeat(3) { index ->
         val result = attempt()
         if (result != null) return result
-        if (index < 2) pause()
+        if (index < 2) pause(250L * (index + 1))
     }
     return null
 }

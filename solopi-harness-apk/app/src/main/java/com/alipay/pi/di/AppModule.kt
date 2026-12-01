@@ -513,6 +513,7 @@ object AppModule {
         // Register clipboard and notification skills
         registry.register(ClipboardSkill(context))
         registry.register(NotificationSkill(context))
+        registry.register(com.alipay.pi.skill.builtin.PermissionSetupSkill(context, adbManager))
         // Register memory skills
         registry.register(MemoryUpsertSkill(memoryManager))
         registry.register(MemorySearchSkill(memoryManager, memoryPreferences::isEnabled))
@@ -523,7 +524,7 @@ object AppModule {
         registry.register(ChatWithAgentSkill(a2aRegistry))
         registry.register(ListAgentsSkill(agentRegistry, a2aRegistry))
         registry.register(com.alipay.pi.skill.builtin.AgentConfigSkill(agentConfigRepository))
-        registry.register(com.alipay.pi.skill.builtin.WechatReplySetupSkill(wechatReplyCandidates, wechatReplyRuleRepository, agentConfigRepository, wechatReplyStatus, secondaryWechatBinding))
+        registry.register(com.alipay.pi.skill.builtin.WechatReplySetupSkill(context, wechatReplyCandidates, wechatReplyRuleRepository, agentConfigRepository, wechatReplyStatus, secondaryWechatBinding))
         // Register code execution skills
         registry.register(PythonSkill(context))
         registry.register(NodeJsSkill(context))
@@ -546,7 +547,8 @@ object AppModule {
         // Register test assertion skill (needs registry to invoke phone_get_ui_tree / phone_screenshot)
         registry.register(TestAssertionSkill(registry, screenshotJudge))
         // Register test case run skill (lets the Agent list/replay cases by natural language)
-        registry.register(TestRunSkill(testRepository, testExecutionEngine, directRecordingCoordinator, gson))
+        registry.register(TestRunSkill(testRepository, testExecutionEngine, directRecordingCoordinator, gson,
+            accessibilityGranted = { com.alipay.pi.service.permission.CapabilityPermission.ACCESSIBILITY.isGranted(context) }))
         // Register performance collector skill (dumpsys/BatteryManager-backed, no root)
         registry.register(
             PerformanceSkill(

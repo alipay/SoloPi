@@ -1,8 +1,15 @@
 <resources>
     <style name="Theme.SoloPi" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimary">@color/workspace_primary</item>
+        <item name="colorOnPrimary">@color/workspace_on_primary</item>
+        <item name="colorSurface">@color/workspace_surface</item>
+        <item name="colorOnSurface">@color/workspace_on_surface</item>
+        <item name="colorSurfaceContainerLow">@color/workspace_surface_low</item>
+        <item name="colorOnSurfaceVariant">@color/workspace_on_surface_variant</item>
+        <item name="colorOutline">@color/workspace_outline</item>
+        <item name="colorOutlineVariant">@color/workspace_outline_variant</item>
+        <item name="android:windowLightStatusBar">@bool/workspace_light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/workspace_light_system_bars</item>
     </style>
 
     <style name="Theme.SoloPi.Transparent" parent="Theme.SoloPi">

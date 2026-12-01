@@ -6,6 +6,7 @@ import com.alipay.pi.skill.SkillRegistry
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.requiring
 import com.alipay.pi.testing.ScreenshotJudge
 import com.alipay.pi.testing.TestAssertionEvaluator
 import com.google.gson.JsonObject
@@ -100,7 +101,9 @@ class TestAssertionSkill(
         if (params.isEmpty()) {
             return ToolResult(toolCall.id, json(false, "assert_element requires at least one of text/resourceId/contentDescription"))
         }
-        val ui = queryUiTree()
+        val tree = invoke("phone_get_ui_tree")
+        tree?.requiredPermission?.let { return ToolResult(toolCall.id, json(false, "UI tree unavailable")).requiring(it) }
+        val ui = tree?.takeUnless { it.isError }?.content
         val assertion = TestAssertion(
             type = if (shouldExist) "element_exists" else "element_gone",
             params = params
@@ -114,7 +117,9 @@ class TestAssertionSkill(
             ?: return ToolResult(toolCall.id, json(false, "text is required"))
         val mode = toolCall.arguments.get("mode")?.asString ?: "contains"
         val type = if (mode == "matches") "text_matches" else "text_contains"
-        val ui = queryUiTree()
+        val tree = invoke("phone_get_ui_tree")
+        tree?.requiredPermission?.let { return ToolResult(toolCall.id, json(false, "UI tree unavailable")).requiring(it) }
+        val ui = tree?.takeUnless { it.isError }?.content
         val assertion = TestAssertion(type, mapOf("text" to text))
         val v = TestAssertionEvaluator.evaluate(assertion, ui, priorToolErrored = false, priorToolContent = "")
         return ToolResult(toolCall.id, json(v.passed, v.reason, v.observed))
@@ -122,7 +127,9 @@ class TestAssertionSkill(
 
     private suspend fun assertScreenshot(toolCall: ToolCall): ToolResult {
         val expectation = toolCall.arguments.get("expectation")?.asString ?: ""
-        val shot = captureScreenshot()
+        val capture = invoke("phone_screenshot")
+        capture?.requiredPermission?.let { return ToolResult(toolCall.id, json(false, "screenshot capture failed")).requiring(it) }
+        val shot = captureScreenshot(capture?.takeUnless { it.isError }?.content)
             ?: return ToolResult(toolCall.id, json(false, "screenshot capture failed"))
         val verdict = screenshotJudge.judge(shot, expectation)
         return ToolResult(
@@ -132,23 +139,20 @@ class TestAssertionSkill(
         )
     }
 
-    /** Invoke phone_get_ui_tree via the registry; return its content or null on error. */
-    private suspend fun queryUiTree(): String? = invoke("phone_get_ui_tree", JsonObject())
-
-    /** Invoke phone_screenshot via the registry; return the base64 data URI or null. */
-    private suspend fun captureScreenshot(): String? {
-        val content = invoke("phone_screenshot", JsonObject()) ?: return null
+    private fun captureScreenshot(content: String?): String? {
         return try {
             JsonParser.parseString(content).asJsonObject.get("message")?.asString
         } catch (e: Exception) { null }
     }
 
-    private suspend fun invoke(name: String, args: JsonObject): String? {
-        val call = ToolCall(id = UUID.randomUUID().toString(), name = name, arguments = args)
+    private suspend fun invoke(name: String): ToolResult? {
+        val call = ToolCall(id = UUID.randomUUID().toString(), name = name, arguments = JsonObject())
         return try {
-            val r = skillRegistry.executeTool(call)
-            if (r.isError) null else r.content
-        } catch (e: Exception) { null }
+            skillRegistry.executeTool(call)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            null
+        }
     }
 
     private fun json(passed: Boolean, reason: String?, observed: String? = null, status: String? = null): String {

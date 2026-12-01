@@ -17,7 +17,7 @@
     <string name="secondary_display_preview">副屏懸浮預覽</string>
     <string name="secondary_display_interactive_focus">允許副屏獲取輸入焦點</string>
     <string name="secondary_display_interactive_focus_desc">僅用於聊天副屏；任務期間主屏會失去輸入焦點，原鍵盤和編輯位置可能無法恢復</string>
-    <string name="secondary_display_preview_desc">在聊天任務操控副屏時顯示實時畫面，需要懸浮窗許可權</string>
+    <string name="secondary_display_preview_desc">展開 Agent 懸浮窗後可看即時副畫面，需要懸浮窗權限</string>
     <string name="secondary_display_preview_permission">懸浮窗許可權</string>
     <string name="secondary_display_preview_permission_desc">點選管理系統懸浮窗許可權</string>
     <string name="secondary_display_preview_permission_granted">已授權</string>

@@ -160,7 +160,7 @@ class ModelConfigEditViewModel @Inject internal constructor(
         authorizationPreviousState = null
     }
 
-    internal fun save(testFirst: Boolean) {
+    internal fun save(testFirst: Boolean, activate: Boolean = false) {
         val state = mutableState.value.takeIf { it.readyToSave } ?: return
         val maxTokens = state.maxTokens.trim().toIntOrNull()?.takeIf { it > 0 }
         val temperature = if (state.requestProtocol == ModelApiProtocol.CHAT_COMPLETIONS) {
@@ -214,7 +214,7 @@ class ModelConfigEditViewModel @Inject internal constructor(
             mutableState.value = state.copy(operation = ModelEditOperation.SAVING)
             try {
                 val saved = if (existing == null) {
-                    configRepository.addProfile(profile)
+                    configRepository.addProfile(profile, activate = activate)
                     true
                 } else {
                     configRepository.updateProfile(profile)

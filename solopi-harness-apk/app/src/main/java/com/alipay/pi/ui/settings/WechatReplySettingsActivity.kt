@@ -12,7 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -130,9 +130,8 @@ internal fun WechatReplySettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.messaging_agent_title, agentName), maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
-                IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, stringResource(R.string.wechat_reply_back)) }
-            })
+            WorkspaceTopBar(stringResource(R.string.messaging_agent_title, agentName),
+                onBack = onBack, backLabel = R.string.wechat_reply_back)
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { addOpen = true }) {

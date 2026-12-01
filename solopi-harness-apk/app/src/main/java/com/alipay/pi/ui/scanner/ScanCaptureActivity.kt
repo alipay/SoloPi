@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +69,7 @@ class ScanCaptureActivity : AppCompatActivity() {
         }
 
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 ScannerCaptureScreen(
                     title = titleFor(mode),
                     onBack = ::finish,
@@ -141,14 +143,7 @@ internal fun ScannerCaptureScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = context.getString(R.string.common_back))
-                    }
-                }
-            )
+            WorkspaceTopBar(title, onBack = onBack)
         }
     ) { padding ->
         if (hasCameraPermission) {

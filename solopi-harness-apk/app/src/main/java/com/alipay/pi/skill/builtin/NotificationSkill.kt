@@ -5,12 +5,15 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.alipay.pi.skill.Skill
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.requiring
+import com.alipay.pi.skill.requiringIfMissing
 
 /**
  * Built-in skill: Send Android notifications.
@@ -22,7 +25,7 @@ class NotificationSkill(private val context: Context) : Skill {
     override val description = "向用户发送 Android 系统通知，包含标题和正文。用于任务完成提醒、异步结果通知等需要引起用户注意的场景。"
 
     companion object {
-        private const val CHANNEL_ID = "pi_ai_notifications"
+        private const val CHANNEL_ID = CapabilityPermission.ASSISTANT_NOTIFICATION_CHANNEL
         private const val CHANNEL_NAME = "AI Notifications"
         private var notificationId = 1000
     }
@@ -86,6 +89,11 @@ class NotificationSkill(private val context: Context) : Skill {
         val message = toolCall.arguments.get("message")?.asString
             ?: return ToolResult(toolCall.id, "Missing required parameter: message", isError = true)
 
+        val permission = CapabilityPermission.POST_NOTIFICATIONS
+        if (!permission.isGranted(context)) {
+            return ToolResult(toolCall.id, "SoloPiHarness notification delivery is disabled", isError = true)
+                .requiring(permission)
+        }
         return try {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -101,7 +109,8 @@ class NotificationSkill(private val context: Context) : Skill {
             notificationManager.notify(id, notification)
             ToolResult(toolCallId = toolCall.id, content = "Notification sent successfully. Title: $title")
         } catch (e: Exception) {
-            ToolResult(toolCallId = toolCall.id, content = "Failed to send notification: ${e.message}", isError = true)
+            val failure = ToolResult(toolCallId = toolCall.id, content = "Failed to send notification: ${e.message}", isError = true)
+            if (e is SecurityException) failure.requiringIfMissing(permission, context) else failure
         }
     }
 }

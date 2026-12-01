@@ -15,12 +15,15 @@ import com.alipay.pi.data.model.TestStep
 import com.alipay.pi.data.repository.TestRepository
 import com.alipay.pi.data.repository.SoloPiSettingsRepository
 import com.alipay.pi.service.accessibility.AccessibilityCoreService
+import com.alipay.pi.service.permission.CapabilityPermission
+import com.alipay.pi.skill.ReplayPermissionRequirement
 import com.alipay.pi.testing.DirectRecordingCoordinator
 import com.alipay.pi.testing.RecordingStartResult
 import com.alipay.pi.testing.RecordingTarget
 import com.alipay.pi.testing.TestExecutionEngine
 import com.alipay.pi.testing.ReplayOptions
 import com.alipay.pi.ui.UiMessage
+import com.alipay.pi.ui.setup.PermissionSetupNavigator
 import com.google.gson.JsonObject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +46,8 @@ class TestViewModel @Inject constructor(
     private val executionEngine: TestExecutionEngine,
     private val a2aRegistry: A2ARegistry,
     private val directRecordingCoordinator: DirectRecordingCoordinator,
-    private val soloPiSettingsRepository: SoloPiSettingsRepository
+    private val soloPiSettingsRepository: SoloPiSettingsRepository,
+    private val permissionSetup: PermissionSetupNavigator,
 ) : ViewModel() {
 
     val directRecordingState = directRecordingCoordinator.state
@@ -129,10 +133,6 @@ class TestViewModel @Inject constructor(
     }
 
     fun startDirectRecording(targetPackage: String, name: String, rawTouchMode: Boolean, rawMultiTouchMode: Boolean = false, onStarted: () -> Unit) {
-        if (!AccessibilityCoreService.isRunning()) {
-            showMessage(R.string.test_case_record_accessibility_required)
-            return
-        }
         if (_runningCaseId.value != null || _runningRunId.value != null) {
             showMessage(R.string.test_case_record_blocked_by_run)
             return
@@ -142,6 +142,12 @@ class TestViewModel @Inject constructor(
             return
         }
         if (_startingRecording.value) return
+        if (!AccessibilityCoreService.isRunning()) {
+            if (permissionSetup.needsPermission(CapabilityPermission.ACCESSIBILITY)) {
+                showPermissionRequirement(CapabilityPermission.ACCESSIBILITY)
+            } else showMessage(R.string.test_case_record_accessibility_required)
+            return
+        }
         _startingRecording.value = true
         viewModelScope.launch {
             try {
@@ -154,6 +160,7 @@ class TestViewModel @Inject constructor(
                     RecordingStartResult.TARGET_UNAVAILABLE -> showMessage(R.string.record_target_unavailable)
                     RecordingStartResult.LAUNCH_FAILED -> showMessage(R.string.record_target_launch_failed)
                     RecordingStartResult.LAUNCH_UNCONFIRMED -> showMessage(R.string.record_target_launch_unconfirmed)
+                    RecordingStartResult.LOCAL_ADB_REQUIRED -> showPermissionRequirement(CapabilityPermission.LOCAL_ADB)
                     RecordingStartResult.RAW_UNAVAILABLE -> showMessage(R.string.record_raw_unavailable)
                     RecordingStartResult.MULTI_TOUCH_UNAVAILABLE -> showMessage(R.string.record_multi_unavailable)
                     RecordingStartResult.FLOATING_RAW_CONFLICT -> showMessage(R.string.record_floating_raw_conflict)
@@ -243,8 +250,11 @@ class TestViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _runningCaseId.value = caseId
+            val requirement = ReplayPermissionRequirement()
             try {
-                val reportId = executionEngine.replay(caseId, ReplayOptions(targetPackageOverride = targetPackage))
+                val reportId = withContext(requirement) {
+                    executionEngine.replay(caseId, ReplayOptions(targetPackageOverride = targetPackage))
+                }
                 _lastReportId.value = reportId
                 // Check if the report was actually created (vs. a runId fallback)
                 val report = testRepository.getReport(reportId)
@@ -259,6 +269,7 @@ class TestViewModel @Inject constructor(
                     )
                     else -> UiMessage.Resource(R.string.test_case_run_complete)
                 }
+                requirement.permission?.let(::showPermissionRequirement)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -290,11 +301,14 @@ class TestViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _runningRunId.value = "pending"
+            val requirement = ReplayPermissionRequirement()
             try {
-                val runId = if (parameterSets.isEmpty()) {
-                    executionEngine.runCases(caseIds, iterationsPerCase, runName)
-                } else {
-                    executionEngine.runCasesParameterized(caseIds, iterationsPerCase, runName, parameterSets)
+                val runId = withContext(requirement) {
+                    if (parameterSets.isEmpty()) {
+                        executionEngine.runCases(caseIds, iterationsPerCase, runName)
+                    } else {
+                        executionEngine.runCasesParameterized(caseIds, iterationsPerCase, runName, parameterSets)
+                    }
                 }
                 _lastRunId.value = runId
                 val n = caseIds.size
@@ -317,6 +331,7 @@ class TestViewModel @Inject constructor(
                     )
                     else -> UiMessage.Resource(R.string.test_case_run_complete)
                 }
+                requirement.permission?.let(::showPermissionRequirement)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -325,6 +340,11 @@ class TestViewModel @Inject constructor(
                 _runningRunId.value = null
             }
         }
+    }
+
+    private fun showPermissionRequirement(permission: CapabilityPermission) {
+        showMessage(permissionSetup.blockedMessage(permission))
+        permissionSetup.openMissing(permission)
     }
 
     fun deleteCase(caseId: String) {

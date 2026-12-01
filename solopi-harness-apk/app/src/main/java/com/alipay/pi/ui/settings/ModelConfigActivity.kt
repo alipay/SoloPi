@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Star
@@ -28,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.alipay.pi.data.model.ModelProfile
 import com.alipay.pi.R
 import dagger.hilt.android.AndroidEntryPoint
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 
 @AndroidEntryPoint
 class ModelConfigActivity : AppCompatActivity() {
@@ -37,7 +38,7 @@ class ModelConfigActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 ModelConfigScreen(
                     viewModel = viewModel,
                     onBack = { finish() },
@@ -71,14 +72,7 @@ fun ModelConfigScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_model_config)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
+            WorkspaceTopBar(title = stringResource(R.string.settings_model_config), onBack = onBack)
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddProfile) {
@@ -114,7 +108,7 @@ fun ModelConfigScreen(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ModelProfileItem(
     profile: ModelProfile,
@@ -135,65 +129,50 @@ fun ModelProfileItem(
                 MaterialTheme.colorScheme.surface
         )
     ) {
-        Row(
+        Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .combinedClickable(onClick = onSetActive, onLongClick = onEdit)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = profile.displayName.ifBlank { profile.modelName.ifBlank { stringResource(R.string.model_unnamed) } },
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    if (profile.isDefault) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(stringResource(R.string.model_profile_default), style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.height(24.dp)
-                        )
-                    }
-                    if (isActive) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(stringResource(R.string.model_profile_active), style = MaterialTheme.typography.labelSmall) },
-                            colors = AssistChipDefaults.assistChipColors(
-                                containerColor = Color(0xFF4CAF50).copy(alpha = 0.15f),
-                                labelColor = Color(0xFF2E7D32)
-                            ),
-                            modifier = Modifier.height(24.dp)
-                        )
-                    }
+            Text(
+                text = profile.displayName.ifBlank { profile.modelName.ifBlank { stringResource(R.string.model_unnamed) } },
+                style = MaterialTheme.typography.titleMedium
+            )
+            if (profile.isDefault || isActive) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (isActive) Text(stringResource(R.string.model_profile_active),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    if (profile.isDefault) Text(stringResource(R.string.model_profile_default),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = buildString {
-                        append(profile.providerName)
-                        if (profile.modelName.isNotBlank()) {
-                            append(" · ")
-                            append(profile.modelName)
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
-
-            IconButton(onClick = onSetDefault) {
-                Icon(
-                    imageVector = if (profile.isDefault) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                    contentDescription = stringResource(R.string.model_profile_set_default),
-                    tint = if (profile.isDefault) Color(0xFFFFC107) else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            IconButton(onClick = onEdit) {
-                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.skill_edit))
-            }
-            IconButton(onClick = { showDeleteDialog = true }) {
-                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.common_delete))
+            Text(
+                text = buildString {
+                    append(profile.providerName)
+                    if (profile.modelName.isNotBlank()) {
+                        append(" · ")
+                        append(profile.modelName)
+                    }
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onSetDefault) {
+                    Icon(
+                        imageVector = if (profile.isDefault) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                        contentDescription = stringResource(R.string.model_profile_set_default),
+                        tint = if (profile.isDefault) Color(0xFFFFC107) else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.skill_edit))
+                }
+                IconButton(onClick = { showDeleteDialog = true }) {
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.common_delete))
+                }
             }
         }
     }

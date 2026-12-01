@@ -29,16 +29,19 @@ import com.alipay.pi.service.agent.AgentExecutionService
 import com.alipay.pi.service.agent.AgentState
 import com.alipay.pi.service.display.DisplayControlContext
 import com.alipay.pi.service.display.SecondaryDisplayManager
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.skill.SkillRegistry
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolResult
 import com.alipay.pi.skill.builtin.SecondaryDisplayToolPolicy
 import com.alipay.pi.skill.builtin.SecondaryTakeoverSkill
 import com.alipay.pi.testing.TestOperationGate
+import com.alipay.pi.ui.setup.PermissionSetupNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -73,7 +76,8 @@ class ChatViewModel @Inject constructor(
     private val toolScreenshotBudgeter: ToolScreenshotBudgeter,
     private val soloPiSettingsRepository: SoloPiSettingsRepository,
     private val secondaryDisplayManager: SecondaryDisplayManager,
-    private val operationGate: TestOperationGate
+    private val operationGate: TestOperationGate,
+    private val permissionSetup: PermissionSetupNavigator,
 ) : ViewModel() {
 
     companion object {
@@ -105,10 +109,37 @@ class ChatViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private val _permissionPrompt = MutableStateFlow<Pair<String?, CapabilityPermission>?>(null)
+    internal val permissionPrompt = _permissionPrompt.asStateFlow()
+
+    internal fun refreshPermissionPrompt() {
+        val prompt = _permissionPrompt.value ?: return
+        if (!permissionSetup.needsPermission(prompt.second)) dismissPermissionPrompt()
+    }
+
+    internal fun openPermissionPrompt() {
+        val (conversationId, permission) = _permissionPrompt.value ?: return
+        if (conversationId != _currentConversationId.value || _isLoading.value) return
+        permissionSetup.openMissing(permission)
+        refreshPermissionPrompt()
+    }
+
+    internal fun dismissPermissionPrompt() { _permissionPrompt.value = null }
+
     private val secondaryReviewCoordinator = SecondaryReviewCoordinator(SecondarySendPreferences(appContext))
     internal val secondaryReview = secondaryReviewCoordinator.request
     internal val secondarySendUnresolved = secondaryReviewCoordinator.sendUnresolved
     internal val takeoverPrompt = AgentExecutionService.takeoverPrompt
+    internal val secondaryPreview = secondaryDisplayManager.previewFrame
+    private val _canRequestTakeover = MutableStateFlow(false)
+    internal val canRequestTakeover = _canRequestTakeover.asStateFlow()
+    private val _pendingTakeover = MutableStateFlow(false)
+    internal val pendingTakeover = _pendingTakeover.asStateFlow()
+    private val _activeChatTool = MutableStateFlow<String?>(null)
+    internal val activeChatTool = _activeChatTool.asStateFlow()
+    internal fun requestChatTakeover() {
+        if (_canRequestTakeover.value && !_isStopping.value) _pendingTakeover.value = true
+    }
     internal fun respondTakeover(id: String, action: TakeoverAction) = AgentExecutionService.respondTakeover(id, action)
     internal fun respondSecondaryReview(id: Long, accepted: Boolean) = secondaryReviewCoordinator.respond(id, accepted)
     internal fun acknowledgeSecondarySend() {
@@ -296,6 +327,7 @@ class ChatViewModel @Inject constructor(
     fun sendMessage(userInput: String, fromChatComposer: Boolean = false) {
         if (_isLoading.value) return
         if (userInput.isBlank() && _pendingAttachments.value.isEmpty()) return
+        dismissPermissionPrompt()
 
         // Collect pending attachments and clear
         val attachments = _pendingAttachments.value.takeIf { it.isNotEmpty() }
@@ -330,19 +362,16 @@ class ChatViewModel @Inject constructor(
             return
         }
 
-        _isLoading.value = true
-        _agentState.value = AgentState.THINKING
-        AgentExecutionService.updateAgentState(AgentState.THINKING)
-        AgentExecutionService.registerStopAction(stopAction)
-        AgentExecutionService.registerReviewCoordinator(secondaryReviewCoordinator)
-
-        // Start foreground service to keep process alive in background
-        AgentExecutionService.start(appContext)
-
-        val job = viewModelScope.launch {
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             var memoryTurn: ChatMemoryTurn? = null
             var finishedNormally = false
             try {
+                AgentExecutionService.registerStopAction(stopAction)
+                AgentExecutionService.registerReviewCoordinator(secondaryReviewCoordinator)
+                _agentState.value = AgentState.THINKING
+                AgentExecutionService.updateAgentState(AgentState.THINKING)
+                AgentExecutionService.start(appContext)
+
                 val agent = agentConfigRepository.activeAgentFlow.first()
                 val agentId = agent?.id ?: "default"
                 val directWechatSend = isDirectWechatSend(userInput)
@@ -354,16 +383,16 @@ class ChatViewModel @Inject constructor(
                 }
                 val turn = ChatMemoryTurn(userInput, convId, agentId, useMemory, memoryAllowed)
                 memoryTurn = turn
-                withContext(MemoryAgentContext(agentId, includeSharedLegacy = true) + turn) {
+                val requiredPermission = withContext(MemoryAgentContext(agentId, includeSharedLegacy = true) + turn) {
                     val focusMode = chatSecondaryDisplayFocusMode(soloPiSettingsRepository.settingsFlow.first(), directWechatSend)
                     if (directWechatSend && focusMode == null) {
                         _error.emit(appContext.getString(com.alipay.pi.R.string.secondary_wechat_send_requires_display))
-                        return@withContext
+                        return@withContext null
                     }
                     val lease = if (directWechatSend) operationGate.tryStartPhoneAction(blocksRecordingAndReplay = true) else null
                     if (directWechatSend && lease == null) {
                         _error.emit(appContext.getString(com.alipay.pi.R.string.secondary_wechat_send_device_busy))
-                        return@withContext
+                        return@withContext null
                     }
                     if (focusMode != null) {
                         val displayContext = DisplayControlContext(secondaryDisplayManager, focusMode)
@@ -391,7 +420,24 @@ class ChatViewModel @Inject constructor(
                         executeAgentLoop(agent, modelForTurn)
                     }
                 }
-                finishedNormally = true
+                finishedNormally = requiredPermission == null
+                if (requiredPermission != null && _currentConversationId.value == convId) {
+                    if (permissionSetup.needsPermission(requiredPermission)) {
+                        _permissionPrompt.value = convId to requiredPermission
+                    }
+                    val notice = ChatMessage(
+                        role = "assistant",
+                        content = permissionSetup.blockedMessage(requiredPermission),
+                        timestamp = nextMessageTimestamp(_messages.value)
+                    )
+                    if (convId != null) conversationRepository.saveMessage(convId, notice)
+                    if (_currentConversationId.value == convId) {
+                        _messages.update { it + notice }
+                        if (fromChatComposer) {
+                            permissionSetup.openMissing(requiredPermission, requireWindowFocus = true)
+                        }
+                    }
+                }
             } catch (e: CancellationException) {
                 if (_isStopping.value) withContext(NonCancellable) {
                     val stopped = ChatMessage(
@@ -410,6 +456,9 @@ class ChatViewModel @Inject constructor(
                 Log.e(TAG, "Agent loop failed", e)
                 _error.emit("请求失败: ${e.message}")
             } finally {
+                _canRequestTakeover.value = false
+                _pendingTakeover.value = false
+                _activeChatTool.value = null
                 _agentState.value = AgentState.IDLE
                 AgentExecutionService.updateAgentState(AgentState.IDLE)
                 // Stop foreground service — no longer executing
@@ -427,13 +476,18 @@ class ChatViewModel @Inject constructor(
                 }
             }
         }
-        executionJob = job.takeUnless { it.isCompleted }
+        executionJob = job
+        _isLoading.value = true
+        job.start()
     }
 
     fun stopExecution() {
-        if (!_isLoading.value || _isStopping.value) return
+        if (_isStopping.value) return
+        val job = executionJob?.takeIf { it.isActive } ?: return
         _isStopping.value = true
-        executionJob?.cancel()
+        _agentState.value = AgentState.STOPPING
+        AgentExecutionService.updateAgentState(AgentState.STOPPING)
+        job.cancel()
     }
 
     private fun createTakeover(control: DisplayControlContext, lease: TestOperationGate.PhoneActionLease?) = SecondaryTakeover(
@@ -456,7 +510,7 @@ class ChatViewModel @Inject constructor(
      * Agent loop: send messages with tools -> if LLM calls a tool, execute it
      * and loop back; otherwise emit the text response.
      */
-    private suspend fun executeAgentLoop(agent: AgentConfig?, model: ModelConfig, takeover: SecondaryTakeover? = null) {
+    private suspend fun executeAgentLoop(agent: AgentConfig?, model: ModelConfig, takeover: SecondaryTakeover? = null): CapabilityPermission? {
         val turnBudget = AgentTurnBudget()
         val directWechatSend = coroutineContext[SecondaryWechatUserIntent]?.directSend == true
         val displayControl = coroutineContext[DisplayControlContext]
@@ -485,6 +539,9 @@ class ChatViewModel @Inject constructor(
 
         while (turnBudget.tryStartTurn()) {
             coroutineContext.ensureActive()
+            val takeoverTool = SecondaryTakeoverSkill.NAME
+            val startWithTakeover = _pendingTakeover.value && _canRequestTakeover.value &&
+                displayControl?.activeDisplayId() != null
 
             // Update state: waiting for LLM response
             _agentState.value = AgentState.WAITING_FOR_RESPONSE
@@ -518,7 +575,8 @@ class ChatViewModel @Inject constructor(
                 val toolDefinitions = getToolDefinitionsForApi(takeover != null).filter {
                     takeoverContinuation.isOffered(it.function.name)
                 }
-                chatRepository.streamChatWithTools(
+                val takeoverOffered = toolDefinitions.any { it.function.name == takeoverTool }
+                if (!startWithTakeover || !takeoverOffered) chatRepository.streamChatWithTools(
                     config = model,
                     messages = messagesForApi,
                     tools = toolDefinitions,
@@ -556,9 +614,11 @@ class ChatViewModel @Inject constructor(
                         "模型工具调用格式异常，此次工具调用未执行；请检查模型服务的工具调用兼容性"
                     }
                 }
-                val takeoverTool = SecondaryTakeoverSkill.NAME
-                val validatedToolCalls = if (modelToolCalls.isEmpty() && finishReason == "stop" &&
-                    userRequestsTakeover && !attemptedTakeover && toolDefinitions.any { it.function.name == takeoverTool } &&
+                val manualTakeoverRequested = _pendingTakeover.value && _canRequestTakeover.value
+                val validatedToolCalls = if (modelToolCalls.isEmpty() &&
+                    (startWithTakeover || (finishReason in listOf(null, "stop") && manualTakeoverRequested) ||
+                        (finishReason == "stop" && userRequestsTakeover && !attemptedTakeover)) &&
+                    takeoverOffered &&
                     displayControl?.activeDisplayId() != null) {
                     val id = "local_takeover_${UUID.randomUUID()}"
                     val arguments = JsonParser.parseString("""{"reason":"other"}""").asJsonObject
@@ -567,7 +627,11 @@ class ChatViewModel @Inject constructor(
                         ToolCall(id = id, name = takeoverTool, arguments = arguments)
                     ))
                 } else modelToolCalls
-                if (validatedToolCalls.any { it.call.name == takeoverTool }) attemptedTakeover = true
+                if (validatedToolCalls.any { it.call.name == takeoverTool }) {
+                    attemptedTakeover = true
+                    _pendingTakeover.value = false
+                    _canRequestTakeover.value = false
+                }
 
                 if (validatedToolCalls.isEmpty()) {
                     if (sb.isNotEmpty() || finishReason != null) {
@@ -590,7 +654,7 @@ class ChatViewModel @Inject constructor(
                     }
                     assistantCommitted = true
                     if (sb.isNotBlank()) memoryTurn?.finalReplyTimestamp = assistantMessage.timestamp
-                    return
+                    return null
                 }
 
                 // Build the OpenAIToolCallMsg list for API context
@@ -611,6 +675,7 @@ class ChatViewModel @Inject constructor(
                 val completedIds = mutableSetOf<String>()
                 var repeatedOcrFailure = false
                 var terminalTakeoverStatus: String? = null
+                var requiredPermission: CapabilityPermission? = null
                 val mixedTakeoverBatch = validatedToolCalls.size != 1 &&
                     validatedToolCalls.any { it.call.name == SecondaryTakeoverSkill.NAME }
                 val restrictedAtBatchStart = takeoverContinuation.restricted
@@ -626,12 +691,14 @@ class ChatViewModel @Inject constructor(
                         assistantCommitted = true
                     }
 
+                    coroutineContext.ensureActive()
                     _agentState.value = AgentState.EXECUTING_TOOLS
                     AgentExecutionService.updateAgentState(AgentState.EXECUTING_TOOLS)
 
                     for (validated in validatedToolCalls) {
                         coroutineContext.ensureActive()
-                        val toolCall = validated.call
+                        val toolCall = ocrLoopGuard?.prepareScreenshot(validated.call) ?: validated.call
+                        _activeChatTool.value = toolCall.name
                         val blocked = takeoverContinuation.blocked(toolCall.name, toolCall.id, toolCall.arguments.size() == 0)
                             ?: if (mixedTakeoverBatch) ToolResult(toolCall.id,
                                 "Takeover must be requested alone. No action in this batch was executed.", true) else null
@@ -691,20 +758,32 @@ class ChatViewModel @Inject constructor(
                             _messages.update { it + toolMessage }
                             completedIds.add(toolCall.id)
                         }
+                        requiredPermission = rawResult.requiredPermission
+                        _canRequestTakeover.value = requiredPermission == null && takeoverOffered && !directWechatSend &&
+                            !takeoverContinuation.restricted && !secondarySendUnresolved.value &&
+                            displayControl?.activeDisplayId() != null
+                        if (!_canRequestTakeover.value) _pendingTakeover.value = false
+                        if (requiredPermission != null) break
                         if (stopForOcr ||
                             (blocked == null && guarded != null && toolCall.name != "run_tool_batch" && ocrLoopGuard?.shouldStopAfterBlockedAction() == true)) {
                             repeatedOcrFailure = true
                             break
                         }
+                        if (_pendingTakeover.value) break
                     }
                 } finally {
+                    _activeChatTool.value = null
                     if (assistantCommitted) withContext(NonCancellable) {
-                        for (message in interruptedToolMessages(validatedToolCalls, completedIds, nextMessageTimestamp(_messages.value))) {
+                        for (message in interruptedToolMessages(
+                            validatedToolCalls, completedIds, nextMessageTimestamp(_messages.value),
+                            pausedForPermission = requiredPermission != null
+                        )) {
                             if (convId != null) conversationRepository.saveMessage(convId, message)
                             _messages.update { it + message }
                         }
                     }
                 }
+                if (requiredPermission != null) return requiredPermission
                 if (terminalTakeoverStatus != null) {
                     val notice = ChatMessage(role = "assistant", content = appContext.getString(
                         if (terminalTakeoverStatus == "timed_out") com.alipay.pi.R.string.takeover_timeout
@@ -712,7 +791,7 @@ class ChatViewModel @Inject constructor(
                     ), timestamp = nextMessageTimestamp(_messages.value))
                     if (convId != null) conversationRepository.saveMessage(convId, notice)
                     _messages.update { it + notice }
-                    return
+                    return null
                 }
                 if (repeatedOcrFailure) {
                     val notice = ChatMessage(
@@ -727,6 +806,7 @@ class ChatViewModel @Inject constructor(
                             ocrLoopGuard?.wechatOperationFailure == WechatOperationFailure.INPUT_AREA -> com.alipay.pi.R.string.chat_secondary_wechat_input_area_invalid
                             ocrLoopGuard?.wechatOperationFailure != null -> com.alipay.pi.R.string.chat_secondary_wechat_operation_failed
                             ocrLoopGuard?.inputUncertain == true -> com.alipay.pi.R.string.chat_secondary_input_uncertain
+                            ocrLoopGuard?.lastObservationOutcome() == SecondaryOcrOutcome.SCREEN_CHANGED -> com.alipay.pi.R.string.chat_secondary_screen_changed_stop
                             else -> com.alipay.pi.R.string.chat_secondary_ocr_repeated_failure
                         }),
                         timestamp = nextMessageTimestamp(_messages.value)
@@ -736,7 +816,7 @@ class ChatViewModel @Inject constructor(
                         conversationRepository.touchConversation(convId)
                     }
                     _messages.update { it + notice }
-                    return
+                    return null
                 }
             } finally {
                 if (!assistantCommitted && _currentConversationId.value == convId) {
@@ -755,6 +835,7 @@ class ChatViewModel @Inject constructor(
             conversationRepository.touchConversation(convId)
         }
         _messages.update { it + notice }
+        return null
     }
 
     /**

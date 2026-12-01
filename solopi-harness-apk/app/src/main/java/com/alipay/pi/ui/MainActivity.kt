@@ -33,11 +33,15 @@ import com.alipay.pi.ui.chat.ChatViewModel
 import com.alipay.pi.ui.chat.ConversationDrawerContent
 import com.alipay.pi.ui.chat.ConversationListViewModel
 import com.alipay.pi.ui.navigation.BottomNavTab
+import com.alipay.pi.ui.navigation.SoloPiTheme
 import com.alipay.pi.ui.performance.PerformanceTab
 import com.alipay.pi.ui.live.LiveControlTab
 import com.alipay.pi.ui.record.RecordReplayTab
 import com.alipay.pi.ui.scanner.QrScannerTab
 import com.alipay.pi.ui.settings.SettingsTab
+import com.alipay.pi.ui.setup.FirstRunSetupScreen
+import com.alipay.pi.ui.setup.FirstRunSetupViewModel
+import com.alipay.pi.ui.setup.FirstRunStage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -61,6 +65,9 @@ import java.util.UUID
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val pendingChatMessages: PendingChatMessagesViewModel by viewModels()
+    private val firstRunSetup: FirstRunSetupViewModel by viewModels()
+    private var launcherEntry by mutableStateOf(false)
+    private var requestedTab by mutableStateOf(BottomNavTab.CHAT)
 
     companion object {
         const val EXTRA_MESSAGE = "message"
@@ -85,16 +92,23 @@ class MainActivity : AppCompatActivity() {
         // Check for message in initial intent
         if (savedInstanceState == null) enqueueChatIntent(intent)
 
-        // Determine initial tab from intent extra
-        val initialTab = navTabFromValue(intent?.getStringExtra(EXTRA_NAV_TAB))
+        requestedTab = navTabFromValue(intent?.getStringExtra(EXTRA_NAV_TAB))
+        launcherEntry = intent?.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&
+            !intent.hasExtra(EXTRA_NAV_TAB) && !intent.hasExtra(EXTRA_MESSAGE)
 
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    SoloPiApp(initialTab = initialTab, pendingChatMessages = pendingChatMessages)
+                    val stage = if (launcherEntry) firstRunSetup.stage.collectAsStateWithLifecycle().value
+                    else FirstRunStage.COMPLETE
+                    if (stage == FirstRunStage.COMPLETE) {
+                        SoloPiApp(initialTab = requestedTab, pendingChatMessages = pendingChatMessages)
+                    } else {
+                        FirstRunSetupScreen(stage, firstRunSetup)
+                    }
                 }
             }
         }
@@ -103,17 +117,23 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(EXTRA_NAV_TAB)?.let { navTab ->
-            navTabFlow.tryEmit(navTabFromValue(navTab))
+            requestedTab = navTabFromValue(navTab)
+            launcherEntry = false
+            navTabFlow.tryEmit(requestedTab)
         }
+        if (canLaunchChat(intent) && intent.hasExtra(EXTRA_MESSAGE)) launcherEntry = false
         enqueueChatIntent(intent)
     }
 
     private fun enqueueChatIntent(intent: Intent?) {
         if (intent == null) return
-        if (BuildConfig.DEBUG || intent.getStringExtra(EXTRA_CHAT_TOKEN) == chatLaunchToken) {
+        if (canLaunchChat(intent)) {
             pendingChatMessages.enqueue(intent.getStringExtra(EXTRA_MESSAGE))
         }
     }
+
+    private fun canLaunchChat(intent: Intent): Boolean =
+        BuildConfig.DEBUG || intent.getStringExtra(EXTRA_CHAT_TOKEN) == chatLaunchToken
 }
 
 /**
@@ -206,6 +226,7 @@ fun SoloPiApp(
                     }
                 },
                 onNewConversation = newConversation,
+                canChangeConversation = !isChatLoading,
                 viewModel = conversationListViewModel
             )
         }
@@ -215,7 +236,6 @@ fun SoloPiApp(
                 ChatScreen(
                     conversationId = currentConversationId,
                     onOpenDrawer = openDrawer,
-                    onNewConversation = newConversation,
                     viewModel = chatViewModel
                 )
             }

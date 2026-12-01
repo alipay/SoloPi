@@ -5,8 +5,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -22,6 +24,7 @@ import com.alipay.pi.ui.chat.TakeoverPrompt
 import com.alipay.pi.ui.chat.TakeoverStage
 import com.alipay.pi.R
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +36,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Foreground service that keeps the app alive while the AI agent is executing.
@@ -56,7 +61,13 @@ class AgentExecutionService : Service() {
         private const val CHANNEL_ID = "agent_execution_channel"
         private const val NOTIFICATION_ID = 2001
 
-        private var stopAction: (() -> Unit)? = null
+        private class StopAction(val callback: () -> Unit, val token: String = UUID.randomUUID().toString())
+        private var stopAction: StopAction? = null
+        private val chatStatusVisible = MutableStateFlow(false)
+        private val taskUsedTools = MutableStateFlow(false)
+        internal fun setChatStatusVisible(visible: Boolean) {
+            chatStatusVisible.value = visible
+        }
         private val reviewCoordinator = MutableStateFlow<SecondaryReviewCoordinator?>(null)
         private var takeoverOwner: SecondaryTakeover? = null
         private val _takeoverPrompt = MutableStateFlow<TakeoverPrompt?>(null)
@@ -88,11 +99,21 @@ class AgentExecutionService : Service() {
             if (reviewCoordinator.value === coordinator) reviewCoordinator.value = null
         }
 
-        fun registerStopAction(action: () -> Unit) { stopAction = action }
-        fun clearStopAction(action: () -> Unit) {
-            if (stopAction === action) stopAction = null
+        fun registerStopAction(action: () -> Unit) {
+            stopAction = StopAction(action)
+            taskUsedTools.value = false
         }
-        fun requestStop() { stopAction?.invoke() }
+
+        fun clearStopAction(action: () -> Unit) {
+            if (stopAction?.callback === action) stopAction = null
+        }
+
+        internal fun requestStop() { stopAction?.callback?.invoke() }
+
+        internal fun requestStopFromNotification(token: String) {
+            // Code security: the notification may outlive its task. Match the current registration before cancelling.
+            stopAction?.takeIf { it.token == token }?.callback?.invoke()
+        }
 
         // --- Service control ---
 
@@ -114,8 +135,12 @@ class AgentExecutionService : Service() {
 
         private val _agentState = MutableStateFlow(AgentState.IDLE)
         val agentState: StateFlow<AgentState> = _agentState.asStateFlow()
+        private val overlayVisible = combine(agentState, chatStatusVisible, taskUsedTools) { state, inChat, usedTools ->
+            state != AgentState.IDLE && (!inChat || usedTools)
+        }.distinctUntilChanged()
 
         fun updateAgentState(state: AgentState) {
+            if (state == AgentState.EXECUTING_TOOLS) taskUsedTools.value = true
             _agentState.value = state
             // Trigger notification update on the running service
             instance?.updateNotification(state)
@@ -176,14 +201,19 @@ class AgentExecutionService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = buildNotification(AgentState.THINKING)
+        val state = agentState.value
+        val notification = buildNotification(state)
         startForeground(NOTIFICATION_ID, notification)
+        if (state == AgentState.IDLE) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
 
         // Show floating overlay if permission is granted
         if (AgentFloatingOverlay.hasPermission(this)) {
             if (floatingOverlay == null) {
                 val overlay = AgentFloatingOverlay(this)
-                runCatching { overlay.show(agentState, displayManager.previewFrame) }
+                runCatching { overlay.show(agentState, displayManager.previewFrame, overlayVisible) }
                     .onSuccess {
                         floatingOverlay = overlay
                         reviewCoordinator.value?.let { coordinator -> renderReview(coordinator, coordinator.request.value) }
@@ -258,13 +288,20 @@ class AgentExecutionService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(state.icon)
             .setContentTitle(state.title)
-            .setContentText(state.description)
+            .setContentText(if (state == AgentState.STOPPING) getString(R.string.chat_execution_stopping) else state.description)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(pendingIntent)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-        takeoverPrompt.value?.let { prompt ->
+        if (state != AgentState.IDLE && state != AgentState.STOPPING) stopAction?.let { action ->
+            val intent = Intent(this, AgentStopReceiver::class.java)
+                .setAction(AgentStopReceiver.ACTION)
+                .setData(Uri.fromParts(AgentStopReceiver.SCHEME, action.token, null))
+            val button = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+            builder.addAction(0, getString(R.string.chat_stop_execution), button)
+        }
+        takeoverPrompt.value?.takeUnless { state == AgentState.STOPPING }?.let { prompt ->
             builder.setContentTitle(getString(R.string.takeover_title))
                 .setContentText(getString(prompt.descriptionResource()))
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -285,6 +322,19 @@ class AgentExecutionService : Service() {
     private fun updateNotification(state: AgentState) {
         val nm = getSystemService(NotificationManager::class.java)
         nm.notify(NOTIFICATION_ID, buildNotification(state))
+    }
+}
+
+class AgentStopReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION || intent.data?.scheme != SCHEME) return
+        val token = intent.data?.schemeSpecificPart ?: return
+        AgentExecutionService.requestStopFromNotification(token)
+    }
+
+    internal companion object {
+        const val ACTION = "com.alipay.pi.agent.STOP_EXECUTION"
+        const val SCHEME = "solopi-agent-stop"
     }
 }
 
@@ -315,6 +365,11 @@ enum class AgentState(
         title = "SoloPi 等待响应中",
         description = "正在等待模型返回结果…",
         icon = android.R.drawable.ic_menu_send
+    ),
+    STOPPING(
+        title = "SoloPi",
+        description = "",
+        icon = android.R.drawable.ic_menu_close_clear_cancel
     )
 }
 

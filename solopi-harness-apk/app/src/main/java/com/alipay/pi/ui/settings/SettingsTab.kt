@@ -10,7 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.alipay.pi.data.model.AppLanguage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,12 +21,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Add
@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.Storage
@@ -43,7 +42,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -53,9 +51,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -84,6 +82,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.alipay.pi.testing.LegacyScreenshotStorage
 import com.alipay.pi.testing.LegacyHistoryStore
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 
 /**
  * Settings overview with a consistent entry for each settings page.
@@ -174,66 +173,67 @@ fun SettingsTab(
         }
     }
 
+    val commonEntries = listOf(
+        SettingEntry(stringResource(R.string.solopi_settings_model), stringResource(R.string.solopi_settings_model_desc), Icons.Filled.Tune, ModelConfigActivity::class.java),
+        SettingEntry(stringResource(R.string.solopi_settings_permissions), stringResource(R.string.solopi_settings_permissions_desc), Icons.Filled.HealthAndSafety, PermissionSettingsActivity::class.java),
+    )
     val agentEntries = listOf(
         SettingEntry(stringResource(R.string.solopi_settings_agent), stringResource(R.string.solopi_settings_agent_desc), Icons.Filled.SmartToy, AgentConfigActivity::class.java),
         SettingEntry(stringResource(R.string.solopi_settings_memory), stringResource(R.string.solopi_settings_memory_desc), Icons.Filled.Memory, MemoryManagementActivity::class.java),
         SettingEntry(stringResource(R.string.daily_notification_title), stringResource(R.string.daily_notification_settings_desc), Icons.Filled.Notifications, NotificationDailyActivity::class.java),
-        SettingEntry(stringResource(R.string.solopi_settings_model), stringResource(R.string.solopi_settings_model_desc), Icons.Filled.Tune, ModelConfigActivity::class.java),
         SettingEntry(stringResource(R.string.solopi_settings_runtime), stringResource(R.string.solopi_settings_runtime_desc), Icons.Filled.Settings, RunningConfigActivity::class.java),
         SettingEntry(stringResource(R.string.solopi_settings_skill), stringResource(R.string.solopi_settings_skill_desc), Icons.Filled.Extension, SkillListActivity::class.java),
-        SettingEntry(stringResource(R.string.solopi_settings_compatibility), stringResource(R.string.solopi_settings_compatibility_desc), Icons.Filled.PlayCircle, SoloPiCompatibilityActivity::class.java),
-        SettingEntry(stringResource(R.string.solopi_settings_permissions), stringResource(R.string.solopi_settings_permissions_desc), Icons.Filled.HealthAndSafety, PermissionSettingsActivity::class.java),
+    )
+    val integrationEntries = listOf(
         SettingEntry(stringResource(R.string.solopi_settings_a2a), stringResource(R.string.solopi_settings_a2a_desc), Icons.Filled.Wifi, A2AEndpointActivity::class.java),
         SettingEntry(stringResource(R.string.solopi_settings_mcp), stringResource(R.string.solopi_settings_mcp_desc), Icons.Filled.Build, McpServerListActivity::class.java)
     )
+    val deviceCompatibility = SettingEntry(stringResource(R.string.solopi_settings_compatibility), stringResource(R.string.solopi_settings_compatibility_desc), Icons.Filled.PlayCircle, SoloPiCompatibilityActivity::class.java)
+    val openSection: (SoloPiSettingsSection) -> Unit = { section ->
+        context.startActivity(Intent(context, SoloPiSettingsDetailActivity::class.java).apply {
+            putExtra(SoloPiSettingsDetailActivity.EXTRA_SECTION, section.name)
+        })
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.solopi_settings_title)) },
-                navigationIcon = {
-                    onOpenDrawer?.let { open ->
-                        IconButton(onClick = open) {
-                            Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_open_drawer))
-                        }
-                    }
-                }
-            )
+            WorkspaceTopBar(title = stringResource(R.string.solopi_settings_title), onOpenDrawer = onOpenDrawer)
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding)
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Agent settings cards
-            items(agentEntries.size) { index ->
-                val entry = agentEntries[index]
-                SettingCard(
-                    title = entry.title,
-                    description = entry.description,
-                    icon = entry.icon,
-                    onClick = { context.startActivity(Intent(context, entry.targetActivity)) }
-                )
-            }
-
-            // Divider
             item {
-                Spacer(Modifier.height(8.dp))
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                Spacer(Modifier.height(4.dp))
+                SettingEntryGroup(stringResource(R.string.settings_group_common), commonEntries)
             }
-
-            items(SoloPiSettingsSection.entries.size) { index ->
-                val section = SoloPiSettingsSection.entries[index]
-                SettingCard(
-                    title = stringResource(section.titleResource),
-                    description = stringResource(section.summaryResource),
-                    icon = section.icon,
-                    onClick = {
-                        context.startActivity(Intent(context, SoloPiSettingsDetailActivity::class.java).apply {
-                            putExtra(SoloPiSettingsDetailActivity.EXTRA_SECTION, section.name)
-                        })
+            item {
+                SettingEntryGroup(stringResource(R.string.settings_group_agent), agentEntries)
+            }
+            item {
+                SettingGroup(stringResource(R.string.settings_group_device)) {
+                    SettingActivityLink(deviceCompatibility)
+                    SettingRowDivider()
+                    SoloPiSettingsSection.entries.filter { it != SoloPiSettingsSection.DATA_STORAGE }
+                        .forEachIndexed { index, section ->
+                            if (index > 0) SettingRowDivider()
+                            SettingLink(stringResource(section.titleResource), stringResource(section.summaryResource), section.icon) {
+                                openSection(section)
+                            }
+                        }
+                }
+            }
+            item {
+                SettingEntryGroup(stringResource(R.string.settings_group_integrations), integrationEntries)
+            }
+            item {
+                val section = SoloPiSettingsSection.DATA_STORAGE
+                SettingGroup(stringResource(section.titleResource)) {
+                    SettingLink(stringResource(section.titleResource), stringResource(section.summaryResource), section.icon) {
+                        openSection(section)
                     }
-                )
+                }
             }
             if (hasScreenshotBackups) item {
                 SettingCard(stringResource(R.string.screenshot_backup_export), stringResource(R.string.screenshot_backup_export_desc), Icons.Filled.Storage) {
@@ -268,8 +268,10 @@ fun SettingsTab(
             }
             item { SectionHeader(stringResource(R.string.solopi_section_about)) }
             item {
-                TextRow("SoloPi-AI", stringResource(R.string.solopi_about_desc), BuildConfig.VERSION_NAME) {
-                    context.startActivity(Intent(context, SoloPiAboutActivity::class.java))
+                Surface(shape = MaterialTheme.shapes.large) {
+                    TextRow(stringResource(R.string.solopi_about_product_name), stringResource(R.string.solopi_about_desc), BuildConfig.VERSION_NAME) {
+                        context.startActivity(Intent(context, SoloPiAboutActivity::class.java))
+                    }
                 }
             }
             item { Spacer(Modifier.height(24.dp)) }
@@ -315,17 +317,13 @@ internal fun SoloPiSettingsDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(section.titleResource)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
+            WorkspaceTopBar(title = stringResource(section.titleResource), onBack = onBack)
         }
     ) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        ) {
             when (section) {
                 SoloPiSettingsSection.RECORD_REPLAY -> {
                     item { SwitchRow(stringResource(R.string.automation_floating_controls), stringResource(R.string.automation_floating_controls_desc), settings.automationFloatingControls) { soloPiViewModel.update { s -> s.copy(automationFloatingControls = it) } } }
@@ -578,33 +576,68 @@ private fun GlobalParametersDialog(
     )
 }
 
-// === Setting Card (launches Activity) ===
 @Composable
 private fun SettingCard(title: String, description: String, icon: ImageVector, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Surface(shape = MaterialTheme.shapes.large) { SettingLink(title, description, icon, onClick) }
+}
+
+@Composable
+private fun SettingGroup(title: String, content: @Composable () -> Unit) {
+    Column {
+        SectionHeader(title)
+        Surface(shape = MaterialTheme.shapes.large) { Column { content() } }
+    }
+}
+
+@Composable
+private fun SettingEntryGroup(title: String, entries: List<SettingEntry>) {
+    SettingGroup(title) {
+        entries.forEachIndexed { index, entry ->
+            if (index > 0) SettingRowDivider()
+            SettingActivityLink(entry)
         }
     }
-    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun SettingActivityLink(entry: SettingEntry) {
+    val context = LocalContext.current
+    SettingLink(entry.title, entry.description, entry.icon) {
+        context.startActivity(Intent(context, entry.targetActivity))
+    }
+}
+
+@Composable
+private fun SettingRowDivider() {
+    HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Composable
+private fun SettingLink(title: String, description: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
+            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 // === Section Header ===
 @Composable
 fun SectionHeader(title: String) {
-    Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp, end = 16.dp)) {
-        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    Column(modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 8.dp, end = 4.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

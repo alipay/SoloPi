@@ -3,6 +3,7 @@ package com.alipay.pi.ui.live
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alipay.pi.data.model.AdbEndpoint
+import com.alipay.pi.data.repository.SoloPiSettingsRepository
 import com.alipay.pi.service.adb.AdbManager
 import com.alipay.pi.testing.DirectRecordingCoordinator
 import com.alipay.pi.testing.LiveControlCoordinator
@@ -15,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -22,7 +24,8 @@ import kotlinx.coroutines.withContext
 internal class LiveControlViewModel @Inject constructor(
     private val coordinator: LiveControlCoordinator,
     private val adb: AdbManager,
-    private val recording: DirectRecordingCoordinator
+    private val recording: DirectRecordingCoordinator,
+    private val settings: SoloPiSettingsRepository,
 ) : ViewModel() {
     val state = coordinator.state
     val adbState = adb.connectionState
@@ -39,7 +42,20 @@ internal class LiveControlViewModel @Inject constructor(
     fun connectLocal(portText: String) {
         val port = portText.toIntOrNull()?.takeIf { it in 1..65535 } ?: run { mutableMessage.value = "invalid_local_port"; return }
         mutableMessage.value = null
-        viewModelScope.launch { adb.connect("localhost", port) }
+        viewModelScope.launch {
+            val endpoint = AdbEndpoint("localhost", port)
+            val previousServer = settings.settingsFlow.first().adbServer
+            adb.connect(endpoint.host, endpoint.port)
+            if (adb.connectedEndpoint() != endpoint) return@launch
+            try {
+                settings.updateSetting { current ->
+                    if (current.adbServer == previousServer) current.copy(adbServer = "${endpoint.host}:${endpoint.port}")
+                    else current
+                }
+            } catch (_: java.io.IOException) {
+                mutableMessage.value = "local_endpoint_save_failed"
+            }
+        }
     }
 
     fun pairLocal(portText: String, code: String) {

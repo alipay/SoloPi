@@ -53,6 +53,8 @@
 
         <receiver android:name=".testing.DirectRecordingStopReceiver" android:exported="false" />
         <receiver android:name=".testing.ReplayStopReceiver" android:exported="false" />
+        <receiver android:name=".service.agent.AgentStopReceiver" android:exported="false" />
+        <receiver android:name=".service.adb.WirelessAdbPairingReceiver" android:exported="false" />
 
         <!-- Start hook point: MainActivity is the LAUNCHER entry -->
         <activity
@@ -128,6 +130,8 @@
         <activity
             android:name=".ui.settings.PermissionSettingsActivity"
             android:exported="false" />
+
+        <activity android:name=".ui.setup.DeviceSetupActivity" android:exported="false" />
 
         <activity
             android:name=".ui.settings.SoloPiCompatibilityActivity"

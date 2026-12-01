@@ -2,10 +2,13 @@ package com.alipay.pi.skill.builtin
 
 import android.content.Context
 import android.content.pm.PackageManager
+import com.alipay.pi.service.adb.AdbManager
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.skill.Skill
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.requiring
 import com.alipay.pi.testing.NetworkRestrictionController
 import com.alipay.pi.testing.NetworkRestrictionService
 import com.alipay.pi.testing.NetworkRestrictionState
@@ -21,7 +24,8 @@ import kotlinx.coroutines.delay
 class NetworkRestrictionSkill @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val controller: NetworkRestrictionController,
-    private val gson: Gson
+    private val gson: Gson,
+    private val adb: AdbManager,
 ) : Skill {
     override val id = "network_restriction"
     override val displayName = "网络环境限制"
@@ -73,6 +77,10 @@ class NetworkRestrictionSkill @Inject constructor(
         val duration = runCatching { toolCall.arguments.get("duration_seconds")?.asInt }.getOrNull() ?: 60
         if (duration !in 1..NetworkRestrictionController.MAX_DURATION_SECONDS) {
             return failure(toolCall, "duration_seconds must be between 1 and ${NetworkRestrictionController.MAX_DURATION_SECONDS}")
+        }
+        if (!adb.isLocalConnected) {
+            return failure(toolCall, "Local ADB is required to start network restriction")
+                .requiring(CapabilityPermission.LOCAL_ADB)
         }
         val requestedAt = System.currentTimeMillis()
         NetworkRestrictionService.start(context, targetPackage, duration)

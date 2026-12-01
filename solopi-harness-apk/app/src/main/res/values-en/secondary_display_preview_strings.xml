@@ -17,7 +17,7 @@
     <string name="secondary_display_preview">Floating screen preview</string>
     <string name="secondary_display_interactive_focus">Allow secondary display input focus</string>
     <string name="secondary_display_interactive_focus_desc">For chat tasks only. The primary screen loses input focus during the task; its keyboard and editing position may not be restored.</string>
-    <string name="secondary_display_preview_desc">Show the secondary screen during chat tasks; requires overlay permission</string>
+    <string name="secondary_display_preview_desc">Show the live secondary screen in the expanded Agent overlay. Requires overlay permission.</string>
     <string name="secondary_display_preview_permission">Overlay permission</string>
     <string name="secondary_display_preview_permission_desc">Tap to manage system overlay permission</string>
     <string name="secondary_display_preview_permission_granted">Allowed</string>

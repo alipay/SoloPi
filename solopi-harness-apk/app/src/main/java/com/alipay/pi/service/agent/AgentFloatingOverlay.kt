@@ -6,14 +6,21 @@ import android.content.Intent
 import android.graphics.PixelFormat
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.ScaleGestureDetector
+import android.view.ViewConfiguration
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -23,21 +30,32 @@ import android.widget.TextView
 import android.widget.ImageButton
 import android.widget.Button
 import android.widget.ScrollView
+import com.alipay.pi.R
+import com.alipay.pi.data.model.AppLanguage
+import com.alipay.pi.ui.MainActivity
 import com.alipay.pi.ui.chat.SecondaryReviewRequest
 import com.alipay.pi.ui.chat.SecondaryReviewStage
+import com.alipay.pi.ui.chat.TakeoverAction
+import com.alipay.pi.ui.chat.TakeoverPrompt
+import com.alipay.pi.ui.chat.TakeoverStage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancel
+import kotlin.math.roundToInt
 
 /**
  * Manages a floating overlay window that shows the current agent execution state
  * on top of all other apps. Requires [Settings.canDrawOverlays] permission.
  *
- * The overlay is a small pill-shaped view with a pulsing dot, state text,
- * and a tap action to bring the app back to foreground.
+ * Tap the status pill to open the preview and task controls.
+ * Manual control puts stop and return controls in the header.
  *
  * Lifecycle:
  * - [show]: Adds the overlay to the WindowManager
@@ -47,11 +65,25 @@ import kotlinx.coroutines.cancel
 class AgentFloatingOverlay(private val context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val expanded = MutableStateFlow(false)
+    private val textResources = AppLanguage.selectedTags(context).let { tags ->
+        // The service context can still have the system locale after a cold start.
+        if (tags.isBlank()) context.resources else context.createConfigurationContext(
+            Configuration().apply { setLocales(LocaleList.forLanguageTags(tags)) },
+        ).resources
+    }
 
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
     private var stateTextView: TextView? = null
-    private var dotView: View? = null
+    private var statusRing: View? = null
+    private var headerView: View? = null
+    private var collapseIndicator: ImageView? = null
+    private var expandedContent: View? = null
+    private var cardStopButton: ImageButton? = null
+    private var manualActions: View? = null
+    private var manualStopButton: Button? = null
+    private var returnControlButton: Button? = null
     private var previewView: ImageView? = null
     private var isShowing = false
     private var reviewView: View? = null
@@ -61,10 +93,9 @@ class AgentFloatingOverlay(private val context: Context) {
     private var pulseRunnable: Runnable? = null
     private var pulseAlpha = 1.0f
     private var pulseDirection = -1
+    private var statusRingColor = Color.TRANSPARENT
 
     companion object {
-        private const val TAG = "AgentFloatingOverlay"
-
         /** Check if overlay permission is granted. */
         fun hasPermission(context: Context): Boolean {
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -79,7 +110,7 @@ class AgentFloatingOverlay(private val context: Context) {
      * Show the floating overlay. If overlay permission is not granted, does nothing.
      * @param stateFlow The agent state flow to observe for updates.
      */
-    fun show(stateFlow: StateFlow<AgentState>, previewFlow: StateFlow<Bitmap?>) {
+    fun show(stateFlow: StateFlow<AgentState>, previewFlow: StateFlow<Bitmap?>, visibility: Flow<Boolean>) {
         if (!hasPermission(context)) return
         if (isShowing) return
 
@@ -87,8 +118,7 @@ class AgentFloatingOverlay(private val context: Context) {
         windowManager = wm
 
         overlayView = createOverlayView().also { view ->
-            stateTextView = view.findViewById(android.R.id.text1)
-            dotView = view.findViewById(android.R.id.icon1)
+            view.visibility = View.GONE
 
             val params = createLayoutParams()
             wm.addView(view, params)
@@ -97,16 +127,20 @@ class AgentFloatingOverlay(private val context: Context) {
             // Start pulse animation
             startPulseAnimation()
 
-            // Observe state changes
+            val takeover = AgentExecutionService.takeoverPrompt
             scope.launch {
-                stateFlow.collect { state ->
-                    updateState(state)
+                combine(stateFlow, takeover, expanded, ::Triple).collect { (state, prompt, open) ->
+                    renderControls(state, prompt, open)
                 }
             }
             scope.launch {
-                previewFlow.collect { frame ->
-                    previewView?.setImageBitmap(frame)
-                    previewView?.visibility = if (frame == null) View.GONE else View.VISIBLE
+                combine(previewFlow, takeover, expanded) { frame, prompt, open ->
+                    frame.takeIf { open && prompt?.stage != TakeoverStage.USER_CONTROL }
+                }.distinctUntilChanged().collect(::updatePreview)
+            }
+            scope.launch {
+                visibility.collect { show ->
+                    view.visibility = if (show) View.VISIBLE else View.GONE
                 }
             }
         }
@@ -127,7 +161,14 @@ class AgentFloatingOverlay(private val context: Context) {
         }
         overlayView = null
         stateTextView = null
-        dotView = null
+        statusRing = null
+        headerView = null
+        collapseIndicator = null
+        expandedContent = null
+        cardStopButton = null
+        manualActions = null
+        manualStopButton = null
+        returnControlButton = null
         previewView = null
         windowManager = null
         isShowing = false
@@ -148,6 +189,13 @@ class AgentFloatingOverlay(private val context: Context) {
             setPadding(padding, padding, padding, padding)
             setBackgroundColor(Color.WHITE)
         }
+        panel.addView(Button(context).apply {
+            text = textResources.getString(R.string.chat_stop_execution)
+            setOnClickListener {
+                isEnabled = false
+                AgentExecutionService.requestStop()
+            }
+        }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
         val stage = when (request.details.stage) {
             SecondaryReviewStage.BEFORE_INPUT -> com.alipay.pi.R.string.secondary_review_before_input
             SecondaryReviewStage.AFTER_FOCUS -> com.alipay.pi.R.string.secondary_review_after_focus
@@ -158,16 +206,16 @@ class AgentFloatingOverlay(private val context: Context) {
         val details = TextView(context).apply {
             setTextColor(Color.BLACK)
             textSize = 16f
-            text = listOf(context.getString(stage),
-                context.getString(com.alipay.pi.R.string.secondary_review_contact, request.details.contact),
-                context.getString(com.alipay.pi.R.string.secondary_review_message, request.details.text)).joinToString("\n")
+            text = listOf(textResources.getString(stage),
+                textResources.getString(com.alipay.pi.R.string.secondary_review_contact, request.details.contact),
+                textResources.getString(com.alipay.pi.R.string.secondary_review_message, request.details.text)).joinToString("\n")
         }
         val detailsScroll = ScrollView(context).apply { addView(details) }
         panel.addView(detailsScroll, LinearLayout.LayoutParams(-1, (120 * density).toInt()))
         val image = ImageView(context).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
             setImageBitmap(bitmap)
-            contentDescription = context.getString(com.alipay.pi.R.string.secondary_review_title)
+            contentDescription = textResources.getString(com.alipay.pi.R.string.secondary_review_title)
         }
         val imageFrame = FrameLayout(context).apply {
             clipChildren = true
@@ -180,11 +228,11 @@ class AgentFloatingOverlay(private val context: Context) {
             gravity = Gravity.END
         }
         buttons.addView(Button(context).apply {
-            text = context.getString(com.alipay.pi.R.string.secondary_review_reject)
+            text = textResources.getString(com.alipay.pi.R.string.secondary_review_reject)
             setOnClickListener { respond(false) }
         })
         buttons.addView(Button(context).apply {
-            text = context.getString(com.alipay.pi.R.string.secondary_review_confirm)
+            text = textResources.getString(com.alipay.pi.R.string.secondary_review_confirm)
             setOnClickListener { respond(true) }
         })
         panel.addView(buttons)
@@ -249,80 +297,90 @@ class AgentFloatingOverlay(private val context: Context) {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun createOverlayView(): View {
-        val density = context.resources.displayMetrics.density
-        val overlayWidth = minOf((224 * density).toInt(), context.resources.displayMetrics.widthPixels - (16 * density).toInt())
-
+        val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = createPillBackground()
+            elevation = dp(4).toFloat()
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(overlayWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
-            val pxH = (8 * density).toInt()
-            val pxV = (4 * density).toInt()
-            setPadding(pxH, pxV, pxH, pxV)
-        }
+            minimumHeight = dp(48)
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+            setPaddingRelative(dp(8), 0, dp(8), 0)
+            isFocusable = true
+            setOnClickListener { expanded.value = !expanded.value }
+        }.also { headerView = it }
 
-        // Pulsing dot
-        val dot = View(context).apply {
-            id = android.R.id.icon1
-            val size = (8 * density).toInt()
-            layoutParams = LinearLayout.LayoutParams(size, size)
+        val badge = FrameLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(32), dp(32))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
-        val dotWrapper = FrameLayout(context).apply {
-            addView(dot)
-            val dotMargin = (6 * density).toInt()
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dotMargin }
-        }
+        statusRing = View(context).also { badge.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        badge.addView(ImageView(context).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            background = roundedBackground(color(R.color.workspace_surface_low), 12)
+            clipToOutline = true
+        }, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+        header.addView(badge)
 
-        // State text
-        val text = TextView(context).apply {
-            id = android.R.id.text1
-            setTextColor(0xFF333333.toInt())
-            val textSize = 12f // sp
-            setTextSize(textSize)
+        stateTextView = TextView(context).apply {
+            setTextColor(color(R.color.workspace_on_surface))
+            textSize = 12f
             setSingleLine(true)
             ellipsize = TextUtils.TruncateAt.END
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-
-        header.addView(dotWrapper)
-        header.addView(text)
-        header.addView(ImageButton(context).apply {
-            setImageDrawable(android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                setColor(android.graphics.Color.DKGRAY)
-                setSize((14 * density).toInt(), (14 * density).toInt())
-            })
-            contentDescription = context.getString(com.alipay.pi.R.string.chat_stop_execution)
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            setOnClickListener { AgentExecutionService.requestStop() }
-            layoutParams = LinearLayout.LayoutParams((48 * density).toInt(), (48 * density).toInt())
-        })
+            maxWidth = dp(100)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            layoutParams = LinearLayout.LayoutParams(-2, -2, 1f).apply { marginStart = dp(8) }
+        }.also(header::addView)
+        collapseIndicator = ImageView(context).apply {
+            setImageResource(R.drawable.ic_agent_overlay_collapse)
+            setColorFilter(color(R.color.workspace_on_surface_variant))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            layoutParams = LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(8) }
+        }.also(header::addView)
+        manualActions = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+            manualStopButton = createTextAction(R.string.agent_overlay_stop).apply {
+                setOnClickListener { AgentExecutionService.requestStop() }
+            }.also(::addView)
+            returnControlButton = createTextAction(R.string.agent_overlay_resume, primary = true).also(::addView)
+        }.also(header::addView)
         container.addView(header)
+
+        val details = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            visibility = View.GONE
+        }
         previewView = ImageView(context).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
             visibility = View.GONE
-            contentDescription = context.getString(com.alipay.pi.R.string.secondary_display_preview)
-            layoutParams = LinearLayout.LayoutParams(minOf((160 * density).toInt(), overlayWidth), (240 * density).toInt()).apply {
+            contentDescription = textResources.getString(R.string.secondary_display_preview)
+            background = roundedBackground(color(R.color.workspace_surface_low), 8)
+            clipToOutline = true
+            layoutParams = LinearLayout.LayoutParams(0, 0).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
+                marginStart = dp(6)
+                marginEnd = dp(6)
             }
+        }.also(details::addView)
+        val footer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            setPaddingRelative(dp(4), 0, dp(4), 0)
+            addView(createTextAction(R.string.agent_overlay_open_chat).apply {
+                setOnClickListener { openChat() }
+            })
+            cardStopButton = createStopButton().also(::addView)
         }
-        container.addView(previewView)
-
-        // Tap to bring app to foreground
-        container.setOnClickListener {
-            val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            if (intent != null) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                context.startActivity(intent)
-            }
-        }
+        details.addView(footer)
+        container.addView(details)
+        expandedContent = details
 
         // Drag to reposition
         var initialX = 0
@@ -331,9 +389,9 @@ class AgentFloatingOverlay(private val context: Context) {
         var initialTouchY = 0
         var isDragging = false
 
-        container.setOnTouchListener { v, event ->
+        header.setOnTouchListener { v, event ->
             val wm = windowManager ?: return@setOnTouchListener false
-            val params = v.layoutParams as? WindowManager.LayoutParams ?: return@setOnTouchListener false
+            val params = container.layoutParams as? WindowManager.LayoutParams ?: return@setOnTouchListener false
 
             when (event.action) {
                 android.view.MotionEvent.ACTION_DOWN -> {
@@ -347,18 +405,20 @@ class AgentFloatingOverlay(private val context: Context) {
                 android.view.MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX.toInt() - initialTouchX
                     val dy = event.rawY.toInt() - initialTouchY
-                    if (dx * dx + dy * dy > 25 * density * density) {
+                    if (dx * dx + dy * dy > touchSlop * touchSlop) {
                         isDragging = true
                     }
                     if (isDragging) {
-                        params.x = initialX - dx
-                        params.y = initialY + dy
-                        wm.updateViewLayout(v, params)
+                        val metrics = context.resources.displayMetrics
+                        // With right gravity, x is the inset from the right edge.
+                        params.x = (initialX - dx).coerceIn(0, (metrics.widthPixels - container.width).coerceAtLeast(0))
+                        params.y = (initialY + dy).coerceAtLeast(0)
+                        wm.updateViewLayout(container, params)
                     }
                     true
                 }
                 android.view.MotionEvent.ACTION_UP -> {
-                    if (!isDragging) {
+                    if (!isDragging && v.isClickable) {
                         v.performClick()
                     }
                     true
@@ -368,6 +428,83 @@ class AgentFloatingOverlay(private val context: Context) {
         }
 
         return container
+    }
+
+    private fun openChat() {
+        expanded.value = false
+        context.startActivity(Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(MainActivity.EXTRA_NAV_TAB, "chat")
+        })
+    }
+
+    private fun createTextAction(label: Int, primary: Boolean = false): Button =
+        Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+            text = textResources.getText(label)
+            isAllCaps = false
+            textSize = 12f
+            setTextColor(color(if (primary) R.color.workspace_on_primary else R.color.workspace_on_surface_variant))
+            minimumWidth = dp(48)
+            minWidth = dp(48)
+            minimumHeight = dp(48)
+            minHeight = dp(48)
+            if (primary) {
+                val fill = RippleDrawable(
+                    ColorStateList.valueOf(0x33FFFFFF),
+                    roundedBackground(color(R.color.workspace_primary), 10),
+                    null,
+                )
+                background = InsetDrawable(fill, 0, dp(5), 0, dp(5))
+            }
+            setPaddingRelative(dp(8), 0, dp(8), 0)
+            layoutParams = LinearLayout.LayoutParams(-2, -2)
+        }
+
+    private fun createStopButton(): ImageButton = ImageButton(context).apply {
+        setImageResource(R.drawable.ic_agent_overlay_stop)
+        setColorFilter(color(R.color.workspace_on_surface))
+        contentDescription = textResources.getString(R.string.chat_stop_execution)
+        background = RippleDrawable(
+            ColorStateList.valueOf(color(R.color.workspace_outline_variant)),
+            null,
+            roundedBackground(Color.WHITE, 10),
+        )
+        setOnClickListener { AgentExecutionService.requestStop() }
+        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+    }
+
+    private fun color(resource: Int): Int = context.getColor(resource)
+
+    private fun roundedBackground(fill: Int, radius: Int) = GradientDrawable().apply {
+        setColor(fill)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).roundToInt()
+
+    private fun maxOverlayWidth(): Int =
+        minOf(dp(184), (context.resources.displayMetrics.widthPixels - dp(16)).coerceAtLeast(1))
+
+    private fun updatePreview(frame: Bitmap?) {
+        val preview = previewView ?: return
+        if (frame == null) {
+            preview.visibility = View.GONE
+            preview.setImageDrawable(null)
+            return
+        }
+        val maxWidth = (maxOverlayWidth() - dp(6) * 2).coerceAtLeast(1)
+        val maxHeight = minOf(dp(240), (context.resources.displayMetrics.heightPixels - dp(128)).coerceAtLeast(1))
+        val scale = minOf(maxWidth.toFloat() / frame.width, maxHeight.toFloat() / frame.height)
+        val width = (frame.width * scale).roundToInt().coerceAtLeast(1)
+        val height = (frame.height * scale).roundToInt().coerceAtLeast(1)
+        val layout = preview.layoutParams
+        if (layout.width != width || layout.height != height) {
+            layout.width = width
+            layout.height = height
+            preview.layoutParams = layout
+        }
+        preview.setImageBitmap(frame)
+        preview.visibility = View.VISIBLE
     }
 
     private fun createLayoutParams(): WindowManager.LayoutParams {
@@ -382,56 +519,85 @@ class AgentFloatingOverlay(private val context: Context) {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             type,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            x = 0
-            // Center vertically within the status bar area
-            val statusBarHeight = context.resources.getIdentifier(
-                "status_bar_height", "dimen", "android"
-            ).let { resId ->
-                if (resId > 0) context.resources.getDimensionPixelSize(resId) else 0
-            }
-            y = statusBarHeight / 2
-        }
-    }
-
-    @SuppressLint("PrivateApi")
-    private fun createPillBackground(): android.graphics.drawable.GradientDrawable {
-        return android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-            setColor(0xF0FFFFFF.toInt()) // Semi-transparent white
-            cornerRadius = 16f * context.resources.displayMetrics.density
-            // Add subtle border
-            setStroke(
-                (1 * context.resources.displayMetrics.density).toInt(),
-                0x20000000
-            )
-            // Shadow-like elevation via padding is handled by the system
+            gravity = Gravity.TOP or Gravity.RIGHT
+            x = dp(8)
+            y = dp(64) // Below the app bar, with room for controls at the top edge.
+            setTitle("SoloPi Agent")
         }
     }
 
     // --- State Update ---
 
-    private fun updateState(state: AgentState) {
+    private fun renderControls(state: AgentState, prompt: TakeoverPrompt?, open: Boolean) {
         if (!isShowing) return
-        stateTextView?.text = state.description
-        dotView?.setBackgroundColor(dotColorForState(state))
-        // Reset pulse
-        pulseAlpha = 1.0f
-        dotView?.alpha = pulseAlpha
-    }
+        val manualPrompt = prompt?.takeIf { it.stage == TakeoverStage.USER_CONTROL }
+        val manual = manualPrompt != null
+        val showDetails = open && !manual
+        val canStop = state != AgentState.STOPPING && state != AgentState.IDLE
+        if (manual && open) expanded.value = false
 
-    private fun dotColorForState(state: AgentState): Int {
-        return when (state) {
-            AgentState.IDLE -> 0xFF9E9E9E.toInt()  // Gray
-            AgentState.THINKING -> 0xFF2196F3.toInt()  // Blue
-            AgentState.EXECUTING_TOOLS -> 0xFFFF9800.toInt() // Orange
-            AgentState.WAITING_FOR_RESPONSE -> 0xFF9C27B0.toInt() // Purple
+        val statusLabel = when (state) {
+            AgentState.IDLE -> null
+            AgentState.THINKING -> textResources.getString(R.string.agent_overlay_thinking)
+            AgentState.EXECUTING_TOOLS -> textResources.getString(R.string.agent_overlay_running)
+            AgentState.WAITING_FOR_RESPONSE -> textResources.getString(R.string.agent_overlay_waiting)
+            AgentState.STOPPING -> textResources.getString(R.string.chat_execution_stopping)
         }
+        val displayedStatus = if (manual && canStop) {
+            textResources.getString(R.string.agent_overlay_manual_control)
+        } else {
+            statusLabel
+        }
+        val showStatus = (manual || (showDetails && state != AgentState.EXECUTING_TOOLS)) && displayedStatus != null
+        stateTextView?.apply {
+            text = displayedStatus.takeIf { showStatus }
+            visibility = when {
+                showStatus -> View.VISIBLE
+                showDetails -> View.INVISIBLE
+                else -> View.GONE
+            }
+        }
+        collapseIndicator?.visibility = if (showDetails) View.VISIBLE else View.GONE
+        headerView?.apply {
+            isClickable = !manual
+            isFocusable = !manual
+            contentDescription = if (manual) null else listOfNotNull(
+                displayedStatus,
+                textResources.getString(if (showDetails) R.string.chat_collapse else R.string.agent_overlay_expand),
+            ).joinToString(", ")
+        }
+        stateTextView?.importantForAccessibility = if (manual) {
+            View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        } else {
+            View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        overlayView?.background = roundedBackground(color(R.color.workspace_surface), if (manual || showDetails) 16 else 24).apply {
+            setStroke(dp(1), color(R.color.workspace_outline_variant))
+        }
+        expandedContent?.visibility = if (showDetails) View.VISIBLE else View.GONE
+        cardStopButton?.isEnabled = canStop
+        manualActions?.visibility = if (manual) View.VISIBLE else View.GONE
+        manualStopButton?.isEnabled = canStop
+        returnControlButton?.apply {
+            isEnabled = canStop
+            setOnClickListener {
+                manualPrompt?.let { AgentExecutionService.respondTakeover(it.id, TakeoverAction.RETURN) }
+            }
+        }
+        val ringColor = when {
+            !canStop -> color(R.color.workspace_outline)
+            manual || state == AgentState.WAITING_FOR_RESPONSE -> 0xFFB47A23.toInt()
+            else -> color(R.color.workspace_primary)
+        }
+        if (ringColor != statusRingColor) {
+            statusRingColor = ringColor
+            statusRing?.background = roundedBackground(Color.TRANSPARENT, 16).apply { setStroke(dp(2), ringColor) }
+        }
+        pulseAlpha = 1f
+        statusRing?.alpha = pulseAlpha
     }
 
     // --- Pulse Animation ---
@@ -450,7 +616,7 @@ class AgentFloatingOverlay(private val context: Context) {
                     pulseAlpha = 1.0f
                     pulseDirection = -1
                 }
-                dotView?.alpha = pulseAlpha
+                statusRing?.alpha = pulseAlpha
                 handler.postDelayed(this, 40L) // ~25fps
             }
         }

@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.clickable
@@ -58,7 +60,7 @@ class LegacyHistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val kind = if (intent.getStringExtra(EXTRA_KIND) == "performance") "performance" else "replay"
         viewModel.start(kind)
-        setContent { MaterialTheme { LegacyHistoryScreen(viewModel, ::finish) } }
+        setContent { SoloPiTheme { LegacyHistoryScreen(viewModel, ::finish) } }
     }
     companion object {
         private const val EXTRA_KIND = "kind"
@@ -194,10 +196,10 @@ private fun LegacyHistoryScreen(viewModel: LegacyHistoryViewModel, close: () -> 
             text = { Text(message) }, confirmButton = { TextButton(onClick = viewModel::clearDeleteError) { Text(stringResource(R.string.common_confirm)) } })
     }
     androidx.activity.compose.BackHandler(enabled = state.openingDetail) { viewModel.backToList() }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.legacy_history_title)) },
-        navigationIcon = { IconButton(onClick = { if (state.openingDetail) viewModel.backToList() else close() }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-        } }) }) { padding ->
+    Scaffold(topBar = {
+        WorkspaceTopBar(stringResource(R.string.legacy_history_title),
+            onBack = { if (state.openingDetail) viewModel.backToList() else close() })
+    }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp)) {
             if (state.loading || state.deleting) item { CircularProgressIndicator() }
             else if (state.error) item {

@@ -26,14 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alipay.pi.service.accessibility.AccessibilityCoreService
+import com.alipay.pi.R
+import com.alipay.pi.service.permission.CapabilityPermission
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
+import com.alipay.pi.ui.setup.openPermissionSettings
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 
 @AndroidEntryPoint
 class PermissionSettingsActivity : AppCompatActivity() {
@@ -43,7 +46,7 @@ class PermissionSettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 PermissionSettingsScreen(
                     viewModel = viewModel,
                     onBack = { finish() }
@@ -67,6 +70,7 @@ fun PermissionSettingsScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var reconnecting by remember { mutableStateOf(false) }
     val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         scope.launch { viewModel.refreshAll() }
     }
@@ -79,13 +83,9 @@ fun PermissionSettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("权限管理") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                },
+            WorkspaceTopBar(
+                title = stringResource(R.string.solopi_settings_permissions),
+                onBack = onBack,
                 actions = {
                     IconButton(
                         onClick = {
@@ -127,9 +127,27 @@ fun PermissionSettingsScreen(
                                 storageLauncher.launch(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE))
                             } else if (perm.id == PermissionSettingsViewModel.PERMISSION_LEGACY_STORAGE) {
                                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
-                            } else handlePermissionAction(context, perm, viewModel, scope)
+                            } else handlePermissionAction(context, perm)
                         }
                     )
+                    if (perm.id == PermissionSettingsViewModel.PERMISSION_ADB && perm.status == PermissionStatus.DENIED) {
+                        TextButton(
+                            enabled = !reconnecting && !state.isRefreshing,
+                            onClick = {
+                                reconnecting = true
+                                scope.launch {
+                                    try {
+                                        if (!viewModel.reconnectAdb()) {
+                                            Toast.makeText(context, R.string.setup_connect_failed, Toast.LENGTH_LONG).show()
+                                        }
+                                        viewModel.refreshAll()
+                                    } finally {
+                                        reconnecting = false
+                                    }
+                                }
+                            },
+                        ) { Text(stringResource(R.string.setup_adb_reconnect_configured)) }
+                    }
                     if (perm.id == PermissionSettingsViewModel.PERMISSION_LEGACY_STORAGE && perm.status == PermissionStatus.DENIED) {
                         TextButton(onClick = {
                             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
@@ -192,7 +210,7 @@ fun PermissionSettingsScreen(
                 Text(
                     text = """
                         |• 无障碍服务：核心权限，提供手势操作、UI树读取和截图能力
-                        |• 本地 ADB 连接：通过 localhost:5555 连接本地 adbd，提供 tap/swipe/install 等操作，需要先执行 setprop service.adb.tcp.port 5555 && start adbd
+                        |• 本地 ADB 连接：优先使用系统无线调试，支持点击、滑动和安装等操作。旧设备可配置已有的 TCP 端口。
                         |• Shell 执行：作为无障碍的回退方案，需要 root 或 userdebug 系统构建
                         |• 获取全部应用信息：允许查询所有已安装应用，phone_open_app 依赖此权限
                         |• 通知监听：用于读取和管理设备通知
@@ -296,12 +314,15 @@ fun PermissionItemRow(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = item.label,
+                        text = item.labelRes?.let { stringResource(it) } ?: item.label,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = item.description,
+                        text = listOfNotNull(
+                            item.descriptionRes?.let { stringResource(it) },
+                            item.description.takeIf { it.isNotBlank() },
+                        ).joinToString("\n"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -309,18 +330,16 @@ fun PermissionItemRow(
             }
 
             // 操作按钮
-            if (item.isOpenSystemPage) {
+            if (item.id == PermissionSettingsViewModel.PERMISSION_ADB) {
+                TextButton(onClick = onAction) {
+                    Text(stringResource(R.string.setup_adb_manage), fontSize = 13.sp)
+                }
+            } else if (item.isOpenSystemPage) {
                 TextButton(onClick = onAction) {
                     Text(
                         text = if (item.status == PermissionStatus.GRANTED) "查看" else "开启",
                         fontSize = 13.sp
                     )
-                }
-            } else if (item.id == PermissionSettingsViewModel.PERMISSION_ADB
-                && item.status != PermissionStatus.GRANTED) {
-                // ADB 未连接时显示重试按钮
-                TextButton(onClick = onAction) {
-                    Text("重试", fontSize = 13.sp)
                 }
             } else {
                 // Shell 权限只显示状态，不能跳转
@@ -353,61 +372,14 @@ fun PermissionItemRow(
 private fun handlePermissionAction(
     context: android.content.Context,
     perm: PermissionItem,
-    viewModel: PermissionSettingsViewModel,
-    scope: kotlinx.coroutines.CoroutineScope
 ) {
     when (perm.id) {
-        PermissionSettingsViewModel.PERMISSION_ACCESSIBILITY -> {
-            // 跳转到无障碍设置
-            try {
-                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
-            } catch (e: Exception) {
-                // fallback
-                context.startActivity(Intent(Settings.ACTION_SETTINGS))
-            }
-        }
-
-        PermissionSettingsViewModel.PERMISSION_NOTIFICATION -> {
-            // 跳转到通知监听设置
-            try {
-                val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
-            } catch (e: Exception) {
-                context.startActivity(Intent(Settings.ACTION_SETTINGS))
-            }
-        }
-
-        PermissionSettingsViewModel.PERMISSION_OVERLAY -> {
-            // 跳转到悬浮窗设置
-            try {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:${context.packageName}")
-                )
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
-            } catch (e: Exception) {
-                // Fallback: 跳转到应用详情页（部分国产 ROM 不支持 ACTION_MANAGE_OVERLAY_PERMISSION）
-                try {
-                    val intent = Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:${context.packageName}")
-                    )
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(intent)
-                    Toast.makeText(
-                        context,
-                        "请在应用详情中找到「显示在其他应用上层」并开启",
-                        Toast.LENGTH_LONG
-                    ).show()
-                } catch (e2: Exception) {
-                    context.startActivity(Intent(Settings.ACTION_SETTINGS))
-                }
-            }
-        }
+        PermissionSettingsViewModel.PERMISSION_ACCESSIBILITY ->
+            context.openPermissionSettings(CapabilityPermission.ACCESSIBILITY)
+        PermissionSettingsViewModel.PERMISSION_NOTIFICATION ->
+            context.openPermissionSettings(CapabilityPermission.NOTIFICATION_ACCESS)
+        PermissionSettingsViewModel.PERMISSION_OVERLAY ->
+            context.openPermissionSettings(CapabilityPermission.OVERLAY)
 
         PermissionSettingsViewModel.PERMISSION_WRITE_SETTINGS -> {
             // 跳转到修改系统设置
@@ -451,18 +423,7 @@ private fun handlePermissionAction(
             }
         }
 
-        PermissionSettingsViewModel.PERMISSION_ADB -> {
-            // ADB 未连接时尝试重新连接
-            scope.launch {
-                Toast.makeText(context, "正在重新连接 ADB…", Toast.LENGTH_SHORT).show()
-                val success = viewModel.reconnectAdb()
-                if (success) {
-                    Toast.makeText(context, "ADB 连接成功", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(context, "ADB 连接失败，请确认 5555 端口已开启", Toast.LENGTH_LONG).show()
-                }
-                viewModel.refreshAll()
-            }
-        }
+        PermissionSettingsViewModel.PERMISSION_ADB ->
+            context.openPermissionSettings(CapabilityPermission.LOCAL_ADB, adbOnly = false)
     }
 }

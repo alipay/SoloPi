@@ -3,7 +3,6 @@ package com.alipay.pi.ui.performance
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alipay.pi.R
@@ -12,6 +11,7 @@ import com.alipay.pi.data.db.PerformanceSessionStatus
 import com.alipay.pi.data.db.PerformanceResponseEventEntity
 import com.alipay.pi.data.model.PerformanceSnapshot
 import com.alipay.pi.data.repository.PerformanceSessionRepository
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.testing.PerformanceSessionService
 import com.alipay.pi.testing.PerformanceMetrics
 import com.alipay.pi.testing.PerformancePreviewPhase
@@ -28,6 +28,7 @@ import com.alipay.pi.testing.NetworkRestrictionState
 import com.alipay.pi.testing.DirectRecordingCoordinator
 import com.alipay.pi.testing.RecordingTarget
 import com.alipay.pi.ui.UiMessage
+import com.alipay.pi.ui.setup.PermissionSetupNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
@@ -68,7 +69,8 @@ class PerformanceViewModel @Inject constructor(
     private val previewStatus: PerformancePreviewStatus,
     private val networkController: NetworkRestrictionController,
     private val recording: DirectRecordingCoordinator,
-    private val application: Application
+    private val application: Application,
+    private val permissionSetup: PermissionSetupNavigator,
 ) : ViewModel() {
 
     data class State(
@@ -244,11 +246,7 @@ class PerformanceViewModel @Inject constructor(
             _state.update { it.copy(error = message(R.string.perf_select_metric)) }
             return
         }
-        if (snapshot.showOverlay && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M &&
-            !android.provider.Settings.canDrawOverlays(application)) {
-            _state.update { it.copy(error = message(R.string.perf_overlay_permission_required)) }
-            return
-        }
+        if (snapshot.showOverlay && !checkOverlayPermission()) return
 
         val sessionId = UUID.randomUUID().toString()
         val name = snapshot.sessionName.trim().ifBlank { targetLabel(pkg) }
@@ -295,13 +293,13 @@ class PerformanceViewModel @Inject constructor(
         val error = when {
             !form.deviceScope && launch == null -> R.string.perf_error_invalid_target
             form.selectedMetrics.isEmpty() -> R.string.perf_select_metric
-            !Settings.canDrawOverlays(application) -> R.string.perf_overlay_permission_required
             else -> null
         }
         if (error != null) {
             _state.update { it.copy(error = message(error), message = null) }
             return
         }
+        if (!checkOverlayPermission()) return
         val id = UUID.randomUUID().toString()
         _state.update { it.copy(isBusy = true, error = null, message = null) }
         viewModelScope.launch {
@@ -359,15 +357,20 @@ class PerformanceViewModel @Inject constructor(
         val running = _state.value.runningSession
         if (preview == null && running == null) return
         if (_state.value.isBusy) return
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M && !android.provider.Settings.canDrawOverlays(application)) {
-            _state.update { it.copy(error = message(R.string.perf_overlay_permission_required)) }
-            return
-        }
+        if (!checkOverlayPermission()) return
         try {
             if (preview != null) PerformanceSessionService.showPreview(application, preview.id)
             else PerformanceSessionService.showOverlay(application, requireNotNull(running).id)
         }
         catch (e: Exception) { _state.update { it.copy(error = message(R.string.perf_overlay_show_failed)) } }
+    }
+
+    private fun checkOverlayPermission(): Boolean {
+        val permission = CapabilityPermission.OVERLAY
+        if (!permissionSetup.needsPermission(permission)) return true
+        _state.update { it.copy(error = message(R.string.perf_overlay_permission_required), message = null) }
+        permissionSetup.openMissing(permission)
+        return false
     }
 
     fun stopCollection() {
@@ -592,6 +595,12 @@ class PerformanceViewModel @Inject constructor(
         if (state.networkBusy || state.networkUnconfirmed || state.network.active || state.network.restorePending) return
         if (!PACKAGE_NAME.matches(target) || runCatching { application.packageManager.getApplicationInfo(target, 0) }.isFailure) {
             _state.update { it.copy(networkMessage = message(R.string.perf_network_target_invalid)) }
+            return
+        }
+        val permission = CapabilityPermission.LOCAL_ADB
+        if (permissionSetup.needsPermission(permission)) {
+            _state.update { it.copy(networkMessage = message(R.string.perf_network_adb_unavailable)) }
+            permissionSetup.openMissing(permission)
             return
         }
         val requestedAt = System.currentTimeMillis()

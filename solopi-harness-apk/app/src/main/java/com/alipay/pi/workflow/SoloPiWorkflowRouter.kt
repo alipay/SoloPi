@@ -13,6 +13,7 @@ import com.alipay.pi.data.repository.TestRepository
 import com.alipay.pi.service.accessibility.AccessibilityCoreService
 import com.alipay.pi.service.accessibility.UiTreeExtractor
 import com.alipay.pi.service.adb.AdbManager
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.testing.DirectRecordingCoordinator
 import com.alipay.pi.testing.DirectRecordingState
 import com.alipay.pi.testing.RecordingStartResult
@@ -48,7 +49,8 @@ data class SoloPiWorkflowResult(
     val status: String,
     val message: String,
     val errorCode: String? = null,
-    val data: JsonObject = JsonObject()
+    val data: JsonObject = JsonObject(),
+    val requiredPermission: CapabilityPermission? = null,
 ) {
     fun toJson(gson: Gson): String {
         val document = JsonObject().apply {
@@ -57,6 +59,7 @@ data class SoloPiWorkflowResult(
         addProperty("status", status)
         addProperty("message", message)
         errorCode?.let { addProperty("errorCode", it) }
+        requiredPermission?.let { addProperty("required_permission", it.key) }
         add("data", data)
         }
         return if (action == "performance" && data.get("queryMode")?.asString == "current")
@@ -146,11 +149,15 @@ class SoloPiWorkflowRouter @Inject constructor(
         val targetPackage = required(request, "targetApp")
         require(PACKAGE_NAME.matches(targetPackage)) { "Invalid targetApp package name" }
         val appLabel = installedAppLabel(targetPackage)
-        require(AccessibilityCoreService.isRunning()) { "Accessibility service is required for direct recording" }
         val current = directRecordingCoordinator.state.value
         require(!current.isRecording && !current.hasDraft) { "A recording or unsaved draft already exists" }
         val sessionId = request.parameters["sessionId"]?.takeIf(String::isNotBlank) ?: UUID.randomUUID().toString()
         require(sessionId.length <= 128 && SESSION_ID.matches(sessionId)) { "Invalid sessionId" }
+        if (!AccessibilityCoreService.isRunning()) {
+            val result = failure(request.action, "WORKFLOW_EXECUTION_FAILED", "Accessibility service is required for direct recording")
+            val permission = CapabilityPermission.ACCESSIBILITY
+            return if (permission.isGranted(context)) result else result.copy(requiredPermission = permission)
+        }
         val start = directRecordingCoordinator.startTarget(
             targetPackage = targetPackage,
             suggestedName = request.parameters["caseName"]?.take(MAX_CASE_NAME_LENGTH),
@@ -364,8 +371,10 @@ class SoloPiWorkflowRouter @Inject constructor(
         require(samplingPolicy == "snapshot" || samplingPolicy == "legacy_per_metric") { "Unsupported sampling_policy" }
         if (display) {
             require(request.parameters["items"] != null) { "Parameter 'items' is required" }
-            require(android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M || android.provider.Settings.canDrawOverlays(context)) {
-                "Overlay permission is required"
+            val permission = CapabilityPermission.OVERLAY
+            if (!permission.isGranted(context)) {
+                return failure(request.action, "WORKFLOW_EXECUTION_FAILED", "Overlay permission is required")
+                    .copy(requiredPermission = permission)
             }
         }
         PerformanceSessionService.start(

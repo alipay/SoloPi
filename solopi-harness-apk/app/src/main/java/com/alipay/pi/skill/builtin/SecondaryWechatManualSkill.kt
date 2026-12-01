@@ -370,7 +370,8 @@ class SecondaryWechatManualSkill(private val operationGate: TestOperationGate) :
                 current = { current(item) },
                 review = {
                     ocrReview.observe(window, SecondaryReviewDetails(SecondaryReviewStage.BEFORE_SEND,
-                        contact, text, args.x, args.y), args.regions, verifyComposer = true) == SecondaryReviewResult.CONFIRMED
+                        contact, text, args.x, args.y), args.regions, verifyComposer = true,
+                        draftReadbackVerified = current(item)) == SecondaryReviewResult.CONFIRMED
                 },
             )
             if (adoption != SecondaryWechatDraftAdoptionResult.READY) {
@@ -435,7 +436,7 @@ class SecondaryWechatManualSkill(private val operationGate: TestOperationGate) :
             review = {
                 val reviewed = ocrReview.observe(item.target.windowId,
                     SecondaryReviewDetails(SecondaryReviewStage.BEFORE_SEND, item.contact, item.text, args.x, args.y),
-                    args.regions, verifyComposer = true)
+                    args.regions, verifyComposer = true, draftReadbackVerified = current(item))
                 beforeOcr = ocrCode()
                 reviewed == SecondaryReviewResult.CONFIRMED
             },

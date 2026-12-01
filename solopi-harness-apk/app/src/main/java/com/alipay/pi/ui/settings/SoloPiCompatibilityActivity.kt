@@ -2,6 +2,8 @@ package com.alipay.pi.ui.settings
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +36,7 @@ class SoloPiCompatibilityActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 SoloPiCompatibilityScreen(onBack = ::finish)
             }
         }
@@ -46,14 +48,7 @@ class SoloPiCompatibilityActivity : AppCompatActivity() {
 private fun SoloPiCompatibilityScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.solopi_compatibility_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
+            WorkspaceTopBar(stringResource(R.string.solopi_compatibility_title), onBack = onBack)
         }
     ) { padding ->
         LazyColumn(

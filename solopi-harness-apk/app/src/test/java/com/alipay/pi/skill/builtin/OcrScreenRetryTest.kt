@@ -46,14 +46,14 @@ class OcrScreenRetryTest {
 
     @Test fun changedScreenIsRetriedUntilAnObservationCompletes() = runBlocking {
         var attempts = 0
-        var pauses = 0
-        val result = retryOcrScreenChanges(pause = { pauses++ }) {
+        val pauses = mutableListOf<Long>()
+        val result = retryOcrScreenChanges(pause = { pauses.add(it) }) {
             attempts++
             if (attempts == 3) "stable" else null
         }
         assertEquals("stable", result)
         assertEquals(3, attempts)
-        assertEquals(2, pauses)
+        assertEquals(listOf(250L, 500L), pauses)
     }
 
     @Test fun repeatedlyChangingScreenStopsAfterThreeAttempts() = runBlocking {

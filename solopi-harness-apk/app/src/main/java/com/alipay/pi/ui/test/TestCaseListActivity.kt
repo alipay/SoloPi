@@ -81,6 +81,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import com.alipay.pi.data.db.TestCaseEntity
 import com.alipay.pi.data.model.TestCaseParameterConfig
 import com.alipay.pi.data.model.TestCaseParameterDefinition
@@ -771,16 +772,9 @@ fun CaseDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(caseEntity?.name ?: stringResource(R.string.test_case_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back)
-                        )
-                    }
-                },
+            WorkspaceTopBar(
+                title = caseEntity?.name ?: stringResource(R.string.test_case_title),
+                onBack = onBack,
                 actions = {
                     IconButton(onClick = { showMetadataEditor = true }) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.test_case_edit_metadata))

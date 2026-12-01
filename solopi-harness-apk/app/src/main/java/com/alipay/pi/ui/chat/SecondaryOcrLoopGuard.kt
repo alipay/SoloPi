@@ -1,9 +1,11 @@
 package com.alipay.pi.ui.chat
 
+import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolResult
 import com.alipay.pi.skill.builtin.SecondaryDisplayTools
 import com.alipay.pi.skill.builtin.WECHAT_INPUT_POSITION_INVALID
 import com.alipay.pi.skill.builtin.WECHAT_INPUT_POSITION_REOBSERVE
+import com.alipay.pi.skill.builtin.cropScreenshotId
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.security.MessageDigest
@@ -37,6 +39,7 @@ internal class SecondaryOcrLoopGuard(
     private var lastRecordedOcr = false
     private var lastRecordedNestedOcr = false
     private var lastOutcome: SecondaryOcrOutcome? = null
+    private var recoveryCropId: String? = null
     var inputUncertain = false
         private set
     var wechatInputConnectionUnavailable = false
@@ -60,6 +63,7 @@ internal class SecondaryOcrLoopGuard(
         appLaunchAttempted = false
         appLaunchAt = null
         lastOutcome = null
+        recoveryCropId = null
         lastRecordedOcr = false
         lastRecordedNestedOcr = false
         reset()
@@ -111,6 +115,11 @@ internal class SecondaryOcrLoopGuard(
         }
         if (!SecondaryDisplayTools.isAlias(toolName) && SecondaryDisplayTools.aliasFor(toolName) == null) return null
         if (!observationFailed || toolName in OBSERVATIONS) return null
+        if (acceptsCropRecovery() && toolName in COORDINATE_CLICKS &&
+            recoveryCropId != null && arguments?.let(::cropScreenshotId) == recoveryCropId) {
+            recoveryCropId = null
+            return null
+        }
         if (canOpenApp && toolName in OPEN_APP_TOOLS) {
             canOpenApp = false
             appLaunchAttempted = true
@@ -122,35 +131,53 @@ internal class SecondaryOcrLoopGuard(
                 isError = true)
         }
         blockedActions++
+        val recovery = if (acceptsCropRecovery()) {
+            SCREEN_CHANGE_RECOVERY
+        } else {
+            "Use secondary_read_screen_text to revalidate the display; do not guess or retry the action."
+        }
         return ToolResult(toolCallId,
-            "Secondary display observation failed (${lastOutcome?.name ?: "UNKNOWN"}). This action was not executed. " +
-                "Use secondary_read_screen_text to revalidate the display; do not guess or retry the action.",
+            "Secondary display observation failed (${lastOutcome?.name ?: "UNKNOWN"}). This action was not executed. $recovery",
             isError = true)
     }
 
+    private fun acceptsCropRecovery(): Boolean =
+        lastOutcome == SecondaryOcrOutcome.SCREEN_CHANGED || lastOutcome == SecondaryOcrOutcome.OCR_TIMEOUT
+
     fun shouldStopAfterBlockedAction(): Boolean = blockedActions >= MAX_FAILURES
+
+    fun prepareScreenshot(call: ToolCall): ToolCall {
+        if ((!recentWechatScreenshotRequired && !wechatWriteScreenshotRequired) ||
+            call.name !in SCREENSHOT_TOOLS || !call.arguments.has("region")) return call
+        // A screenshot covering the entire display is still recorded as a crop when region is present.
+        return call.copy(arguments = call.arguments.deepCopy().apply { remove("region") })
+    }
 
     fun record(toolName: String, result: ToolResult, arguments: JsonObject? = null): Boolean {
         warnRepeatedOcr = false
         lastRecordedOcr = toolName in OCR_TOOLS
         lastRecordedNestedOcr = false
+        if (toolName in SCREENSHOT_TOOLS) {
+            val frame = if (result.isError) null else runCatching {
+                JsonParser.parseString(result.content).asJsonObject.takeIf {
+                    it.get("success")?.asBoolean == true && it.get("coordinate_space")?.asString == "image_pixels"
+                }
+            }.getOrNull()
+            if (acceptsCropRecovery()) recoveryCropId = frame?.let(::cropScreenshotId)
+            val fullScreenshot = frame != null && !frame.has("crop_id") &&
+                !frame.get("observation_id")?.asString.isNullOrBlank() &&
+                frame.get("message")?.asString?.startsWith("data:image/png;base64,") == true
+            if (fullScreenshot && (recentWechatScreenshotRequired || wechatWriteScreenshotRequired)) {
+                recentWechatScreenshotRequired = false
+                wechatWriteScreenshotRequired = false
+                blockedActions = 0
+            }
+        }
         if (toolName == WECHAT_RECENT_OBSERVATION) {
             val status = runCatching { JsonParser.parseString(result.content).asJsonObject.get("status")?.asString }.getOrNull()
             when (status) {
                 "visible_candidates_unavailable", "no_visible_candidate", "visible_candidates_ambiguous" ->
                     recentWechatScreenshotRequired = true
-            }
-        } else if ((recentWechatScreenshotRequired || wechatWriteScreenshotRequired) && toolName in SCREENSHOT_TOOLS && !result.isError) {
-            val fullScreenshot = runCatching {
-                val json = JsonParser.parseString(result.content).asJsonObject
-                json.get("success")?.asBoolean == true && json.get("coordinate_space")?.asString == "image_pixels" &&
-                    !json.has("crop_id") && !json.get("observation_id")?.asString.isNullOrBlank() &&
-                    json.get("message")?.asString?.startsWith("data:image/png;base64,") == true
-            }.getOrDefault(false)
-            if (fullScreenshot) {
-                recentWechatScreenshotRequired = false
-                wechatWriteScreenshotRequired = false
-                blockedActions = 0
             }
         }
         if (toolName in WECHAT_OPERATION_TOOLS) {
@@ -165,6 +192,7 @@ internal class SecondaryOcrLoopGuard(
                 wechatOperationFailure = when {
                     status == "recipient_unverified" -> WechatOperationFailure.RECIPIENT
                     status == "input_connection_unavailable" -> WechatOperationFailure.INPUT_CONNECTION
+                    status == "send_rejected" -> WechatOperationFailure.OTHER
                     toolName == "secondary_wechat_send_prepared" -> WechatOperationFailure.SEND_UNCERTAIN
                     status?.contains("contact_title_unrecognized_or_ambiguous") == true -> WechatOperationFailure.TITLE
                     status in setOf("input_focus_changed", "window_changed", "wechat_window_unavailable", "secondary_display_unavailable") -> WechatOperationFailure.WINDOW
@@ -244,6 +272,7 @@ internal class SecondaryOcrLoopGuard(
             return false
         }
 
+        recoveryCropId = null
         val json = runCatching { JsonParser.parseString(result.content).asJsonObject }.getOrNull()
         val success = !result.isError && runCatching {
             json?.get("success")?.asBoolean == true && json.get("method")?.asString == "local_ocr" &&
@@ -289,7 +318,7 @@ internal class SecondaryOcrLoopGuard(
         lastOutcome = failureOutcome(json, result)
         resetOcr()
         observationFailed = true
-        if (!isWindowFailure) {
+        if (!isWindowFailure && lastOutcome != SecondaryOcrOutcome.SCREEN_CHANGED) {
             val message = runCatching { json?.get("message")?.asString }.getOrNull()
             canOpenApp = !appLaunchAttempted && message in LAUNCH_RECOVERABLE_FAILURES
             reset()
@@ -309,6 +338,11 @@ internal class SecondaryOcrLoopGuard(
     }
 
     fun withObservationHint(result: ToolResult): ToolResult {
+        if ((lastRecordedOcr || lastRecordedNestedOcr) && acceptsCropRecovery()) {
+            val json = runCatching { JsonParser.parseString(result.content).asJsonObject }.getOrNull() ?: return result
+            json.addProperty("recovery_hint", SCREEN_CHANGE_RECOVERY)
+            return result.copy(content = json.toString())
+        }
         if (lastRecordedNestedOcr && lastOutcome == SecondaryOcrOutcome.PARTIAL) {
             val action = runCatching { JsonParser.parseString(result.content).asJsonObject }.getOrNull() ?: return result
             val observation = action.get("post_action_observation")?.takeIf { it.isJsonObject }?.asJsonObject ?: return result
@@ -341,7 +375,7 @@ internal class SecondaryOcrLoopGuard(
             "Screen changed during text recognition; observe again" -> SecondaryOcrOutcome.SCREEN_CHANGED
             "No fresh secondary display frame; observe again" -> SecondaryOcrOutcome.FRAME_UNAVAILABLE
             "Secondary display frame is stale; observe again" -> SecondaryOcrOutcome.FRAME_STALE
-            "Text recognition timed out" -> SecondaryOcrOutcome.OCR_TIMEOUT
+            "Text recognition timed out", "Post-action OCR timed out" -> SecondaryOcrOutcome.OCR_TIMEOUT
             "Text recognition failed" -> SecondaryOcrOutcome.OCR_FAILED
             "No readable text; screen may be blank or protected" -> SecondaryOcrOutcome.NO_TEXT
             "Secondary display is unavailable" -> SecondaryOcrOutcome.DISPLAY_UNAVAILABLE
@@ -430,6 +464,7 @@ internal class SecondaryOcrLoopGuard(
         const val POSITION_TOLERANCE = 20
         val WHITESPACE = Regex("\\s+")
         const val WINDOW_FAILURE = "Cannot safely inspect all secondary display windows"
+        const val SCREEN_CHANGE_RECOVERY = "Wait for the screen to settle and read again. If the rest of the page keeps moving, take a fresh screenshot to locate the target, then call secondary_screenshot with a region tightly enclosing that unique target. Click only using the new crop ID, image dimensions and crop bounds. Never reuse old coordinates."
         val LAUNCH_RECOVERABLE_FAILURES = setOf(
             "No fresh secondary display frame; observe again",
             "Secondary display frame is stale; observe again",
@@ -437,6 +472,7 @@ internal class SecondaryOcrLoopGuard(
         )
         val OCR_TOOLS = setOf("secondary_read_screen_text", "phone_read_screen_text")
         val SCREENSHOT_TOOLS = setOf("secondary_screenshot", "phone_screenshot")
+        val COORDINATE_CLICKS = setOf("secondary_click", "phone_click")
         const val WECHAT_PACKAGE = "com.tencent.mm"
         const val WECHAT_RECENT_OBSERVATION = "secondary_wechat_observe_visible_contact"
         const val WECHAT_WRITE_TOOL = "secondary_wechat_write_message"

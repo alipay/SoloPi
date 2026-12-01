@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -90,9 +90,7 @@ internal fun MessagingArchiveScreen(agentId: String, onBack: () -> Unit, viewMod
         deleteRequested = null
     }
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.messaging_history)) }, navigationIcon = {
-            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, stringResource(R.string.wechat_reply_back)) }
-        })
+        WorkspaceTopBar(stringResource(R.string.messaging_history), onBack = onBack, backLabel = R.string.wechat_reply_back)
     }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {

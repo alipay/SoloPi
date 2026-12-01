@@ -6,7 +6,13 @@ import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 
-internal data class OcrWindowObservation(val signature: String, val protectedBounds: List<Rect>, val imeBounds: List<Rect>)
+internal data class OcrWindowObservation(
+    val signature: String,
+    val windowSignature: String,
+    val topApplicationBounds: Rect,
+    val protectedBounds: List<Rect>,
+    val imeBounds: List<Rect>,
+)
 internal data class OcrWindowInspection(val observation: OcrWindowObservation?, val reason: String?)
 
 /** Fail closed when window or password-node bounds cannot be inspected completely. */
@@ -22,10 +28,11 @@ internal fun inspectOcrWindows(displayId: Int): OcrWindowInspection {
     val windows = service.windowsOnAllDisplays[displayId]?.toList().orEmpty()
     if (windows.isEmpty()) return unavailable("no_windows")
     val signature = StringBuilder()
+    val windowSignature = StringBuilder()
     val protected = mutableListOf<Rect>()
     val imeBounds = mutableListOf<Rect>()
     var visited = 0
-    var applications = 0
+    var topApplicationBounds: Rect? = null
     var failure: String? = null
     fun collect(node: AccessibilityNodeInfo, depth: Int): Boolean {
         if (++visited > 1_500 || depth > 40) {
@@ -53,7 +60,9 @@ internal fun inspectOcrWindows(displayId: Int): OcrWindowInspection {
     for (window in windows.sortedBy { it.layer }) {
         val bounds = Rect().also { window.getBoundsInScreen(it) }
         if (bounds.isEmpty) return unavailable("window_bounds_empty")
-        signature.append(window.id).append(':').append(window.type).append(':').append(bounds.toShortString()).append('\n')
+        val windowIdentity = "${window.id}:${window.type}:${window.layer}:${bounds.toShortString()}"
+        signature.append(windowIdentity).append('\n')
+        windowSignature.append(windowIdentity).append('\n')
         if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) {
             protected.add(bounds)
             if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) imeBounds.add(bounds)
@@ -61,13 +70,16 @@ internal fun inspectOcrWindows(displayId: Int): OcrWindowInspection {
         }
         val root = window.root ?: return unavailable("application_root_unavailable")
         try {
+            val packageName = root.packageName?.toString()?.takeIf { it.isNotBlank() }
+                ?: return unavailable("application_package_unavailable")
+            windowSignature.append(packageName).append('\n')
             if (!collect(root, 0)) return unavailable(failure ?: "node_unavailable")
             val tree = UiTreeExtractor().extractRoot(root)
             if (tree.contains("[UI tree truncated]")) return unavailable("ui_tree_truncated")
             signature.append(tree)
-            applications++
+            topApplicationBounds = bounds
         } finally { @Suppress("DEPRECATION") root.recycle() }
     }
-    if (applications == 0) return unavailable("no_application_window")
-    return OcrWindowInspection(OcrWindowObservation(signature.toString(), protected, imeBounds), null)
+    val topBounds = topApplicationBounds ?: return unavailable("no_application_window")
+    return OcrWindowInspection(OcrWindowObservation(signature.toString(), windowSignature.toString(), topBounds, protected, imeBounds), null)
 }

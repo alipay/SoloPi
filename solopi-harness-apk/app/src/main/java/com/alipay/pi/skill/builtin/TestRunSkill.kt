@@ -8,6 +8,9 @@ import com.alipay.pi.skill.Skill
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.ReplayPermissionRequirement
+import com.alipay.pi.skill.requiring
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.testing.DirectRecordingCoordinator
 import com.alipay.pi.testing.DirectRecordingState
 import com.alipay.pi.testing.RecordingStartResult
@@ -20,6 +23,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 
 /**
  * Built-in test workflow shared by the protected host CLI, app UI, and optional Agent loop.
@@ -35,7 +39,8 @@ class TestRunSkill(
     private val executionEngine: TestExecutionEngine,
     private val directRecordingCoordinator: DirectRecordingCoordinator,
     private val gson: Gson,
-    private val accessibilityReady: () -> Boolean = { AccessibilityCoreService.isRunning() }
+    private val accessibilityReady: () -> Boolean = { AccessibilityCoreService.isRunning() },
+    private val accessibilityGranted: () -> Boolean = accessibilityReady,
 ) : Skill {
     override val id = "builtin_test_run"
     override val displayName = "测试用例运行"
@@ -201,10 +206,16 @@ class TestRunSkill(
         } else {
             failure(toolCall, "NO_ACTIVE_TEST_RUN", "No test run is active")
         }
-        "run_test_case" -> runCase(toolCall)
-        "run_all_test_cases" -> runAllCases(toolCall)
-        "run_test_plan" -> runTestPlan(toolCall)
+        "run_test_case" -> reportReplayPermission { runCase(toolCall) }
+        "run_all_test_cases" -> reportReplayPermission { runAllCases(toolCall) }
+        "run_test_plan" -> reportReplayPermission { runTestPlan(toolCall) }
         else -> ToolResult(toolCall.id, "Unknown tool: ${toolCall.name}", isError = true)
+    }
+
+    private suspend fun reportReplayPermission(run: suspend () -> ToolResult): ToolResult {
+        val requirement = ReplayPermissionRequirement()
+        val result = withContext(requirement) { run() }
+        return requirement.permission?.let(result::requiring) ?: result
     }
 
     private suspend fun getCase(toolCall: ToolCall): ToolResult {
@@ -252,9 +263,6 @@ class TestRunSkill(
         if (intent != null && intent.length > MAX_CASE_INTENT_LENGTH) {
             return failure(toolCall, "INVALID_CASE_INTENT", "intent cannot exceed $MAX_CASE_INTENT_LENGTH characters")
         }
-        if (!accessibilityReady()) {
-            return failure(toolCall, "ACCESSIBILITY_NOT_CONNECTED", "Accessibility service is not connected")
-        }
         val current = directRecordingCoordinator.state.value
         if ((current.isRecording || current.hasDraft) && !replace) {
             return failure(
@@ -262,6 +270,10 @@ class TestRunSkill(
                 if (current.isRecording) "RECORDING_ALREADY_ACTIVE" else "RECORDING_DRAFT_EXISTS",
                 if (current.isRecording) "A test-case recording is already active" else "An unsaved recording draft already exists"
             )
+        }
+        if (!accessibilityReady()) {
+            val result = failure(toolCall, "ACCESSIBILITY_NOT_CONNECTED", "Accessibility service is not connected")
+            return if (accessibilityGranted()) result else result.requiring(CapabilityPermission.ACCESSIBILITY)
         }
         if (replace && !directRecordingCoordinator.discardAndAwait(current)) {
             return failure(toolCall, "RECORDING_CHANGED", "Recording changed before it could be replaced")
@@ -277,6 +289,8 @@ class TestRunSkill(
                 RecordingStartResult.TARGET_UNAVAILABLE -> return failure(toolCall, "TARGET_UNAVAILABLE", "Target app is not installed or launchable")
                 RecordingStartResult.LAUNCH_FAILED -> return failure(toolCall, "TARGET_LAUNCH_FAILED", "Unable to launch target app")
                 RecordingStartResult.LAUNCH_UNCONFIRMED -> return failure(toolCall, "TARGET_LAUNCH_UNCONFIRMED", "Target window was not observed; Android may have blocked the launch")
+                RecordingStartResult.LOCAL_ADB_REQUIRED -> return failure(toolCall, "RAW_TOUCH_UNAVAILABLE", "Local ADB is required for touch recording")
+                    .requiring(CapabilityPermission.LOCAL_ADB)
                 RecordingStartResult.RAW_UNAVAILABLE -> return failure(toolCall, "RAW_TOUCH_UNAVAILABLE", "Local touch recording is unavailable")
                 RecordingStartResult.MULTI_TOUCH_UNAVAILABLE -> return failure(toolCall, "MULTI_TOUCH_UNAVAILABLE", "Two-finger recording is not supported for this touchscreen protocol")
                 RecordingStartResult.FLOATING_RAW_CONFLICT -> return failure(toolCall, "FLOATING_RAW_CONFLICT", "Raw touch recording requires floating controls to be disabled")

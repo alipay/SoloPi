@@ -1,12 +1,15 @@
 package com.alipay.pi.skill.builtin
 
+import android.content.Context
 import com.alipay.pi.data.repository.AgentConfigRepository
 import com.alipay.pi.service.notification.NotificationListenerService
 import com.alipay.pi.service.notification.WeChatNotificationParser
+import com.alipay.pi.service.permission.CapabilityPermission
 import com.alipay.pi.skill.Skill
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.skill.requiring
 import com.alipay.pi.wechat.WechatReplyCandidate
 import com.alipay.pi.wechat.WechatReplyCandidates
 import com.alipay.pi.wechat.WechatReplyRule
@@ -35,8 +38,9 @@ class WechatReplySetupSkill internal constructor(
     private val startBinding: suspend (String) -> SecondaryWechatBindingState = { SecondaryWechatBindingState.Unavailable(it) },
     private val bindingState: () -> SecondaryWechatBindingState = { SecondaryWechatBindingState.Idle },
     private val secondaryDiagnostic: () -> SecondaryWechatDiagnosticState = { SecondaryWechatDiagnosticState.NotObserved },
+    private val listenerAccessGranted: () -> Boolean = { true },
 ) : Skill {
-    constructor(candidates: WechatReplyCandidates, rules: WechatReplyRuleRepository,
+    constructor(context: Context, candidates: WechatReplyCandidates, rules: WechatReplyRuleRepository,
                 agents: AgentConfigRepository, status: WechatReplyStatus, binding: SecondaryWechatBindingCoordinator) : this(
         { NotificationListenerService.isConnected },
         { candidates.candidates.value.filter { it.packageName == WeChatNotificationParser.PACKAGE_NAME && it.canReply } },
@@ -44,7 +48,8 @@ class WechatReplySetupSkill internal constructor(
         { rules.rules.first().filter { it.appPackage == WeChatNotificationParser.PACKAGE_NAME } },
         { id -> agents.agentsFlow.first().any { it.id == id } },
         { rules.upsert(it) }, { name, id, reply -> rules.createSecondaryDraft(name, id, reply) },
-        { binding.start(it) }, { binding.state.value }, { status.secondaryDiagnostic.value }
+        { binding.start(it) }, { binding.state.value }, { status.secondaryDiagnostic.value },
+        { NotificationListenerService.isNotificationListenerEnabled(context) },
     )
     override val id = "builtin_wechat_reply_setup"
     override val displayName = "微信自动回复配置"
@@ -132,7 +137,7 @@ class WechatReplySetupSkill internal constructor(
     }
 
     private fun listCandidates(id: String): ToolResult {
-        if (!connected()) return failure(id, "LISTENER_DISCONNECTED", "Enable notification access and wait for the listener to connect")
+        if (!connected()) return listenerDisconnected(id)
         val observed = observedCandidates()
         val names = JsonArray()
         observed.map { it.displayName }.distinct().forEach { name ->
@@ -160,7 +165,7 @@ class WechatReplySetupSkill internal constructor(
             ?: return failure(call.id, "INVALID_ARGUMENT", "A nonempty exact conversation_name is required")
         val agentId = stringArg(call, "agent_id", 512)
             ?: return failure(call.id, "INVALID_ARGUMENT", "A nonempty agent_id is required")
-        if (!connected()) return failure(call.id, "LISTENER_DISCONNECTED", "Enable notification access and wait for the listener to connect")
+        if (!connected()) return listenerDisconnected(call.id)
         val selected = when (val selection = chooseCandidate(observedCandidates(), name)) {
             CandidateSelection.Missing -> return failure(call.id, "CANDIDATE_NOT_FOUND", "No supported notification for this exact name; receive a private message with quick reply first")
             CandidateSelection.Ambiguous -> return failure(call.id, "AMBIGUOUS_CONVERSATION", "Multiple conversations have this name; bind manually after confirming identity")
@@ -192,6 +197,11 @@ class WechatReplySetupSkill internal constructor(
     private fun stringArg(call: ToolCall, key: String, max: Int): String? {
         val value = call.arguments.get(key)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString ?: return null
         return value.trim().takeIf { it.isNotEmpty() && it.length <= max }
+    }
+
+    private fun listenerDisconnected(id: String): ToolResult {
+        val result = failure(id, "LISTENER_DISCONNECTED", "Notification listener is not connected")
+        return if (listenerAccessGranted()) result else result.requiring(CapabilityPermission.NOTIFICATION_ACCESS)
     }
 
     private fun ruleSummary(rule: WechatReplyRule) = JsonObject().apply {

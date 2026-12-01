@@ -12,8 +12,19 @@
     <string name="chat_add_attachment">新增附件</string>
     <string name="chat_execution_turn_limit">本次任務已達到操作輪次上限，尚未完成。你可以傳送“繼續”接著處理。</string>
     <string name="chat_stop_execution">停止執行</string>
+    <string name="chat_execution_stopping">正在停止…</string>
+    <string name="agent_overlay_thinking">思考中</string>
+    <string name="agent_overlay_running">執行中</string>
+    <string name="agent_overlay_waiting">等候模型</string>
+    <string name="agent_overlay_expand">展開任務</string>
+    <string name="agent_overlay_stop">結束任務</string>
+    <string name="agent_overlay_open_chat">返回對話</string>
+    <string name="agent_overlay_resume">交還 SoloPi</string>
+    <string name="agent_overlay_manual_control">你正在操作</string>
     <string name="chat_execution_stopped">已停止執行</string>
     <string name="chat_secondary_ocr_repeated_failure">副屏視窗連續無法安全讀取，已停止操作。請檢查副屏狀態後再繼續。</string>
+    <string name="chat_secondary_screen_changed_stop">副屏畫面變化，無法確認操作目標。這次任務未完成，副屏將關閉。你可以重新發起任務，或先在主屏手動查看。</string>
+    <string name="live_message_local_endpoint_save_failed">本機 ADB 已連線，但無法儲存重新連線位址。可在「資料與儲存空間」中手動設定。</string>
     <string name="chat_secondary_input_uncertain">副屏輸入結果無法確認，已停止後續操作。請先檢查輸入框，避免重複輸入或傳送。</string>
     <string name="chat_secondary_wechat_input_unavailable">未獲得微信輸入連線，已停止操作。請檢查設定 → 顯示中的“允許副屏獲取輸入焦點”，然後開啟新對話重試。</string>
     <string name="chat_secondary_wechat_recipient_unverified">未能從本次請求確認微信收件人，已停止操作。請在新對話中明確寫出聯絡人完整名稱。</string>
@@ -222,14 +233,14 @@
     <string name="solopi_parameter_name_required">引數名不能為空</string>
     <string name="solopi_parameter_name_duplicate">引數名不能重複</string>
 
-    <string name="solopi_about_title">關於 SoloPi-AI</string>
+    <string name="solopi_about_title">關於 %1$s</string>
     <string name="solopi_about_summary">Android 自動化控制器，透過電腦側 Skill + CLI + ADB 操作被測應用並返回結構化結果與證據。</string>
     <string name="solopi_about_version">版本</string>
     <string name="solopi_about_package">包名</string>
     <string name="solopi_about_update_method">更新方式</string>
     <string name="solopi_about_update_value">由專案釋出渠道提供，不在應用內靜默下載或安裝</string>
     <string name="solopi_open_source_licenses">開源許可</string>
-    <string name="solopi_license_summary">SoloPi-AI 基於 SoloPi 升級，並使用以下主要開源元件。完整依賴版本以構建檔案為準。</string>
+    <string name="solopi_license_summary">%1$s 基於 SoloPi 升級，並使用以下主要開源元件。完整依賴版本以構建檔案為準。</string>
     <string name="solopi_compatibility_title">SoloPi 相容能力</string>
     <string name="solopi_compatibility_summary">原版外掛能力已內建到控制器，不下載或執行未簽名的 dex/native ZIP。</string>
     <string name="solopi_compatibility_replacement">內建替代：%1$s</string>

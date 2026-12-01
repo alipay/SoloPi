@@ -46,7 +46,8 @@ import javax.inject.Singleton
  */
 @Singleton
 class AdbManager @Inject constructor(
-    @param:ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    private val discovery: AdbDeviceDiscovery = AdbDeviceDiscovery(context)
 ) {
     companion object {
         private const val TAG = "AdbManager"
@@ -60,6 +61,7 @@ class AdbManager @Inject constructor(
 
     private var connectedHost: String = DEFAULT_HOST
     private var connectedPort: Int = DEFAULT_PORT
+    private var connectedWirelessly = false
 
     @Volatile
     private var kadb: Kadb? = null
@@ -99,32 +101,64 @@ class AdbManager @Inject constructor(
      * @param host Device hostname/IP (default: localhost for self-connect)
      * @param port ADB port (default: 5555)
      */
-    suspend fun connect(host: String = DEFAULT_HOST, port: Int = DEFAULT_PORT) =
+    suspend fun connect(host: String = DEFAULT_HOST, port: Int = DEFAULT_PORT) {
         connectInternal(host, port, replaceExisting = true)
+    }
 
     /** Reuse any existing connection; never disconnect another caller's transport. */
-    suspend fun connectIfDisconnected(host: String, port: Int) =
+    suspend fun connectIfDisconnected(host: String, port: Int) {
         connectInternal(host, port, replaceExisting = false)
+    }
+
+    internal suspend fun connectLocalWireless(port: Int? = null): Boolean {
+        if (!DeviceDebugSettings.supportsWireless || (port != null && port !in 1..65535)) return false
+        val wirelessPort = port ?: discovery.connectionPort() ?: return false
+        connectInternal(DEFAULT_HOST, wirelessPort, replaceExisting = true, wireless = true)
+        return isLocalWirelessConnected
+    }
 
     internal suspend fun configureAutoEndpoint(endpoint: AdbEndpoint) = mutex.withLock {
         reconnectPreference.configure(endpoint)
     }
 
-    internal suspend fun connectAutoIfDisconnected() {
-        val choice = mutex.withLock { reconnectPreference.selected()?.let { it to reconnectPreference.revision } } ?: return
-        connectInternal(choice.first.host, choice.first.port, replaceExisting = false, requiredRevision = choice.second)
+    internal suspend fun connectAutoIfDisconnected(localOnly: Boolean = false) {
+        val (revision, initialGeneration) = mutex.withLock {
+            if (isConnected || _connectionState.value is AdbConnectionState.Connecting) return
+            reconnectPreference.revision to connectionGeneration
+        }
+        val wireless = discovery.connectionPort()?.let { AdbEndpoint(DEFAULT_HOST, it) }
+        val candidates = mutex.withLock { reconnectPreference.candidates(wireless) }
+        var generation = initialGeneration
+        for (endpoint in candidates) {
+            if (localOnly && !endpoint.isLoopback) continue
+            generation = connectInternal(
+                endpoint.host, endpoint.port, replaceExisting = false,
+                wireless = endpoint.isLoopback && endpoint.port == wireless?.port,
+                requiredRevision = revision, requiredGeneration = generation,
+            ) ?: return
+        }
     }
 
-    private suspend fun connectInternal(host: String, port: Int, replaceExisting: Boolean, requiredRevision: Long? = null) {
+    /** Returns the failed generation only when a subsequent automatic fallback may proceed. */
+    private suspend fun connectInternal(
+        host: String,
+        port: Int,
+        replaceExisting: Boolean,
+        wireless: Boolean = false,
+        requiredRevision: Long? = null,
+        requiredGeneration: Long? = null,
+    ): Long? {
         Log.i(TAG, "connect() called: host=$host, port=$port")
         val (generation, preferenceRevision) = mutex.withLock {
-            // Code security: a changed configuration invalidates an already selected automatic endpoint.
-            if (requiredRevision != null && requiredRevision != reconnectPreference.revision) return
+            // Code security: discovery and failed attempts cannot supersede a newer manual connection.
+            if (requiredRevision != null && requiredRevision != reconnectPreference.revision) return null
+            if (requiredGeneration != null && requiredGeneration != connectionGeneration) return null
             if (_connectionState.value is AdbConnectionState.Connected) {
                 if (!replaceExisting || (connectedHost == host && connectedPort == port)) {
                     if (replaceExisting) reconnectPreference.recordManual(AdbEndpoint(host, port), reconnectPreference.revision)
+                    if (wireless && connectedHost == host && connectedPort == port) connectedWirelessly = true
                     Log.i(TAG, "Already connected to requested endpoint, reusing connection")
-                    return
+                    return null
                 }
                 Log.i(TAG, "ADB endpoint changed; reconnecting from $connectedHost:$connectedPort to $host:$port")
                 runCatching { kadb?.close() }
@@ -133,7 +167,7 @@ class AdbManager @Inject constructor(
             if (_connectionState.value is AdbConnectionState.Connecting) {
                 if (!replaceExisting) {
                     Log.i(TAG, "Already connecting, preserving the active attempt")
-                    return
+                    return null
                 }
                 // Code security: the generation invalidates an older connection before replacing it.
                 Log.i(TAG, "Replacing an in-progress ADB connection")
@@ -157,6 +191,9 @@ class AdbManager @Inject constructor(
                 Log.d(TAG, "Step 2: Verifying connection with shell('echo ok')...")
                 try {
                     val response = kadbInstance.shell("echo ok")
+                    if (wireless) check(response.exitCode == 0 && response.allOutput.trim() == "ok") {
+                        "Wireless debugging did not return a successful shell verification"
+                    }
                     Log.d(TAG, "Step 2 OK: shell verification response: exitCode=${response.exitCode}, output='${response.allOutput.trim()}'")
                 } catch (e: Exception) {
                     Log.e(TAG, "Step 2 FAILED: shell verification threw ${e.javaClass.simpleName}: ${e.message}", e)
@@ -169,19 +206,20 @@ class AdbManager @Inject constructor(
                 if (connectionGeneration == generation && _connectionState.value is AdbConnectionState.Connecting &&
                     requiredRevision != null && requiredRevision != reconnectPreference.revision) {
                     _connectionState.value = AdbConnectionState.Disconnected
-                    return
+                    return null
                 }
                 if (connectionGeneration == generation && _connectionState.value is AdbConnectionState.Connecting) {
                     kadb = device
                     pendingDevice = null
                     connectedHost = host
                     connectedPort = port
+                    connectedWirelessly = wireless
                     if (replaceExisting) reconnectPreference.recordManual(AdbEndpoint(host, port), preferenceRevision)
                     _connectionState.value = AdbConnectionState.Connected
                     Log.i(TAG, "Connected to ADB at $host:$port")
                 } else {
                     Log.w(TAG, "State changed during connect (now ${_connectionState.value}), closing new connection")
-                    return
+                    return null
                 }
             }
         } catch (e: Exception) {
@@ -197,9 +235,11 @@ class AdbManager @Inject constructor(
             if (cancelled) currentCoroutineContext().ensureActive()
             if (e is CancellationException) throw e
             Log.e(TAG, "Failed to connect to ADB at $host:$port: ${e.javaClass.simpleName}: ${e.message}", e)
+            return generation
         } finally {
             pendingDevice?.let { device -> runCatching { device.close() } }
         }
+        return null
     }
 
     /**
@@ -220,6 +260,7 @@ class AdbManager @Inject constructor(
             kadb = null
             connectedHost = DEFAULT_HOST
             connectedPort = DEFAULT_PORT
+            connectedWirelessly = false
             _connectionState.value = AdbConnectionState.Disconnected
             Log.i(TAG, "Disconnected")
         } finally {
@@ -236,9 +277,9 @@ class AdbManager @Inject constructor(
             runCatching { kadb?.close() }
             kadb = null
             _connectionState.value = AdbConnectionState.Disconnected
-            host to port
+            Triple(host, port, connectedWirelessly)
         }
-        connect(endpoint.first, endpoint.second)
+        connectInternal(endpoint.first, endpoint.second, replaceExisting = true, wireless = endpoint.third)
         repeat(50) {
             if (_connectionState.value !is AdbConnectionState.Connecting) return isConnected
             delay(100L)
@@ -374,19 +415,17 @@ class AdbManager @Inject constructor(
      * @param pairingCode Pairing code displayed on the device
      */
     suspend fun pair(address: String, pairingCode: String): AdbResult {
-        Log.i(TAG, "pair() called: address=$address")
         return withContext(Dispatchers.IO) {
             try {
-                val parts = address.split(":")
-                val host = parts.getOrNull(0) ?: address
-                val port = parts.getOrNull(1)?.toIntOrNull() ?: 5555
-                Log.d(TAG, "Pairing with $host:$port, code=${pairingCode.take(2)}****")
-                Kadb.pair(host, port, pairingCode)
-                Log.i(TAG, "Pair succeeded with $host:$port")
+                val endpoint = AdbEndpoint.parse(address)
+                Kadb.pair(endpoint.host, endpoint.port, pairingCode)
                 AdbResult.Success("Paired with $address")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Pair failed with $address: ${e.javaClass.simpleName}: ${e.message}", e)
-                AdbResult.Error(e.message ?: "Pair failed")
+                // Code security: protocol errors from pairing must not expose any part of the code.
+                Log.w(TAG, "ADB pairing failed: ${e.javaClass.simpleName}")
+                AdbResult.Error("Pair failed")
             }
         }
     }
@@ -395,8 +434,15 @@ class AdbManager @Inject constructor(
     val isConnected: Boolean
         get() = _connectionState.value is AdbConnectionState.Connected
 
+    internal suspend fun connectedEndpoint(): AdbEndpoint? = mutex.withLock {
+        if (isConnected) AdbEndpoint(connectedHost, connectedPort) else null
+    }
+
     val isLocalConnected: Boolean
-        get() = isConnected && (connectedHost == "localhost" || connectedHost == "127.0.0.1" || connectedHost == "::1")
+        get() = isConnected && AdbEndpoint(connectedHost, connectedPort).isLoopback
+
+    internal val isLocalWirelessConnected: Boolean
+        get() = isLocalConnected && connectedWirelessly
 
     private suspend fun handleConnectionError(e: Exception, failedDevice: Kadb) {
         val msg = e.message ?: ""

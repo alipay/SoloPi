@@ -5,6 +5,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ToolApprovalPolicyTest {
+    @Test fun permissionStatusIsReadOnlyButOpeningSettingsIsNot() {
+        assertFalse(ToolApprovalPolicy.requiresApproval("STRICT", "get_permission_status"))
+        assertTrue(ToolApprovalPolicy.requiresApproval("STRICT", "open_permission_settings"))
+    }
+
     @org.junit.Test fun namedScreenshotRequiresStrictApproval() {
         org.junit.Assert.assertFalse(ToolApprovalPolicy.requiresApproval("STRICT", "phone_screenshot"))
         org.junit.Assert.assertTrue(ToolApprovalPolicy.requiresApproval("STRICT", "phone_screenshot", namedScreenshot = true))

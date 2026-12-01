@@ -67,7 +67,10 @@ data class DirectRecordingState(
 
 data class RecordingTarget(val packageName: String, val label: String, val icon: Drawable)
 
-enum class RecordingStartResult { STARTED, BUSY, TARGET_UNAVAILABLE, LAUNCH_FAILED, LAUNCH_UNCONFIRMED, RAW_UNAVAILABLE, MULTI_TOUCH_UNAVAILABLE, FLOATING_RAW_CONFLICT }
+enum class RecordingStartResult {
+    STARTED, BUSY, TARGET_UNAVAILABLE, LAUNCH_FAILED, LAUNCH_UNCONFIRMED,
+    LOCAL_ADB_REQUIRED, RAW_UNAVAILABLE, MULTI_TOUCH_UNAVAILABLE, FLOATING_RAW_CONFLICT
+}
 
 internal enum class DirectInteractionType {
     WINDOW_CHANGE,
@@ -166,6 +169,7 @@ class DirectRecordingCoordinator @Inject constructor(
         if (targetPackage == context.packageName) return RecordingStartResult.TARGET_UNAVAILABLE
         val floatingControls = settingsRepository?.settingsFlow?.first()?.automationFloatingControls ?: false
         if (floatingControls && rawTouchMode) return RecordingStartResult.FLOATING_RAW_CONFLICT
+        if (rawTouchMode && !adb.isLocalConnected) return RecordingStartResult.LOCAL_ADB_REQUIRED
         val device = if (rawTouchMode) (RawTouchDeviceProbe.discover(adb) as? RawTouchDeviceDiscovery.Result.Found)?.device
             ?: return RecordingStartResult.RAW_UNAVAILABLE else null
         if (rawMultiTouchMode && device?.protocol != RawTouchDeviceDiscovery.Protocol.TYPE_B) return RecordingStartResult.MULTI_TOUCH_UNAVAILABLE

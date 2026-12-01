@@ -17,9 +17,11 @@ internal class AdbReconnectPreference {
     }
 
     fun recordManual(endpoint: AdbEndpoint, startedRevision: Long) {
-        if (startedRevision == revision) manual = endpoint.takeIf { it.host in setOf("localhost", "127.0.0.1", "::1") }
+        if (startedRevision == revision) manual = endpoint.takeIf { it.isLoopback }
     }
 
     fun clear() { manual = null; revision++ }
-    fun selected(): AdbEndpoint? = manual ?: configured
+
+    fun candidates(wireless: AdbEndpoint?): List<AdbEndpoint> =
+        listOfNotNull(manual, wireless?.takeIf { it.isLoopback }, configured).distinct()
 }

@@ -48,6 +48,9 @@ import com.alipay.pi.skill.Skill
 import com.alipay.pi.skill.ToolCall
 import com.alipay.pi.skill.ToolDefinition
 import com.alipay.pi.skill.ToolResult
+import com.alipay.pi.service.permission.CapabilityPermission
+import com.alipay.pi.skill.requiring
+import com.alipay.pi.skill.requiringIfMissing
 import com.alipay.pi.testing.LocalImageMatcher
 import com.alipay.pi.testing.ImageTemplateLimits
 import com.alipay.pi.testing.TestOperationGate
@@ -540,7 +543,7 @@ class PhoneAutomationSkill(
             // --- Element operations ---
             ToolDefinition(
                 name = "phone_click_element",
-                description = "通过文本、资源 ID 或内容描述查找并点击唯一匹配的无障碍节点；多个条件须匹配同一节点。多项匹配时返回歧义。副屏自绘界面可能没有节点，此时先用 phone_read_screen_text 观察，再按明确的 OCR 范围用 phone_click 点击；不要重复查找或猜测。副屏不使用主屏 shell UI dump。",
+                description = "优先按无障碍树中已确认的文本、资源 ID 或内容描述点击唯一节点。多个条件须匹配同一节点，多项匹配时返回歧义。副屏自绘界面可能没有节点，可用 phone_read_screen_text 确认目标。页面其他区域持续变化时，用 phone_screenshot 的 region 单独截取唯一目标，再用新截图的坐标和 crop_id 点击；不要重复查找或猜测。",
                 parameters = JsonObject().apply {
                     addProperty("type", "object")
                     add("properties", JsonObject().apply {
@@ -1130,11 +1133,19 @@ class PhoneAutomationSkill(
                 "phone_press_enter", "phone_press_back", "phone_hide_keyboard")
             var keepNewObservation = false
             return try {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    if (!AccessibilityCoreService.isRunning()) {
+                        return ToolResult(toolCall.id, "Accessibility service is required for secondary display control", isError = true)
+                            .requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
+                    }
+                    if (adbFallbackExecutor?.isLocalAvailable == false && control.activeDisplayId() == null) {
+                        return localAdbRequired(toolCall.id, "Local ADB is required to create the secondary display")
+                    }
+                }
                 val id = control.displayId()
                 check(id != Display.DEFAULT_DISPLAY && context.getSystemService(DisplayManager::class.java).getDisplay(id) != null) {
                     "Secondary display is unavailable"
                 }
-                check(AccessibilityCoreService.isRunning()) { "Accessibility service is required for secondary display control" }
                 val keyCode = when (toolCall.name) {
                     "phone_press_enter" -> KeyEvent.KEYCODE_ENTER
                     "phone_press_back", "phone_hide_keyboard" -> KeyEvent.KEYCODE_BACK
@@ -1453,7 +1464,7 @@ class PhoneAutomationSkill(
 
         // Shell last resort
         val shellResult = ShellExecutor.click(x, y)
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     // ========================================================================
@@ -1620,6 +1631,8 @@ class PhoneAutomationSkill(
             }
         } else {
             val raw = fallbackUiTree(locator)
+            val unavailable = ToolResult(toolCall.id, raw).requiringUiPermissionAfterFallback()
+            if (unavailable.requiredPermission != null) return unavailable
             val match = runCatching {
                 val result = JsonParser.parseString(raw).asJsonObject
                 if (result.get("success")?.asBoolean != true) null
@@ -1722,7 +1735,7 @@ class PhoneAutomationSkill(
 
         // Shell last resort
         val shellResult = ShellExecutor.longClick(x, y, durationMs)
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     // ========================================================================
@@ -1777,7 +1790,7 @@ class PhoneAutomationSkill(
 
         // Shell last resort
         val shellResult = ShellExecutor.swipe(startX, startY, endX, endY, durationMs)
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     private suspend fun executeMultiClick(toolCall: ToolCall): ToolResult {
@@ -1808,6 +1821,7 @@ class PhoneAutomationSkill(
             val arguments = JsonObject().apply { addProperty("x", x); addProperty("y", y) }
             val result = executeClick(ToolCall("${toolCall.id}-$index", "phone_click", arguments))
             if (!isSuccess(result)) {
+                if (index == 0 && result.requiredPermission != null) return result.copy(toolCallId = toolCall.id)
                 return actionResult(
                     toolCall.id,
                     false,
@@ -1828,8 +1842,9 @@ class PhoneAutomationSkill(
         val plan = toolCall.arguments.get("plan")?.let {
             com.alipay.pi.testing.RecordedMultiTouchCodec.decode(it, metrics.widthPixels, metrics.heightPixels)
         } ?: return actionResult(toolCall.id, false, "Invalid recorded multi-touch plan", "unavailable")
-        val result = adbFallbackExecutor?.takeIf { it.isLocalAvailable }?.recordedMultiTouch(plan)
-            ?: return actionResult(toolCall.id, false, "Recorded multi-touch requires local ADB", "unavailable")
+        val adb = adbFallbackExecutor?.takeIf { it.isLocalAvailable }
+            ?: return localAdbRequired(toolCall.id, "Recorded multi-touch requires local ADB")
+        val result = adb.recordedMultiTouch(plan)
         val message = when {
             result.completed -> "Recorded multi-touch completed"
             result.releaseConfirmed -> "Multi-touch was applied, but timing or cleanup could not be confirmed"
@@ -1916,8 +1931,9 @@ class PhoneAutomationSkill(
             return actionResult(toolCall.id, false, "Timed gesture is unavailable during recording", "unavailable", retryable = false)
         if (offsets != null) {
             if (secondaryDisplayId() != null) return actionResult(toolCall.id, false, "Timed gesture requires the primary display", "unavailable")
-            val result = adbFallbackExecutor?.takeIf { it.isAvailable }?.continuousGesture(points, durationMs, offsetsMs = offsets)
-                ?: return actionResult(toolCall.id, false, "Timed gesture requires local ADB", "unavailable")
+            val adb = adbFallbackExecutor?.takeIf { it.isLocalAvailable }
+                ?: return localAdbRequired(toolCall.id, "Timed gesture requires local ADB")
+            val result = adb.continuousGesture(points, durationMs, offsetsMs = offsets)
             val message = when {
                 result.completed -> "Timed gesture completed"
                 result.releaseConfirmed -> "Gesture was applied, but its timing or cleanup could not be confirmed"
@@ -1964,6 +1980,7 @@ class PhoneAutomationSkill(
                 points, durationMs, equalSegments
             )
                 ?: return actionResult(toolCall.id, false, "Continuous multi-point gesture requires local ADB or accessibility", "unavailable")
+                    .requiringUiPermissionAfterFallback()
             val message = when {
                 result.completed -> "Continuous gesture completed"
                 result.releaseConfirmed -> "Gesture was applied, but its timing or cleanup could not be confirmed"
@@ -1978,6 +1995,7 @@ class PhoneAutomationSkill(
         } else ShellExecutor.swipe(start.x, start.y, end.x, end.y, durationMs)
         val success = runCatching { JsonParser.parseString(raw).asJsonObject.get("success")?.asBoolean == true }.getOrDefault(false)
         return actionResult(toolCall.id, success, if (success) "Gesture completed" else "Gesture failed: $raw", "fallback")
+            .requiringUiPermissionAfterFallback()
     }
 
     private fun safeGestureTargetMatches(toolCall: ToolCall, displayId: Int, expectedBounds: Rect): Boolean {
@@ -2077,6 +2095,7 @@ class PhoneAutomationSkill(
         }
         if (!AccessibilityCoreService.isRunning()) {
             return actionResult(toolCall.id, false, "Pinch requires the accessibility service for simultaneous pointers", "unavailable")
+                .requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
         }
         val recordingGuard = coroutineContext[com.alipay.pi.testing.RecordingManualTargetContext]
         val success = awaitAccessibilityAction(durationMs + 3_000L) { callback ->
@@ -2284,7 +2303,7 @@ class PhoneAutomationSkill(
             result.addProperty("success", false)
             result.addProperty("message", "Shell UI dump failed, cannot find element: $searchInfo")
             result.addProperty("method", "shell")
-            return ToolResult(toolCall.id, result.toString())
+            return ToolResult(toolCall.id, result.toString()).requiringUiPermissionAfterFallback()
         }
 
         val xml = uiDumpJson.get("message").asString
@@ -2315,7 +2334,7 @@ class PhoneAutomationSkill(
         // Augment with element info
         clickJson.addProperty("message", clickJson.get("message").asString + " (element: $searchInfo)")
         clickJson.addProperty("method", method)
-        return ToolResult(toolCall.id, clickJson.toString())
+        return ToolResult(toolCall.id, clickJson.toString()).requiringUiPermissionAfterFallback()
     }
 
     private fun clickGuardFailure(id: String, code: String, message: String): ToolResult = ToolResult(
@@ -2334,7 +2353,7 @@ class PhoneAutomationSkill(
             .getOrNull()
             ?: return result
         content.addProperty("scroll_attempts", attempts)
-        return ToolResult(result.toolCallId, content.toString(), result.isError)
+        return result.copy(content = content.toString())
     }
 
     private suspend fun executeClickIfExists(toolCall: ToolCall): ToolResult {
@@ -2355,7 +2374,7 @@ class PhoneAutomationSkill(
             return ToolResult(toolCall.id, result.toString())
         }
         result.addProperty("clicked", result.get("success")?.asBoolean == true)
-        return ToolResult(toolCall.id, result.toString(), clicked.isError)
+        return clicked.copy(content = result.toString())
     }
 
     private suspend fun executeWaitForElement(toolCall: ToolCall): ToolResult {
@@ -2466,6 +2485,7 @@ class PhoneAutomationSkill(
                     }
                     val parsed = runCatching { JsonParser.parseString(raw).asJsonObject }.getOrNull()
                     if (parsed?.get("success")?.asBoolean != true) return false to ToolResult(toolCall.id, "Unable to read UI tree for XPath wait", isError = true)
+                        .requiringUiPermissionAfterFallback()
                     val root = com.alipay.pi.service.accessibility.UiLocator.parseXml(parsed.get("message").asString, allowSignedBounds = legacyReveal)
                         ?: return false to ToolResult(toolCall.id, "Unable to parse UI tree for XPath wait", isError = true)
                     val matches = legacyMatches(root, xpath, locator)
@@ -2501,6 +2521,8 @@ class PhoneAutomationSkill(
                 probeResult.second?.let { return it }
                 probeResult.first
             } else elementExists(requireNotNull(locator))
+                ?: return ToolResult(toolCall.id, "Unable to read the UI tree for element wait", isError = true)
+                    .requiringUiPermissionAfterFallback()
             if (exists == shouldExist) {
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
                 return actionResult(toolCall.id, true, "Element ${if (exists) "appeared" else "disappeared"} after ${elapsed}ms", "poll")
@@ -2517,9 +2539,6 @@ class PhoneAutomationSkill(
     }
 
     private suspend fun executeAssertToast(toolCall: ToolCall): ToolResult {
-        if (!AccessibilityCoreService.isRunning()) {
-            return actionResult(toolCall.id, false, "Accessibility service is required to observe Toast events", "unavailable")
-        }
         val expected = toolCall.arguments.get("expected")?.asString?.takeIf { it.isNotEmpty() }
             ?: return ToolResult(toolCall.id, "Parameter expected must not be empty", isError = true)
         val legacyMode = toolCall.arguments.get("legacy_toast_mode")?.asString
@@ -2535,6 +2554,10 @@ class PhoneAutomationSkill(
         val lookbackMs = toolCall.arguments.get("lookback_ms")?.asLong ?: 3_000L
         if (timeoutMs !in 0L..30_000L || lookbackMs !in 0L..30_000L) {
             return ToolResult(toolCall.id, "timeout_ms and lookback_ms must be between 0 and 30000", isError = true)
+        }
+        if (!AccessibilityCoreService.isRunning()) {
+            return actionResult(toolCall.id, false, "Accessibility service is required to observe Toast events", "unavailable")
+                .requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
         }
         val packageName = toolCall.arguments.get("package_name")?.asString?.trim()?.takeIf(String::isNotEmpty)
         val startedAt = System.currentTimeMillis()
@@ -2601,7 +2624,7 @@ class PhoneAutomationSkill(
         for (text in texts) {
             val args = JsonObject().apply { addProperty("text", text) }
             val call = ToolCall(toolCall.id, "phone_click_element", args)
-            if (elementExists(ElementLocator(text = text))) {
+            if (elementExists(ElementLocator(text = text)) == true) {
                 return executeClickElement(call)
             }
         }
@@ -2615,7 +2638,7 @@ class PhoneAutomationSkill(
         }
         for (id in ids) {
             val args = JsonObject().apply { addProperty("resource_id", id) }
-            if (elementExists(ElementLocator(resourceId = id))) {
+            if (elementExists(ElementLocator(resourceId = id)) == true) {
                 return executeClickElement(ToolCall(toolCall.id, "phone_click_element", args))
             }
         }
@@ -2805,7 +2828,7 @@ class PhoneAutomationSkill(
 
         // Shell last resort
         val shellResult = ShellExecutor.inputText(text)
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     private suspend fun executeLegacyKeyboardInput(id: String, text: String): ToolResult {
@@ -3183,7 +3206,7 @@ class PhoneAutomationSkill(
             return ToolResult(toolCall.id, adbResult)
         }
         val shellResult = ShellExecutor.pressBack()
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     private suspend fun executePressHome(toolCall: ToolCall): ToolResult {
@@ -3215,7 +3238,7 @@ class PhoneAutomationSkill(
             return ToolResult(toolCall.id, adbResult)
         }
         val shellResult = ShellExecutor.pressHome()
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     private suspend fun executePressRecents(toolCall: ToolCall): ToolResult {
@@ -3252,6 +3275,7 @@ class PhoneAutomationSkill(
         if (guard != null) return actionResult(toolCall.id, false, "Recording target is unavailable", "accessibility", retryable = false)
         val (success, output, method) = executeShellWithFallback("input keyevent 83")
         return actionResult(toolCall.id, success, output.ifBlank { "Opened notifications" }, method)
+            .requiringUiPermissionAfterFallback()
     }
 
     private suspend fun fallBackShellPressRecents(toolCall: ToolCall): ToolResult {
@@ -3261,7 +3285,7 @@ class PhoneAutomationSkill(
             return ToolResult(toolCall.id, adbResult)
         }
         val shellResult = ShellExecutor.pressRecents()
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     // ========================================================================
@@ -3302,6 +3326,7 @@ class PhoneAutomationSkill(
         val nodeScope = toolCall.arguments.get("node_scope")?.asBoolean ?: false
         if (nodeScope && toolCall.arguments.get("recorded_node_scroll")?.asBoolean == true) {
             if (!AccessibilityCoreService.isRunning()) return ToolResult(toolCall.id, "Recorded node scroll requires accessibility", isError = true)
+                .requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
             val locator = locatorFrom(toolCall) ?: return ToolResult(toolCall.id, "Recorded node scroll requires a locator", isError = true)
             val query = UiClickMatcher.Query(locator.text, locator.resourceId, locator.desc)
             return withContext(Dispatchers.Main) {
@@ -3474,7 +3499,7 @@ class PhoneAutomationSkill(
 
         // Shell last resort
         val shellResult = ShellExecutor.swipe(startX, startY, endX, endY, durationMs)
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     // ========================================================================
@@ -3514,7 +3539,7 @@ class PhoneAutomationSkill(
 
         // Shell last resort: uiautomator dump
         val shellResult = ShellExecutor.getUiTree()
-        return ToolResult(toolCall.id, shellResult)
+        return ToolResult(toolCall.id, shellResult).requiringUiPermissionAfterFallback()
     }
 
     private suspend fun executeGetElement(toolCall: ToolCall): ToolResult {
@@ -3570,12 +3595,14 @@ class PhoneAutomationSkill(
         }
 
         if (requireSafeNode) return ToolResult(toolCall.id, "Safe node read requires accessibility", isError = true)
+            .requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
 
         if (displayId != Display.DEFAULT_DISPLAY) return actionResult(toolCall.id, false, "Element not found on secondary display", "accessibility")
         val raw = fallbackUiTree(locator)
         val parsed = runCatching { JsonParser.parseString(raw).asJsonObject }.getOrNull()
         if (parsed?.get("success")?.asBoolean != true) {
             return actionResult(toolCall.id, false, "Unable to read UI tree for element lookup", "fallback")
+                .requiringUiPermissionAfterFallback()
         }
         val root = com.alipay.pi.service.accessibility.UiLocator.parseXml(parsed.get("message").asString)
         val node = (if ((xpath != null || locator?.isLegacy == true) && root != null) {
@@ -3739,6 +3766,7 @@ class PhoneAutomationSkill(
         )
         if (!AccessibilityCoreService.isRunning()) {
             return actionResult(toolCall.id, false, "Element focus requires accessibility service", "unavailable")
+                .requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
         }
         return withContext(Dispatchers.Main) {
             val node = if (xpath != null || locator?.isLegacy == true) {
@@ -3777,10 +3805,13 @@ class PhoneAutomationSkill(
 
     private data class CropWindowState(val rotation: Int, val fingerprint: String)
 
-    private fun cropWindowState(displayId: Int): CropWindowState? {
+    private fun cropWindowState(displayId: Int, region: com.alipay.pi.service.display.SecondaryCropRect): CropWindowState? {
         val display = context.getSystemService(DisplayManager::class.java).getDisplay(displayId) ?: return null
         val observation = observeOcrWindows(displayId) ?: return null
-        val hash = MessageDigest.getInstance("SHA-256").digest(observation.signature.toByteArray(Charsets.UTF_8))
+        val bounds = Rect(region.left, region.top, region.right, region.bottom)
+        if (bounds.isEmpty || !observation.topApplicationBounds.contains(bounds) ||
+            observation.protectedBounds.any { Rect.intersects(it, bounds) }) return null
+        val hash = MessageDigest.getInstance("SHA-256").digest(observation.windowSignature.toByteArray(Charsets.UTF_8))
         return CropWindowState(display.rotation, hash.joinToString("") { "%02x".format(it.toInt() and 0xff) })
     }
 
@@ -3807,7 +3838,7 @@ class PhoneAutomationSkill(
 
     private suspend fun requireCropCurrent(crop: SecondaryCropObservation?, displayId: Int) {
         requireNotNull(crop) { "Crop screenshot is unavailable or expired; take a new screenshot" }
-        val current = cropWindowState(displayId)
+        val current = cropWindowState(displayId, crop.rect)
         require(current != null && current.rotation == crop.rotation && current.fingerprint == crop.windowFingerprint) {
             "Crop screenshot window or rotation changed; take a new screenshot"
         }
@@ -3818,7 +3849,7 @@ class PhoneAutomationSkill(
                 crop.rect.isInside(bitmap.width, bitmap.height)) { "Crop screenshot display changed" }
             val hash = bitmapRegionHash(bitmap, crop.rect.left, crop.rect.top,
                 crop.rect.right - crop.rect.left, crop.rect.bottom - crop.rect.top)
-            require(hash == crop.pixelsHash && cropWindowState(displayId) == current) {
+            require(hash == crop.pixelsHash && cropWindowState(displayId, crop.rect) == current) {
                 "Crop screenshot content or window changed; take a new screenshot"
             }
         } finally { capture.bitmap.recycle() }
@@ -3959,7 +3990,10 @@ class PhoneAutomationSkill(
                         control.isFrameCurrent(latest.generation)
                 } finally { latest.bitmap.recycle() }
             }
-            if (before != after || !unchanged) return null
+            if (before != after || !unchanged) {
+                Log.d(TAG, "Secondary OCR changed: ${if (before != after) "window_observation" else "frame_pixels_or_freshness"}")
+                return null
+            }
             val accepted = mutableListOf<com.alipay.pi.service.accessibility.OcrLine>()
             val verificationLines = mutableListOf<com.alipay.pi.service.accessibility.OcrLine>()
             for (line in ocr.lines) {
@@ -4019,6 +4053,7 @@ class PhoneAutomationSkill(
         if (legacyName != null && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q &&
             context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             return actionResult(toolCall.id, false, "Named screenshot requires storage permission", "unavailable", retryable = false)
+                .requiring(CapabilityPermission.LEGACY_STORAGE)
         }
         val control = coroutineContext[DisplayControlContext]
         control?.cropObservations?.invalidate()
@@ -4030,14 +4065,15 @@ class PhoneAutomationSkill(
         if (region != null && (control == null || secondaryDisplayId() == null)) {
             return actionResult(toolCall.id, false, "Screenshot regions require a secondary display", "unavailable")
         }
-        val before = if (region != null) cropWindowState(requireNotNull(secondaryDisplayId()))
-            ?: return actionResult(toolCall.id, false, "Cannot inspect secondary display windows", "unavailable") else null
+        val before = if (region != null) cropWindowState(requireNotNull(secondaryDisplayId()), region)
+            ?: return actionResult(toolCall.id, false, "Crop must be inside the top application window and clear of protected areas", "unavailable") else null
         val displayForWindows = secondaryDisplayId()
         val windowsBefore = displayForWindows?.let { inspectOcrWindows(it).observation }
         val captured = (if (recordingGuard != null) {
             screenCaptureService.captureScreenshot(Display.DEFAULT_DISPLAY)?.let { CapturedBitmap(it, "accessibility", Display.DEFAULT_DISPLAY) }
         } else captureBitmapForImageMatch())
             ?: return actionResult(toolCall.id, false, "Screenshot failed via all methods", "unavailable")
+                .requiringUiPermissionAfterFallback(screenshot = true)
         var outputBitmap: Bitmap? = null
         var croppedBitmap: Bitmap? = null
         return try {
@@ -4049,7 +4085,7 @@ class PhoneAutomationSkill(
                 return actionResult(toolCall.id, false, "Legacy screenshot requires the main display", "unavailable", retryable = false)
             }
             if (region != null && (!region.isInside(source.width, source.height) ||
-                    captured.displayId != secondaryDisplayId() || cropWindowState(captured.displayId) != before)) {
+                    captured.displayId != secondaryDisplayId() || cropWindowState(captured.displayId, region) != before)) {
                 return actionResult(toolCall.id, false, "Invalid region or secondary window changed", "unavailable")
             }
             val input = if (region != null) Bitmap.createBitmap(source, region.left, region.top,
@@ -4073,7 +4109,7 @@ class PhoneAutomationSkill(
                 stream.toByteArray()
             }
             val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-            if (region != null && cropWindowState(captured.displayId) != before) {
+            if (region != null && cropWindowState(captured.displayId, region) != before) {
                 return actionResult(toolCall.id, false, "Secondary window changed during screenshot", "unavailable")
             }
             val crop = if (region != null) requireNotNull(control).cropObservations.register(captured.displayId,
@@ -4161,7 +4197,7 @@ class PhoneAutomationSkill(
             return ToolResult(toolCall.id, JsonObject().apply {
                 addProperty("success", false); addProperty("message", "Gallery publishing requires storage permission")
                 addProperty("retryable", false)
-            }.toString(), isError = true)
+            }.toString(), isError = true).requiring(CapabilityPermission.LEGACY_STORAGE)
         }
 
         return withContext(Dispatchers.IO) {
@@ -4259,7 +4295,7 @@ class PhoneAutomationSkill(
     private suspend fun executeFindImage(toolCall: ToolCall): ToolResult {
         val attempt = runCatching { performImageMatch(toolCall.arguments) }.getOrElse { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
-            return imageMatchFailure(toolCall.id, error.message ?: "Image matching failed")
+            return imageMatchFailure(toolCall.id, error)
         }
         return ToolResult(toolCall.id, imageMatchJson(attempt, success = true).toString())
     }
@@ -4275,7 +4311,7 @@ class PhoneAutomationSkill(
         do {
             val attempt = try { performImageMatch(toolCall.arguments) }
             catch (error: kotlinx.coroutines.CancellationException) { throw error }
-            catch (error: Exception) { return imageMatchFailure(toolCall.id, error.message ?: "Image matching failed") }
+            catch (error: Exception) { return imageMatchFailure(toolCall.id, error) }
             if (attempt.found) return ToolResult(toolCall.id, imageMatchJson(attempt, success = true).apply {
                 addProperty("message", "Image template found")
             }.toString())
@@ -4289,7 +4325,7 @@ class PhoneAutomationSkill(
     private suspend fun executeAssertImage(toolCall: ToolCall): ToolResult {
         val attempt = runCatching { performImageMatch(toolCall.arguments) }.getOrElse { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
-            return imageMatchFailure(toolCall.id, error.message ?: "Image matching failed")
+            return imageMatchFailure(toolCall.id, error)
         }
         val success = attempt.found
         return ToolResult(
@@ -4314,7 +4350,7 @@ class PhoneAutomationSkill(
         }
         val attempt = try { performImageMatch(toolCall.arguments) }
         catch (error: kotlinx.coroutines.CancellationException) { throw error }
-        catch (error: Exception) { return imageMatchFailure(toolCall.id, error.message ?: "Image matching failed") }
+        catch (error: Exception) { return imageMatchFailure(toolCall.id, error) }
         if (!attempt.found) {
             if (toolCall.name == "phone_click_image_if_exists" && !attempt.ambiguous) return optionalClickResult(toolCall.id, false)
             return ToolResult(toolCall.id, imageMatchJson(attempt, success = false).apply {
@@ -4345,7 +4381,7 @@ class PhoneAutomationSkill(
     private suspend fun executeClickImage(toolCall: ToolCall): ToolResult {
         val attempt = runCatching { performImageMatch(toolCall.arguments) }.getOrElse { error ->
             if (error is kotlinx.coroutines.CancellationException) throw error
-            return imageMatchFailure(toolCall.id, error.message ?: "Image matching failed")
+            return imageMatchFailure(toolCall.id, error)
         }
         if (!attempt.found) {
             return ToolResult(
@@ -4411,7 +4447,7 @@ class PhoneAutomationSkill(
         val captured = captureBitmapForImageMatch()
             ?: run {
                 templateBitmap.recycle()
-                error("Screenshot unavailable; enable Android 11+ accessibility screenshot or connect ADB")
+                throw ImageCaptureUnavailable()
             }
         val ownedBitmaps = mutableListOf<Bitmap>()
         fun own(bitmap: Bitmap): Bitmap {
@@ -4758,15 +4794,17 @@ class PhoneAutomationSkill(
         })
     }
 
-    private fun imageMatchFailure(id: String, message: String) = ToolResult(
-        id,
-        JsonObject().apply {
+    private fun imageMatchFailure(id: String, error: Throwable): ToolResult {
+        val result = ToolResult(id, JsonObject().apply {
             addProperty("success", false)
             addProperty("found", false)
-            addProperty("message", message)
-        }.toString(),
-        isError = true
-    )
+            addProperty("message", error.message ?: "Image matching failed")
+        }.toString(), isError = true)
+        return if (error is ImageCaptureUnavailable) result.requiringUiPermissionAfterFallback(screenshot = true) else result
+    }
+
+    private class ImageCaptureUnavailable :
+        IllegalStateException("Screenshot unavailable; enable Android 11+ accessibility screenshot or connect ADB")
 
     private data class CapturedBitmap(val bitmap: Bitmap, val method: String, val displayId: Int)
 
@@ -5290,10 +5328,11 @@ class PhoneAutomationSkill(
         node.children.forEach { appendUiNodeText(it, output) }
     }
 
-    private suspend fun elementExists(locator: ElementLocator): Boolean {
+    private suspend fun elementExists(locator: ElementLocator): Boolean? {
         val displayId = secondaryDisplayId() ?: Display.DEFAULT_DISPLAY
         requireSecondaryWindow(displayId)
-        if (AccessibilityCoreService.isRunning()) {
+        val accessibilityRunning = AccessibilityCoreService.isRunning()
+        if (accessibilityRunning) {
             val exists = withContext(Dispatchers.Main) {
                 var node: android.view.accessibility.AccessibilityNodeInfo? = null
                 try {
@@ -5318,13 +5357,14 @@ class PhoneAutomationSkill(
         }
         return runCatching {
             val json = JsonParser.parseString(raw).asJsonObject
-            json.get("success")?.asBoolean == true && findElementBoundsInXml(
+            if (json.get("success")?.asBoolean != true) return@runCatching if (accessibilityRunning) false else null
+            findElementBoundsInXml(
                 json.get("message").asString,
                 locator.text,
                 locator.resourceId,
                 locator.desc
             ) != null
-        }.getOrDefault(false)
+        }.getOrNull()
     }
 
     private suspend fun awaitAccessibilityAction(
@@ -5396,6 +5436,19 @@ class PhoneAutomationSkill(
     ) {
         val guarded: ((T) -> Unit) -> Unit = if (primary == null) start else { done -> primary.dispatch(start, done) }
         if (phone == null) guarded(callback) else phone.dispatch(guarded, callback)
+    }
+
+    private fun localAdbRequired(id: String, message: String): ToolResult =
+        actionResult(id, false, message, "unavailable").let {
+            if (adbFallbackExecutor == null) it else it.requiring(CapabilityPermission.LOCAL_ADB)
+        }
+
+    private fun ToolResult.requiringUiPermissionAfterFallback(screenshot: Boolean = false): ToolResult {
+        if (adbFallbackExecutor?.isAvailable == true || isSuccess(this)) return this
+        if (screenshot && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) {
+            return if (adbFallbackExecutor == null) this else requiring(CapabilityPermission.LOCAL_ADB)
+        }
+        return requiringIfMissing(CapabilityPermission.ACCESSIBILITY, context)
     }
 
     private fun actionResult(id: String, success: Boolean, message: String, method: String, retryable: Boolean = true): ToolResult {

@@ -79,6 +79,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.text.font.FontFamily
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -277,17 +278,7 @@ private fun RunDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(run?.name ?: stringResource(R.string.test_report_run_fallback)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back)
-                        )
-                    }
-                }
-            )
+            WorkspaceTopBar(run?.name ?: stringResource(R.string.test_report_run_fallback), onBack = onBack)
         }
     ) { padding ->
         val r = run
@@ -503,17 +494,7 @@ private fun ReportDetailScreen(reportId: String, viewModel: TestViewModel, onBac
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(report?.caseName ?: stringResource(R.string.test_report_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back)
-                        )
-                    }
-                }
-            )
+            WorkspaceTopBar(report?.caseName ?: stringResource(R.string.test_report_title), onBack = onBack)
         }
     ) { padding ->
         val r = report
@@ -961,17 +942,7 @@ private fun TextFileDialog(path: String, title: String, onDismiss: () -> Unit) {
     ) {
         Scaffold(
             topBar = {
-                TopAppBar(
-                    title = { Text(title, style = MaterialTheme.typography.titleSmall) },
-                    navigationIcon = {
-                        IconButton(onClick = onDismiss) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.test_report_close)
-                            )
-                        }
-                    }
-                )
+                WorkspaceTopBar(title, onBack = onDismiss, backLabel = R.string.test_report_close)
             }
         ) { padding ->
             if (logContent.isEmpty()) {

@@ -48,6 +48,7 @@ scripts/solopi-ai --pretty workflow-report --artifacts <上一步返回的artifa
 | 选择内置模板、一条命令执行、查看整屏截图报告 | `workflow-list`、`workflow-run`、`workflow-report` | [内置工作流](references/workflows.md) |
 | 检查设备、恢复内部 ADB、查询版本和协议 | `doctor`、`adb-connect`、`capabilities`、`app-info`、`app-status` | [故障处理](references/troubleshooting.md) |
 | 发现被测应用与动作 | `apps`、`actions` | [CLI 参考](references/cli-reference.md)、[动作目录](references/action-catalog.md) |
+| 核对设备工具、权限、兼容能力和设备级断网恢复状态 | `device-tools`、`permission-status`、`compatibility-status`、`network-restriction-status` | [CLI 参考](references/cli-reference.md) |
 | 查询或修改配置 | `config-list`、`config-get`、`config-set` | [CLI 参考](references/cli-reference.md)、[协议](references/protocol.md) |
 | 启动、观察或停止交互录制 | `record-start`、`record-status`、`record-stop` | [CLI 参考](references/cli-reference.md)、[故障处理](references/troubleshooting.md) |
 | 查询、导出或删除用例 | `cases`、`case-get`、`case-delete` | [CLI 参考](references/cli-reference.md) |
@@ -70,9 +71,9 @@ scripts/solopi-ai --pretty workflow-report --artifacts <上一步返回的artifa
 | 相机扫码会话与只读内容 | `scan-start`、`scan-status`、`scan-cancel` | [CLI 参考](references/cli-reference.md)、[协议](references/protocol.md)、[故障处理](references/troubleshooting.md) |
 | 录屏视频差分视觉响应耗时 | `video-analysis-start`、`video-analysis-status` | [性能测试](references/performance-testing.md)、[CLI 参考](references/cli-reference.md) |
 | 查看 SoloPiHarness 内置能力，或管理经典 App 的动态插件 | `plugin-list`、`plugin-install`、`plugin-remove` | [CLI 参考](references/cli-reference.md)、[故障处理](references/troubleshooting.md) |
-| 独立采集截图或日志 | `screenshot`、`logs` | [CLI 参考](references/cli-reference.md) |
+| 独立采集截图、日志或在 macOS 本地识别手机屏幕文字 | `screenshot`、`logs`、`ocr-screen` | [CLI 参考](references/cli-reference.md) |
 
-`workflow-list`、`workflow-report`、`actions`、`case-template`、`case-validate`、`case-step-*`、`perf-analyze`、`verify-normalize`、`verify-compile` 和 `verify-validate` 是纯本地操作。`workflow-run` 内置 `doctor`；`verify-run` 与其他 SoloPi 协议设备操作首次执行前先运行 `doctor`；`startup-time`、`screenshot` 和 `logs` 只要求 ADB 设备，不要求 SoloPi 控制协议或内部权限就绪。
+`workflow-list`、`workflow-report`、`actions`、`case-template`、`case-validate`、`case-step-*`、`perf-analyze`、`verify-normalize`、`verify-compile` 和 `verify-validate` 是纯本地操作。`workflow-run` 内置 `doctor`；`verify-run` 与其他 SoloPi 协议设备操作首次执行前先运行 `doctor`；`startup-time`、`screenshot`、`logs` 和 `ocr-screen` 通过主机 ADB 工作。四个只读诊断命令可以在 `doctor` 报告权限缺失时执行。
 
 ## 通用执行规则
 

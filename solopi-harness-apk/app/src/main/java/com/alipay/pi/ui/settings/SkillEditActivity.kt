@@ -14,6 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.applyWorkspaceInsets
 import com.alipay.pi.data.repository.CustomSkillDef
 import com.alipay.pi.skill.SkillRegistry
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,6 +47,7 @@ class SkillEditActivity : AppCompatActivity() {
         // Build layout programmatically
         val rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(getColor(R.color.workspace_surface_low))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
@@ -54,8 +56,19 @@ class SkillEditActivity : AppCompatActivity() {
 
         // Toolbar
         val toolbar = MaterialToolbar(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (64 * resources.displayMetrics.density).toInt()
+            )
             title = if (isNewSkill) getString(R.string.skill_add) else getString(R.string.skill_edit)
-            navigationIcon = getDrawable(android.R.drawable.ic_menu_revert)
+            setTitleTextAppearance(this@SkillEditActivity, com.google.android.material.R.style.TextAppearance_Material3_TitleLarge)
+            setBackgroundColor(getColor(R.color.workspace_surface))
+            val upIcon = android.util.TypedValue()
+            if (theme.resolveAttribute(androidx.appcompat.R.attr.homeAsUpIndicator, upIcon, true) && upIcon.resourceId != 0) {
+                setNavigationIcon(upIcon.resourceId)
+            } else {
+                setNavigationIcon(android.R.drawable.ic_menu_revert)
+            }
+            setNavigationContentDescription(R.string.common_back)
             setNavigationOnClickListener { finish() }
         }
         rootLayout.addView(toolbar)
@@ -155,6 +168,7 @@ class SkillEditActivity : AppCompatActivity() {
         rootLayout.addView(scrollView)
 
         setContentView(rootLayout)
+        rootLayout.applyWorkspaceInsets()
 
         // Load existing skill data if editing
         if (!isNewSkill) {

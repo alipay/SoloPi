@@ -1,7 +1,6 @@
 package com.alipay.pi.ui.performance
 
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.PlayArrow
@@ -48,14 +46,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +78,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.alipay.pi.data.db.PerformanceSessionEntity
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.WorkspacePanel
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import com.alipay.pi.data.db.PerformanceSessionStatus
 import com.alipay.pi.data.model.PerformanceSnapshot
 import com.alipay.pi.data.model.deviceUsedMemoryMb
@@ -94,6 +92,8 @@ import com.alipay.pi.ui.test.chart.PerformanceChartsCard
 import com.alipay.pi.ui.test.LegacyHistoryActivity
 import com.alipay.pi.ui.resolve
 import com.alipay.pi.ui.live.LocalAdbSetup
+import com.alipay.pi.service.permission.CapabilityPermission
+import com.alipay.pi.ui.setup.openPermissionSettings
 import com.alipay.pi.ui.live.LiveControlViewModel
 import com.alipay.pi.testing.LiveControlPhase
 import java.text.DateFormat
@@ -229,15 +229,9 @@ fun PerformanceTab(
     }
 
     Scaffold(topBar = {
-        TopAppBar(
-            title = { Text(stringResource(R.string.perf_title)) },
-            navigationIcon = {
-                onOpenDrawer?.let { open ->
-                    IconButton(onClick = open) {
-                        Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.nav_open_drawer))
-                    }
-                }
-            },
+        WorkspaceTopBar(
+            title = stringResource(R.string.perf_title),
+            onOpenDrawer = onOpenDrawer,
             actions = {
                 val preview = state.preview?.takeIf { it.active }
                 if (preview?.phase == PerformancePreviewPhase.RECORDING || (preview == null && state.isCollecting)) {
@@ -364,9 +358,7 @@ fun PerformanceTab(
                 }
                 if ((state.error as? UiMessage.Resource)?.resId == R.string.perf_overlay_permission_required) {
                     TextButton(onClick = {
-                        val appUri = Uri.fromParts("package", context.packageName, null)
-                        runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, appUri)) }
-                            .recoverCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri)) }
+                        context.openPermissionSettings(CapabilityPermission.OVERLAY)
                     }) { Text(stringResource(R.string.perf_grant_overlay)) }
                 }
                 state.message?.let {
@@ -736,12 +728,7 @@ internal fun <Mode> PerformanceModeMenu(
 
 @Composable
 private fun PerformanceSection(content: @Composable () -> Unit) {
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) { content() }
-    }
+    WorkspacePanel { content() }
 }
 
 internal fun showLocalAdbHint(session: PerformanceSessionEntity, snapshots: List<PerformanceSnapshot>, ownPackage: String): Boolean {

@@ -3,6 +3,7 @@ package com.alipay.pi.ui.live
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,7 +15,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -27,11 +29,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -43,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.WorkspacePanel
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import com.alipay.pi.testing.LiveControlPhase
 import com.alipay.pi.service.adb.AdbConnectionState
 
@@ -81,6 +86,7 @@ internal fun LocalAdbSetup(viewModel: LiveControlViewModel, busy: Boolean) {
         "local_invalid_pairing" -> R.string.live_message_invalid_local_pairing
         "local_paired" -> R.string.live_message_paired
         "local_pair_failed" -> R.string.live_message_pair_failed
+        "local_endpoint_save_failed" -> R.string.live_message_local_endpoint_save_failed
         else -> null
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -116,6 +122,8 @@ internal fun LiveControlTab(onOpenDrawer: () -> Unit, viewModel: LiveControlView
     var target by remember { mutableStateOf("") }
     var addresses by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
+    var localSetupExpanded by rememberSaveable(localConnected) { mutableStateOf(!localConnected) }
+    var pairingExpanded by rememberSaveable { mutableStateOf(false) }
     val busy = state.phase in setOf(LiveControlPhase.STARTING, LiveControlPhase.PREPARING, LiveControlPhase.RUNNING, LiveControlPhase.STOPPING)
     val status = when (state.phase) {
         LiveControlPhase.IDLE -> stringResource(R.string.live_status_idle)
@@ -158,58 +166,91 @@ internal fun LiveControlTab(onOpenDrawer: () -> Unit, viewModel: LiveControlView
         )
     }
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.nav_live_control)) }, navigationIcon = {
-            IconButton(onClick = onOpenDrawer) { Icon(Icons.Default.Menu, stringResource(R.string.nav_open_drawer)) }
-        })
+        WorkspaceTopBar(title = stringResource(R.string.nav_live_control), onOpenDrawer = onOpenDrawer)
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.live_control_intro))
-            Text(stringResource(R.string.live_control_limit), style = MaterialTheme.typography.bodySmall)
-            Text(status, color = if (state.phase == LiveControlPhase.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-            if (state.releaseConfirmed == false) {
-                Text(stringResource(R.string.live_release_unconfirmed), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = viewModel::acknowledgeReleaseChecked) { Text(stringResource(R.string.live_release_checked)) }
-            }
-            if (message != "invalid_local_port" && message?.startsWith("local_") != true && message?.startsWith("peer_") != true) {
-                messageRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
-            }
-            LocalAdbSetup(viewModel, busy)
-            Text(stringResource(R.string.live_pair_hint), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(pairAddress, { pairAddress = it.take(500) }, label = { Text(stringResource(R.string.live_pair_address)) },
-                enabled = !busy && !pairing, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(pairCode, { pairCode = it.take(6) }, label = { Text(stringResource(R.string.live_pair_code)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), visualTransformation = PasswordVisualTransformation(),
-                enabled = !busy && !pairing, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedButton(onClick = { viewModel.pair(pairAddress, pairCode); pairCode = "" }, enabled = !busy && !pairing) {
-                Text(stringResource(R.string.live_pair_action))
-            }
-            if (message?.startsWith("peer_") == true) messageRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
-            OutlinedTextField(target, { target = it.take(255) }, label = { Text(stringResource(R.string.live_target)) },
-                enabled = !busy, singleLine = true, modifier = Modifier.fillMaxWidth(), trailingIcon = {
-                    IconButton(onClick = { expanded = true }, enabled = !busy) {
-                        Icon(Icons.Default.ArrowDropDown, stringResource(R.string.live_choose_target))
-                    }
-                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        targets.filter { target.isBlank() || it.packageName.contains(target, true) || it.label.contains(target, true) }
-                            .take(50).forEach { item ->
-                                DropdownMenuItem(text = { Text("${item.label} (${item.packageName})") }, onClick = {
-                                    target = item.packageName; expanded = false
-                                })
-                            }
-                    }
-                })
-            OutlinedTextField(addresses, { addresses = it.take(4096) }, label = { Text(stringResource(R.string.live_peer_addresses)) },
-                supportingText = { Text(stringResource(R.string.live_peer_hint)) }, enabled = !busy, minLines = 2, maxLines = 8,
-                modifier = Modifier.fillMaxWidth())
-            if (busy) {
-                Button(onClick = viewModel::stop, enabled = state.phase != LiveControlPhase.STOPPING, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.live_stop))
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            WorkspacePanel(stringResource(R.string.live_group_session)) {
+                Text(stringResource(localAdbStatus(adbState, localConnected)), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(status, style = MaterialTheme.typography.labelLarge,
+                    color = if (state.phase == LiveControlPhase.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                if (state.releaseConfirmed == false) {
+                    Text(stringResource(R.string.live_release_unconfirmed), color = MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick = viewModel::acknowledgeReleaseChecked) { Text(stringResource(R.string.live_release_checked)) }
                 }
-            } else {
-                Button(onClick = { viewModel.start(target, addresses) }, enabled = state.releaseConfirmed != false && localConnected && target.isNotBlank() && addresses.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.live_start)) }
+                if (message != "invalid_local_port" && message?.startsWith("local_") != true && message?.startsWith("peer_") != true) {
+                    messageRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+                }
+                OutlinedTextField(target, { target = it.take(255) }, label = { Text(stringResource(R.string.live_target)) },
+                    enabled = !busy, singleLine = true, modifier = Modifier.fillMaxWidth(), trailingIcon = {
+                        IconButton(onClick = { expanded = true }, enabled = !busy) {
+                            Icon(Icons.Default.ArrowDropDown, stringResource(R.string.live_choose_target))
+                        }
+                        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                            targets.filter { target.isBlank() || it.packageName.contains(target, true) || it.label.contains(target, true) }
+                                .take(50).forEach { item ->
+                                    DropdownMenuItem(text = { Text("${item.label} (${item.packageName})") }, onClick = {
+                                        target = item.packageName
+                                        expanded = false
+                                    })
+                                }
+                        }
+                    })
+                OutlinedTextField(addresses, { addresses = it.take(4096) }, label = { Text(stringResource(R.string.live_peer_addresses)) },
+                    supportingText = { Text(stringResource(R.string.live_peer_hint)) }, enabled = !busy, minLines = 2, maxLines = 8,
+                    modifier = Modifier.fillMaxWidth())
+                if (busy) {
+                    Button(onClick = viewModel::stop, enabled = state.phase != LiveControlPhase.STOPPING, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.live_stop))
+                    }
+                } else {
+                    Button(onClick = { viewModel.start(target, addresses) }, enabled = state.releaseConfirmed != false && localConnected && target.isNotBlank() && addresses.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.live_start)) }
+                }
+            }
+            LiveSetupSection(
+                title = stringResource(R.string.perf_setup_local_adb),
+                expanded = localSetupExpanded,
+                onToggle = { localSetupExpanded = !localSetupExpanded },
+            ) { LocalAdbSetup(viewModel, busy) }
+
+            LiveSetupSection(
+                title = stringResource(R.string.live_group_pairing),
+                expanded = pairingExpanded,
+                onToggle = { pairingExpanded = !pairingExpanded },
+            ) {
+                Text(stringResource(R.string.live_pair_hint), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(pairAddress, { pairAddress = it.take(500) }, label = { Text(stringResource(R.string.live_pair_address)) },
+                    enabled = !busy && !pairing, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(pairCode, { pairCode = it.take(6) }, label = { Text(stringResource(R.string.live_pair_code)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), visualTransformation = PasswordVisualTransformation(),
+                    enabled = !busy && !pairing, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedButton(onClick = { viewModel.pair(pairAddress, pairCode); pairCode = "" }, enabled = !busy && !pairing) {
+                    Text(stringResource(R.string.live_pair_action))
+                }
+                if (message?.startsWith("peer_") == true) messageRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+            }
+            Text(stringResource(R.string.live_control_intro), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.live_control_limit), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun LiveSetupSection(title: String, expanded: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
+    WorkspacePanel {
+        TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, modifier = Modifier.weight(1f))
+                Icon(
+                    if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = stringResource(if (expanded) R.string.live_setup_collapse else R.string.live_setup_expand),
+                )
             }
         }
+        if (expanded) content()
     }
 }

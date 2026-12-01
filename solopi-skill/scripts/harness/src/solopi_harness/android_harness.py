@@ -24,6 +24,11 @@ WORKFLOWS = frozenset({
     "record", "replay", "performance", "config", "status", "stress",
     "screen-record", "history", "video-analysis", "scan", "plugin", "harness", "agent",
 })
+DEVICE_DIAGNOSTICS = {
+    "permission-status": ("get_permission_status", {"permissions": dict}),
+    "compatibility-status": ("get_solopi_compatibility_status", {"capabilities": list, "dynamicCodePolicy": str}),
+    "network-restriction-status": ("get_network_restriction_status", {"network_restriction": dict}),
+}
 REPLY = re.compile(r'^Broadcast completed: result=-?\d+, data="(\{[^\\\r\n]+\})"(?:, extras:.*)?$', re.M)
 SHA256 = re.compile(r"[0-9a-f]{64}")
 JSON_ARTIFACT = re.compile(r"harness_exports/artifacts/[A-Za-z0-9_-][A-Za-z0-9._-]{0,119}\.json")
@@ -205,6 +210,41 @@ class AndroidHarness:
             if response["status"] == "pending":
                 time.sleep(min(0.1, max(0, deadline - time.monotonic())))
         return response
+
+    def device_tools(self, name_filter=None):
+        command = {"op": "list_tools"}
+        if name_filter is not None:
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name_filter):
+                raise CliError("工具过滤词必须是 1 至 64 个字母、数字、下划线或连字符", 3)
+            command["filter"] = name_filter
+        response = self._invoke(command, self.request_timeout)
+        data = response.get("data", {})
+        tools = data.get("tools") if isinstance(data, dict) else None
+        if (not response["ok"] or response["status"] != "completed" or not isinstance(tools, list)
+                or type(data.get("count")) is not int or data["count"] != len(tools)
+                or any(not isinstance(tool, dict) or not isinstance(tool.get("name"), str)
+                       or not isinstance(tool.get("description"), str)
+                       or not isinstance(tool.get("parameters"), dict)
+                       or (name_filter is not None and name_filter.lower() not in tool["name"].lower())
+                       for tool in tools)):
+            raise TransportError("SoloPiHarness 工具目录回执无效")
+        return {"success": True, "count": len(tools), "tools": tools}
+
+    def device_diagnostic(self, command):
+        tool, fields = DEVICE_DIAGNOSTICS[command]
+        response = self._invoke({"op": "tool_call", "name": tool, "arguments": {}}, self.request_timeout)
+        if not response["ok"]:
+            raise TransportError("当前 SoloPiHarness 无法提供此项诊断，请检查设备版本和工具是否启用",
+                                 "device_diagnostic_unavailable")
+        data = response.get("data")
+        if not isinstance(data, dict) or data.get("tool") != tool:
+            raise TransportError("SoloPiHarness 诊断回执与请求的工具不匹配")
+        result = data.get("result")
+        if (response["status"] != "completed" or not isinstance(result, dict)
+                or result.get("success", True) is not True
+                or any(not isinstance(result.get(field), kind) for field, kind in fields.items())):
+            raise TransportError("SoloPiHarness 诊断回执格式无效")
+        return {"success": True, **{field: result[field] for field in fields}}
 
     def workflow(self, action, params, timeout=30, *, wait=True):
         if action not in WORKFLOWS:

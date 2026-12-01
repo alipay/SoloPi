@@ -11,6 +11,8 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -76,7 +78,7 @@ class NotificationDailyActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         requestedDate.value = intent.getStringExtra(EXTRA_DATE)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 val date by requestedDate.collectAsStateWithLifecycle()
                 NotificationDailyScreen(viewModel, date, onBack = ::finish)
             }
@@ -176,10 +178,10 @@ private fun NotificationDailyScreen(viewModel: NotificationDailyViewModel, reque
     BackHandler(enabled = selectedDate != null) { selectedDate = null }
 
     Scaffold(topBar = {
-        TopAppBar(title = { Text(selectedDate ?: stringResource(R.string.daily_notification_title)) },
-            navigationIcon = { IconButton(onClick = { if (selectedDate != null) selectedDate = null else onBack() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.daily_notification_back))
-            } }, actions = {
+        WorkspaceTopBar(title = selectedDate ?: stringResource(R.string.daily_notification_title),
+            onBack = { if (selectedDate != null) selectedDate = null else onBack() },
+            backLabel = R.string.daily_notification_back,
+            actions = {
                 selectedDate?.let { date ->
                     IconButton(onClick = { viewModel.retry(date) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.daily_notification_retry)) }
                     IconButton(onClick = { deleteDate = date }) { Icon(Icons.Filled.Delete, stringResource(R.string.daily_notification_delete)) }

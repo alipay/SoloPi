@@ -101,14 +101,16 @@ class ConfigRepository @Inject constructor(
         context.dataStore.edit { it[Keys.ACTIVE_MODEL_ID] = id }
     }
 
-    suspend fun addProfile(profile: ModelProfile): ModelProfile = withContext(Dispatchers.IO) {
+    suspend fun addProfile(profile: ModelProfile, activate: Boolean = false): ModelProfile = withContext(Dispatchers.IO) {
         val encoded = profile.forStorage()
         val prefs = context.dataStore.edit { prefs ->
             val existing = storedProfiles(prefs)
             val isFirst = existing.isEmpty()
-            val rest = if (profile.isDefault) existing.map { it.copy(isDefault = false) } else existing
-            prefs[Keys.MODEL_PROFILES] = gson.toJson(rest + encoded.copy(isDefault = isFirst || profile.isDefault))
-            if (isFirst) prefs[Keys.ACTIVE_MODEL_ID] = profile.id
+            val makeDefault = isFirst || profile.isDefault ||
+                (activate && existing.none { it.baseUrl.isNotBlank() && it.modelName.isNotBlank() })
+            val rest = if (makeDefault) existing.map { it.copy(isDefault = false) } else existing
+            prefs[Keys.MODEL_PROFILES] = gson.toJson(rest + encoded.copy(isDefault = makeDefault))
+            if (isFirst || activate) prefs[Keys.ACTIVE_MODEL_ID] = profile.id
         }
         storedProfiles(prefs).first { it.id == profile.id }.forUse()
     }

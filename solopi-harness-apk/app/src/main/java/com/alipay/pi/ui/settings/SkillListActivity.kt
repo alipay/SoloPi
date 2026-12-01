@@ -13,6 +13,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.alipay.pi.R
+import com.alipay.pi.ui.navigation.applyWorkspaceInsets
 import com.alipay.pi.databinding.ActivitySkillListBinding
 import com.alipay.pi.skill.CustomSkill
 import com.alipay.pi.skill.Skill
@@ -36,6 +37,7 @@ class SkillListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySkillListBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applyWorkspaceInsets()
 
         binding.toolbarSkillList.setNavigationOnClickListener { finish() }
         binding.fabAddSkill.setOnClickListener {
@@ -132,10 +134,12 @@ class SkillListActivity : AppCompatActivity() {
                 topMargin = 8
                 bottomMargin = 8
             }
-            cardElevation = 2f
-            radius = 12f
-            strokeWidth = 0
-            useCompatPadding = true
+            val density = resources.displayMetrics.density
+            cardElevation = 0f
+            radius = 14 * density
+            strokeWidth = density.toInt().coerceAtLeast(1)
+            strokeColor = com.google.android.material.color.MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorOutlineVariant)
         }
 
         // Inner vertical layout

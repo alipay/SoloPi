@@ -1,4 +1,13 @@
 <resources>
+    <color name="workspace_primary">#2B51BD</color>
+    <color name="workspace_on_primary">#FFFFFF</color>
+    <color name="workspace_surface">#FFFFFF</color>
+    <color name="workspace_on_surface">#192133</color>
+    <color name="workspace_surface_low">#F5F7FB</color>
+    <color name="workspace_on_surface_variant">#505B70</color>
+    <color name="workspace_outline">#737D91</color>
+    <color name="workspace_outline_variant">#DAE0EB</color>
+    <bool name="workspace_light_system_bars">true</bool>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>

@@ -21,6 +21,45 @@ class AndroidHarnessTransportTests(unittest.TestCase):
         with self.assertRaises(android_harness.TransportError):
             android_harness.decode_reply(f'Broadcast completed: result=-1, data="{wire}"', "expected-request")
 
+    def test_device_tools_validates_filtered_catalog(self):
+        tool = {"name": "get_permission_status", "description": "Read permissions", "parameters": {}}
+        response = {"ok": True, "status": "completed", "data": {"count": 1, "tools": [tool]}}
+        self.transport._invoke = mock.Mock(return_value=response)
+        self.assertEqual([tool], self.transport.device_tools("PERMISSION")["tools"])
+        self.transport._invoke.assert_called_once_with({"op": "list_tools", "filter": "PERMISSION"}, 5)
+        with self.assertRaises(android_harness.TransportError):
+            self.transport.device_tools("network")
+        response["data"]["count"] = 2
+        with self.assertRaises(android_harness.TransportError):
+            self.transport.device_tools()
+
+    def test_device_diagnostics_use_fixed_read_only_tools_and_expected_result_types(self):
+        variants = (
+            ("permission-status", "get_permission_status", {"permissions": {"overlay": False}}),
+            ("compatibility-status", "get_solopi_compatibility_status",
+             {"capabilities": [], "dynamicCodePolicy": "unsigned_dynamic_code_rejected"}),
+            ("network-restriction-status", "get_network_restriction_status",
+             {"network_restriction": {"active": False}}),
+        )
+        for command, name, result in variants:
+            with self.subTest(command=command):
+                self.transport._invoke = mock.Mock(return_value={
+                    "ok": True, "status": "completed", "data": {"tool": name, "result": result},
+                })
+                self.assertEqual({"success": True, **result}, self.transport.device_diagnostic(command))
+                self.transport._invoke.assert_called_once_with(
+                    {"op": "tool_call", "name": name, "arguments": {}}, 5,
+                )
+                self.transport._invoke.return_value["data"]["tool"] = "another_tool"
+                with self.assertRaises(android_harness.TransportError):
+                    self.transport.device_diagnostic(command)
+
+    def test_missing_device_diagnostic_reports_unavailable(self):
+        self.transport._invoke = mock.Mock(return_value={"ok": False, "status": "failed"})
+        with self.assertRaises(android_harness.TransportError) as error:
+            self.transport.device_diagnostic("permission-status")
+        self.assertEqual("device_diagnostic_unavailable", error.exception.details["errorCode"])
+
     def test_poll_cannot_return_a_different_operation(self):
         self.transport._invoke = mock.Mock(side_effect=[
             {"requestId": "request-a", "ok": True, "status": "pending", "tool": "execute_solopi_scheme"},

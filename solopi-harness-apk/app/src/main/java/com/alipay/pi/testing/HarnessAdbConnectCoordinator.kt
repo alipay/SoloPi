@@ -45,8 +45,8 @@ class HarnessAdbConnectCoordinator internal constructor(
             override val local: Boolean get() = adb.isLocalConnected
             override suspend fun connectConfigured(): Boolean {
                 val endpoint = AdbEndpoint.parse(settings.settingsFlow.first().adbServer)
-                // The configured endpoint is the only destination; an existing transport is never replaced.
-                adb.connectIfDisconnected(endpoint.host, endpoint.port)
+                adb.configureAutoEndpoint(endpoint)
+                adb.connectAutoIfDisconnected()
                 if (adb.connectionState.value is AdbConnectionState.Connecting) {
                     adb.connectionState.first { it !is AdbConnectionState.Connecting }
                 }

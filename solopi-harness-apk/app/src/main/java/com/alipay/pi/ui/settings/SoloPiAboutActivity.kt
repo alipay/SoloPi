@@ -2,6 +2,8 @@ package com.alipay.pi.ui.settings
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import com.alipay.pi.ui.navigation.SoloPiTheme
+import com.alipay.pi.ui.navigation.WorkspaceTopBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +37,7 @@ class SoloPiAboutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 AboutScreen(
                     onBack = ::finish,
                     onOpenLicenses = {
@@ -51,7 +53,7 @@ class OpenSourceLicensesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            SoloPiTheme {
                 LicenseScreen(onBack = ::finish)
             }
         }
@@ -63,21 +65,14 @@ class OpenSourceLicensesActivity : AppCompatActivity() {
 private fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.solopi_about_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
+            WorkspaceTopBar(stringResource(R.string.solopi_about_title, stringResource(R.string.solopi_about_product_name)), onBack = onBack)
         }
     ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("SoloPi-AI", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.solopi_about_product_name), style = MaterialTheme.typography.headlineSmall)
             Text(
                 stringResource(R.string.solopi_about_summary),
                 style = MaterialTheme.typography.bodyLarge
@@ -106,20 +101,13 @@ private fun AboutValue(label: String, value: String) {
 private fun LicenseScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.solopi_open_source_licenses)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
+            WorkspaceTopBar(stringResource(R.string.solopi_open_source_licenses), onBack = onBack)
         }
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
             item {
                 Text(
-                    stringResource(R.string.solopi_license_summary),
+                    stringResource(R.string.solopi_license_summary, stringResource(R.string.solopi_about_product_name)),
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium
                 )
