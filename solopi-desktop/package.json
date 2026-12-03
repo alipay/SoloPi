@@ -133,7 +133,7 @@
     "webpack-cli": "^5.1.0",
     "webpack-dev-server": "^4.15.0",
     "tailwindcss-animate": "^1.0.7",
-    "tar": "7.5.16"
+    "tar": "8.0.2"
   },
   "build": {
     "appId": "com.glassbox.desktop",
