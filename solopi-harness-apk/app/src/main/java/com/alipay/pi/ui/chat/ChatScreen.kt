@@ -1,14 +1,15 @@
 package com.alipay.pi.ui.chat
 
-import android.graphics.Bitmap
 import com.alipay.pi.service.agent.actions
 import com.alipay.pi.service.agent.descriptionResource
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.widget.Toast
 import android.widget.TextView
 import java.io.File
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -27,14 +28,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -43,16 +44,20 @@ import androidx.compose.material.icons.filled.TextSnippet
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.animation.core.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -70,10 +75,9 @@ import android.graphics.BitmapFactory
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import coil.compose.rememberAsyncImagePainter
-import com.alipay.pi.service.agent.AgentState
-import com.alipay.pi.service.agent.AgentExecutionService
 import com.alipay.pi.R
 import com.alipay.pi.data.model.ChatMessage
 import com.alipay.pi.data.model.MessageAttachment
@@ -88,6 +92,10 @@ import io.noties.markwon.Markwon
 import io.noties.markwon.MarkwonConfiguration
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin
 import io.noties.markwon.ext.tables.TablePlugin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.withContext
 
 /**
  * Full Compose chat screen — displays messages, input field, and model selector.
@@ -100,35 +108,35 @@ fun ChatScreen(
     viewModel: ChatViewModel = hiltViewModel(),
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    LifecycleResumeEffect(Unit) {
-        AgentExecutionService.setChatStatusVisible(true)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refreshPermissionPrompt()
-        onPauseOrDispose { AgentExecutionService.setChatStatusVisible(false) }
     }
-    val conversationMessages by viewModel.messages.collectAsStateWithLifecycle()
+    val currentTimeline by viewModel.timeline.collectAsStateWithLifecycle()
+    val timeline = currentTimeline.forConversation(conversationId)
+    val conversationMessages = timeline?.messages.orEmpty()
     val memoryNotices by viewModel.memoryNotices.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val turns = remember(conversationMessages, isLoading) { chatTurns(conversationMessages, isLoading) }
+    val turns = remember(conversationMessages) { chatTurns(conversationMessages) }
+    val replyDraft = timeline?.replyDraft
     val isStopping by viewModel.isStopping.collectAsStateWithLifecycle()
     val agentState by viewModel.agentState.collectAsStateWithLifecycle()
-    val currentConvId by viewModel.currentConversationId.collectAsStateWithLifecycle()
+    val currentConvId = conversationId
     val permissionPrompt by viewModel.permissionPrompt.collectAsStateWithLifecycle()
     val activeModelName by viewModel.activeModelName.collectAsStateWithLifecycle()
     val pendingAttachments by viewModel.pendingAttachments.collectAsStateWithLifecycle()
     val secondaryReview by viewModel.secondaryReview.collectAsStateWithLifecycle()
     val takeoverPrompt by viewModel.takeoverPrompt.collectAsStateWithLifecycle()
     val activeTool by viewModel.activeChatTool.collectAsStateWithLifecycle()
-    val latestAssistant = conversationMessages.lastOrNull { it.role != "tool" }
-    val currentNarration = remember(latestAssistant, agentState) {
-        if (agentState == AgentState.EXECUTING_TOOLS) currentToolNarration(latestAssistant) else null
-    }
-    val previewFrame by viewModel.secondaryPreview.collectAsStateWithLifecycle()
+    val userHasScreen = takeoverPrompt?.stage == TakeoverStage.USER_CONTROL
+    val activeTurnKey = turns.lastOrNull()?.key?.takeIf { isLoading }
     val canRequestTakeover by viewModel.canRequestTakeover.collectAsStateWithLifecycle()
     val pendingTakeover by viewModel.pendingTakeover.collectAsStateWithLifecycle()
     val secondarySendUnresolved by viewModel.secondarySendUnresolved.collectAsStateWithLifecycle()
     val overlayReviewId by com.alipay.pi.service.agent.AgentExecutionService.overlayReviewId.collectAsStateWithLifecycle()
     val overlayReviewResolvedId by com.alipay.pi.service.agent.AgentExecutionService.overlayReviewResolvedId.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val markdown = remember(context) {
         Markwon.builder(context)
             .usePlugin(StrikethroughPlugin.create())
@@ -150,27 +158,39 @@ fun ChatScreen(
     val saveCaseResult by saveCaseViewModel.result.collectAsStateWithLifecycle()
 
     var inputText by rememberSaveable { mutableStateOf("") }
-    var showAttachmentPicker by remember { mutableStateOf(false) }
+    var showAttachmentPicker by remember(currentConvId) { mutableStateOf(false) }
     var showSaveCaseDialog by rememberSaveable { mutableStateOf(false) }
     var saveCaseError by rememberSaveable { mutableStateOf<String?>(null) }
-    var showSecondaryPreview by remember { mutableStateOf(false) }
-    LaunchedEffect(isLoading) {
-        if (!isLoading) showSecondaryPreview = false
-    }
+    var previewExpanded by remember(currentConvId, activeTurnKey) { mutableStateOf(false) }
+    BackHandler(enabled = previewExpanded) { previewExpanded = false }
+    BackHandler(enabled = showAttachmentPicker) { showAttachmentPicker = false }
     val listState = rememberLazyListState()
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-
-    val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            val mimeType = context.contentResolver.getType(uri) ?: ""
-            if (mimeType.startsWith("image/")) {
-                viewModel.addImageAttachment(context, uri)
-            } else {
-                viewModel.addDocumentAttachment(context, uri)
+    var followLatest by rememberSaveable(currentConvId) { mutableStateOf(true) }
+    val scrollConnection = remember(listState, currentConvId) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                followLatest = followLatestAfterScroll(
+                    followLatest, consumed.y, source == NestedScrollSource.UserInput,
+                    listState.isScrollInProgress, listState.canScrollForward,
+                )
+                return Offset.Zero
             }
+        }
+    }
+    val hasTurns = turns.isNotEmpty()
+
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { viewModel.addImageAttachment(context.applicationContext, it) }
+    }
+    val documentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { viewModel.addDocumentAttachment(context.applicationContext, it) }
+    }
+    fun launchAttachmentPicker(launch: () -> Unit) {
+        showAttachmentPicker = false
+        try {
+            launch()
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, R.string.chat_attachment_picker_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -189,19 +209,16 @@ fun ChatScreen(
     // Conversation loading is handled by SoloPiApp() which owns the ChatViewModel.
     // No redundant LaunchedEffect here — it caused double loadConversation calls.
 
-    // Auto-scroll to bottom when new messages arrive
-    LaunchedEffect(currentConvId, turns.size, turns.lastOrNull()?.replies?.lastOrNull()?.timestamp) {
-        if (turns.isNotEmpty()) {
-            listState.animateScrollToItem(turns.lastIndex)
-        }
-    }
-
-    val latestMemoryNoticeCount = turns.lastOrNull()?.replies?.lastOrNull()?.let {
-        memoryNotices[MemoryNoticeAnchor(currentConvId, it.timestamp)]?.size
-    } ?: 0
-    LaunchedEffect(latestMemoryNoticeCount) {
-        if (latestMemoryNoticeCount > 0 && turns.isNotEmpty() && listState.firstVisibleItemIndex >= turns.lastIndex - 1) {
-            listState.animateScrollToItem(turns.lastIndex)
+    LaunchedEffect(listState, hasTurns, followLatest) {
+        if (hasTurns && followLatest) {
+            fun currentTailTarget() = chatTailScrollTarget(
+                followLatest, listState.isScrollInProgress, listState.canScrollForward, listState.layoutInfo.totalItemsCount,
+            )
+            snapshotFlow {
+                listState.layoutInfo.takeIf { currentTailTarget() != null }
+            }.collect { layout ->
+                if (layout != null) currentTailTarget()?.let { listState.scrollToItem(it) }
+            }
         }
     }
 
@@ -240,7 +257,7 @@ fun ChatScreen(
                 onOpenDrawer = onOpenDrawer,
                 centered = true,
                 actions = {
-                    if (currentConvId != null) {
+                    if (currentConvId != null && turns.isNotEmpty()) {
                         IconButton(onClick = {
                             saveCaseError = null
                             showSaveCaseDialog = true
@@ -255,6 +272,21 @@ fun ChatScreen(
             )
         }
     ) { padding ->
+        if (timeline == null || timeline.historyLoadFailed) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                if (timeline == null) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.chat_history_load_failed))
+                        TextButton(onClick = { conversationId?.let(viewModel::loadConversation) }) {
+                            Text(stringResource(R.string.chat_history_retry))
+                        }
+                    }
+                }
+            }
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -263,13 +295,15 @@ fun ChatScreen(
                 .padding(contentPadding)
                 .imePadding()
         ) {
-            takeoverPrompt?.takeUnless { showSecondaryPreview }?.let { prompt ->
+            takeoverPrompt?.let { prompt ->
                 Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(stringResource(R.string.takeover_title), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(prompt.descriptionResource()), style = MaterialTheme.typography.bodySmall)
                     Row {
                         prompt.actions().forEach { (action, label) ->
-                            TextButton(onClick = { viewModel.respondTakeover(prompt.id, action) }) { Text(stringResource(label)) }
+                            TextButton(onClick = { viewModel.respondTakeover(prompt.id, action) }, enabled = !isStopping) {
+                                Text(stringResource(label))
+                            }
                         }
                     }
                 }
@@ -284,51 +318,82 @@ fun ChatScreen(
                     }
                 }
             }
-            // Message list
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                state = listState,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(turns, key = { it.key }) { turn ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val renderMessage: @Composable (ChatMessage) -> Unit = { message ->
-                            MessageBubble(message, markdown, onImageClick = { uri -> fullScreenImageUri = uri })
-                            for (notice in memoryNotices[MemoryNoticeAnchor(currentConvId, message.timestamp)].orEmpty()) {
-                                ChatMemoryNotice(notice) { action -> viewModel.resolveMemoryNotice(message.timestamp, notice.token, action) }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().clipToBounds().nestedScroll(scrollConnection),
+                    state = listState,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (turns.isEmpty() && !isLoading) {
+                        item {
+                            ChatStartGuide(
+                                showExamples = inputText.isBlank(),
+                                onExample = { inputText = it }
+                            )
+                        }
+                    }
+                    items(turns, key = { it.key }) { turn ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val renderMessage: @Composable (ChatMessage, Boolean) -> Unit = { message, streaming ->
+                                MessageBubble(message, markdown, streaming = streaming, onImageClick = { uri -> fullScreenImageUri = uri })
+                                for (notice in memoryNotices[MemoryNoticeAnchor(currentConvId, message.timestamp)].orEmpty()) {
+                                    ChatMemoryNotice(notice) { action -> viewModel.resolveMemoryNotice(message.timestamp, notice.token, action) }
+                                }
+                            }
+                            turn.user?.let { renderMessage(it, false) }
+                            val active = turn.key == activeTurnKey
+                            val draft = replyDraft?.takeIf { active && turn.replies.none { reply -> reply.timestamp == it.timestamp } }
+                            val answering = draft != null || (active && turn.replies.isNotEmpty() && !isStopping)
+                            if (turn.progress.isNotEmpty()) {
+                                ChatProgressFeed(stages = turn.progress, running = active)
+                            }
+                            if (active && (!answering || isStopping || pendingTakeover)) {
+                                AgentStatusLine(
+                                    state = agentState,
+                                    tool = activeTool,
+                                    hasProgress = turn.progress.isNotEmpty(),
+                                    pendingTakeover = pendingTakeover,
+                                )
+                            }
+                            for (message in turn.replies + listOfNotNull(draft)) {
+                                key(message.timestamp) { renderMessage(message, message == draft) }
                             }
                         }
-                        turn.user?.let { renderMessage(it) }
-                        if (isLoading && agentState != AgentState.IDLE && turn.key == turns.lastOrNull()?.key) {
-                            AgentStateIndicator(
-                                state = agentState,
-                                tool = activeTool,
-                                narration = currentNarration,
-                                hasReceipts = turn.steps.any { it.receipt != null },
-                                pendingTakeover = pendingTakeover,
-                                preview = previewFrame.takeUnless { takeoverPrompt?.stage == TakeoverStage.USER_CONTROL },
-                                onPreview = {
-                                    focusManager.clearFocus()
-                                    keyboard?.hide()
-                                    showSecondaryPreview = true
-                                },
-                            )
-                        }
-                        if (turn.steps.isNotEmpty() || turn.reasoning.isNotEmpty()) {
-                            ChatExecutionTimeline(
-                                steps = turn.steps,
-                                reasoning = turn.reasoning,
-                                onImageClick = { fullScreenImageUri = it },
-                            )
-                        }
-                        turn.replies.forEach { renderMessage(it) }
+                    }
+                    item("chat-tail") { Spacer(Modifier.height(1.dp)) }
+                }
+                if (activeTurnKey != null) {
+                    key(currentConvId, activeTurnKey) {
+                        ChatPreviewOverlay(
+                            frames = viewModel.secondaryPreview,
+                            takingOver = userHasScreen,
+                            expanded = previewExpanded,
+                            expandedWidth = chatPreviewExpandedWidth(maxWidth.value, maxHeight.value).dp,
+                            canRequestTakeover = canRequestTakeover && takeoverPrompt == null && !isStopping,
+                            pendingTakeover = pendingTakeover,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                            onTakeover = viewModel::requestChatTakeover,
+                            onPreview = { previewExpanded = !previewExpanded },
+                        )
                     }
                 }
+                if (!followLatest && hasTurns && listState.canScrollForward && !showAttachmentPicker) {
+                    JumpToLatestButton(
+                        workInProgress = isLoading,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+                        onClick = { followLatest = true },
+                    )
+                }
+                if (showAttachmentPicker && !isLoading) {
+                    AttachmentPickerPanel(
+                        modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 12.dp, vertical = 4.dp),
+                        onDismiss = { showAttachmentPicker = false },
+                        onPickImage = { launchAttachmentPicker { photoPicker.launch(arrayOf("image/*")) } },
+                        onPickDocument = { launchAttachmentPicker { documentPicker.launch(chatDocumentMimeTypes) } }
+                    )
+                }
             }
-
             val permission = permissionPrompt?.takeIf { it.first == currentConvId }?.second
             if (!isLoading && permission != null) {
                 Row(
@@ -356,67 +421,19 @@ fun ChatScreen(
                 attachments = pendingAttachments,
                 isLoading = isLoading,
                 isStopping = isStopping,
-                onAddAttachment = { showAttachmentPicker = true },
+                attachmentsExpanded = showAttachmentPicker,
+                onAddAttachment = { showAttachmentPicker = !showAttachmentPicker },
                 onRemoveAttachment = viewModel::removeAttachment,
                 onStop = viewModel::stopExecution,
                 onSend = {
+                    followLatest = true
+                    showAttachmentPicker = false
+                    keyboard?.hide()
+                    focusManager.clearFocus()
                     viewModel.sendMessage(inputText.trim(), fromChatComposer = true)
                     inputText = ""
                 }
             )
-        }
-    }
-    if (showSecondaryPreview) {
-        val prompt = takeoverPrompt
-        ModalBottomSheet(onDismissRequest = { showSecondaryPreview = false }) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp)
-                    .navigationBarsPadding().padding(bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.chat_secondary_preview),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    TextButton(onClick = viewModel::stopExecution, enabled = isLoading && !isStopping) {
-                        Text(stringResource(if (isStopping) R.string.chat_execution_stopping else R.string.chat_stop_execution))
-                    }
-                }
-                Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    val bitmap = previewFrame
-                    if (bitmap != null && prompt?.stage != TakeoverStage.USER_CONTROL) {
-                        Image(
-                            bitmap.asImageBitmap(), contentDescription = stringResource(R.string.chat_secondary_preview),
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 340.dp),
-                            contentScale = ContentScale.Fit,
-                        )
-                    } else if (prompt == null) {
-                        Text(stringResource(R.string.chat_secondary_preview_unavailable))
-                    }
-                    if (prompt != null) {
-                        Text(stringResource(prompt.descriptionResource()))
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            prompt.actions().forEach { (action, label) ->
-                                TextButton(onClick = {
-                                    viewModel.respondTakeover(prompt.id, action)
-                                    if (action == TakeoverAction.TAKE) showSecondaryPreview = false
-                                }, enabled = !isStopping) { Text(stringResource(label)) }
-                            }
-                        }
-                    } else if (canRequestTakeover || pendingTakeover) {
-                        Button(
-                            onClick = viewModel::requestChatTakeover, enabled = !pendingTakeover && !isStopping,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(if (pendingTakeover) R.string.chat_takeover_pending else R.string.takeover_take)) }
-                    }
-                    TextButton(onClick = { showSecondaryPreview = false }) { Text(stringResource(R.string.chat_close)) }
-                }
-            }
         }
     }
     // Full-screen image viewer dialog
@@ -424,31 +441,6 @@ fun ChatScreen(
         FullScreenImageDialog(
             imageUri = fullScreenImageUri!!,
             onDismiss = { fullScreenImageUri = null }
-        )
-    }
-
-    // Attachment type picker dialog
-    if (showAttachmentPicker) {
-        AttachmentPickerDialog(
-            onDismiss = { showAttachmentPicker = false },
-            onPickImage = {
-                showAttachmentPicker = false
-                filePickerLauncher.launch(arrayOf("image/*"))
-            },
-            onPickDocument = {
-                showAttachmentPicker = false
-                filePickerLauncher.launch(
-                    arrayOf(
-                        "application/pdf", "text/plain", "application/msword",
-                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        "application/vnd.ms-excel",
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        "application/vnd.ms-powerpoint",
-                        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                        "text/csv", "application/json", "application/xml"
-                    )
-                )
-            }
         )
     }
 
@@ -462,6 +454,80 @@ fun ChatScreen(
             onDismiss = { showSaveCaseDialog = false },
             onSubmit = { saveCaseError = null },
         )
+    }
+}
+
+@Composable
+private fun JumpToLatestButton(workInProgress: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.ArrowDownward, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(stringResource(R.string.chat_jump_to_latest), style = MaterialTheme.typography.labelLarge)
+            if (workInProgress) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                Text(
+                    stringResource(R.string.chat_jump_turn_running),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatStartGuide(showExamples: Boolean, onExample: (String) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(stringResource(R.string.chat_start_title), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.chat_start_description),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (showExamples) {
+            Text(
+                stringResource(R.string.chat_start_examples),
+                modifier = Modifier.padding(top = 12.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            for (example in listOf(R.string.chat_start_star_github, R.string.chat_start_device_model)) {
+                val prompt = stringResource(example)
+                OutlinedCard(
+                    onClick = { onExample(prompt) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(prompt, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Icon(
+                            Icons.Filled.ArrowDownward,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -654,6 +720,7 @@ private fun ChatMemoryNotice(notice: MemoryNotice, resolve: (MemoryNoticeAction)
 private fun MessageBubble(
     message: ChatMessage,
     markdown: Markwon,
+    streaming: Boolean,
     onImageClick: (String) -> Unit
 ) {
     val isUser = message.role == "user"
@@ -754,7 +821,12 @@ private fun MessageBubble(
                             style = bodyStyle,
                         )
                     } else {
-                        val rendered = remember(markdown, displayContent) { markdown.toMarkdown(displayContent) }
+                        val pendingMarkup by rememberUpdatedState(displayContent)
+                        val rendered by produceState<android.text.Spanned?>(null, markdown) {
+                            snapshotFlow { pendingMarkup }.conflate().collect { text ->
+                                value = withContext(Dispatchers.Default) { markdown.toMarkdown(text) }
+                            }
+                        }
                         val textColor = LocalContentColor.current.toArgb()
                         val linkColor = MaterialTheme.colorScheme.primary.toArgb()
                         AndroidView(
@@ -764,92 +836,18 @@ private fun MessageBubble(
                                 view.textSize = bodyStyle.fontSize.value
                                 view.setTextColor(textColor)
                                 view.setLinkTextColor(linkColor)
-                                if (view.tag !== rendered) {
-                                    markdown.setParsedMarkdown(view, rendered)
-                                    view.tag = rendered
+                                val parsed = rendered
+                                if (parsed != null && view.tag !== parsed) {
+                                    markdown.setParsedMarkdown(view, parsed)
+                                    view.tag = parsed
                                 }
                                 view.setOnLongClickListener {
-                                    copyMessage()
-                                    true
+                                    if (!streaming) copyMessage()
+                                    !streaming
                                 }
                             },
                         )
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChatExecutionTimeline(
-    steps: List<ChatExecutionStep>,
-    reasoning: List<String>,
-    onImageClick: (String) -> Unit,
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Row(
-        modifier = Modifier.clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClickLabel = stringResource(
-                if (expanded) R.string.chat_trace_collapse else R.string.chat_trace_expand
-            )) { expanded = !expanded }
-            .heightIn(min = 48.dp).padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(
-            if (steps.isEmpty()) stringResource(R.string.chat_reasoning)
-            else stringResource(R.string.chat_execution_trace, steps.size),
-            style = MaterialTheme.typography.labelSmall,
-            color = color,
-        )
-        Icon(
-            if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-            contentDescription = null,
-            modifier = Modifier.size(14.dp),
-            tint = color,
-        )
-    }
-    if (expanded) {
-        Column(Modifier.fillMaxWidth().padding(start = 12.dp)) {
-            if (reasoning.isNotEmpty()) {
-                Text(
-                    reasoning.joinToString("\n\n"),
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            steps.forEach { step ->
-                key(step.id) {
-                    var showReceipt by rememberSaveable { mutableStateOf(false) }
-                    val receipt = step.receipt
-                    val label = if (receipt == null) R.string.chat_trace_no_receipt else R.string.chat_trace_receipt
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .clickable(enabled = receipt != null) { showReceipt = !showReceipt }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(stringResource(chatToolLabel(step.name)), Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodySmall)
-                        Text(stringResource(label), style = MaterialTheme.typography.labelSmall)
-                        if (receipt != null) Icon(
-                            if (showReceipt) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                    if (showReceipt && receipt != null) {
-                        val text = remember(receipt.content) {
-                            receipt.content.replace(Regex("data:image/[^;]+;base64,[A-Za-z0-9+/=]+"), "[screenshot]")
-                        }
-                        val images = receipt.attachments.orEmpty().filter { it.type == "image" }
-                        if (images.isNotEmpty()) ImageThumbnailRow(images, onImageClick)
-                        Text(text, style = MaterialTheme.typography.bodySmall)
-                    }
-                    HorizontalDivider()
                 }
             }
         }
@@ -992,6 +990,7 @@ private fun ChatComposer(
     attachments: List<MessageAttachment>,
     isLoading: Boolean,
     isStopping: Boolean,
+    attachmentsExpanded: Boolean,
     onAddAttachment: () -> Unit,
     onRemoveAttachment: (Int) -> Unit,
     onStop: () -> Unit,
@@ -1064,8 +1063,10 @@ private fun ChatComposer(
                 ) {
                     IconButton(onClick = onAddAttachment, enabled = !isLoading) {
                         Icon(
-                            Icons.Filled.Add,
-                            contentDescription = stringResource(R.string.chat_add_attachment)
+                            if (attachmentsExpanded) Icons.Filled.Close else Icons.Filled.Add,
+                            contentDescription = stringResource(
+                                if (attachmentsExpanded) R.string.chat_close_attachment_picker else R.string.chat_add_attachment
+                            )
                         )
                     }
                     Box(Modifier.weight(1f)) {
@@ -1192,73 +1193,74 @@ private fun PendingAttachmentsBar(
 }
 
 @Composable
-private fun AttachmentPickerDialog(
+private fun AttachmentPickerPanel(
+    modifier: Modifier,
     onDismiss: () -> Unit,
     onPickImage: () -> Unit,
     onPickDocument: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.chat_add_attachment)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Image option
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onPickImage)
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.Image,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(stringResource(R.string.chat_image), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(R.string.chat_image_formats),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                HorizontalDivider()
-                // Document option
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onPickDocument)
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Filled.Description,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(stringResource(R.string.chat_document), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(R.string.chat_document_formats),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+    Surface(
+        modifier = modifier.widthIn(max = 340.dp).fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 6.dp
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.chat_add_attachment),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.chat_close_attachment_picker))
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            AttachmentOption(Icons.Filled.Image, R.string.chat_image, R.string.chat_image_formats, onPickImage)
+            AttachmentOption(Icons.Filled.Description, R.string.chat_document, R.string.chat_document_formats, onPickDocument)
         }
-    )
+    }
 }
+
+@Composable
+private fun AttachmentOption(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: Int,
+    subtitle: Int,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
+            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null)
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(subtitle), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private val chatDocumentMimeTypes = arrayOf(
+    "application/pdf", "text/plain", "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "text/csv", "application/json", "application/xml"
+)
 
 /**
  * Get an appropriate icon color and label for a document based on its MIME type.
@@ -1281,88 +1283,5 @@ private fun formatFileSize(size: Long): String {
         size < 1024 -> "${size}B"
         size < 1024 * 1024 -> "${String.format("%.1f", size / 1024.0)}KB"
         else -> "${String.format("%.1f", size / 1024.0 / 1024.0)}MB"
-    }
-}
-
-/**
- * Shows the current execution phase alongside the live secondary display.
- */
-@Composable
-private fun AgentStateIndicator(
-    state: AgentState,
-    tool: String?,
-    narration: String?,
-    hasReceipts: Boolean,
-    pendingTakeover: Boolean,
-    preview: Bitmap?,
-    onPreview: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        tonalElevation = 1.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Animated pulsing dot
-            val infiniteTransition = rememberInfiniteTransition(label = "agent_state")
-            val alpha by infiniteTransition.animateFloat(
-                initialValue = 0.3f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 800),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "pulse_alpha"
-            )
-            val dotColor = when (state) {
-                AgentState.THINKING -> MaterialTheme.colorScheme.primary
-                AgentState.EXECUTING_TOOLS -> MaterialTheme.colorScheme.tertiary
-                AgentState.WAITING_FOR_RESPONSE -> MaterialTheme.colorScheme.secondary
-                AgentState.IDLE, AgentState.STOPPING -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
-            val currentAction = when {
-                state == AgentState.STOPPING -> stringResource(R.string.chat_execution_stopping)
-                pendingTakeover -> stringResource(R.string.chat_takeover_pending)
-                state == AgentState.EXECUTING_TOOLS && tool != null ->
-                    stringResource(R.string.chat_action_running, stringResource(chatToolLabel(tool)))
-                state == AgentState.EXECUTING_TOOLS -> stringResource(R.string.chat_action_running, stringResource(R.string.chat_action_other))
-                hasReceipts -> stringResource(R.string.chat_planning_next_action)
-                else -> stringResource(R.string.chat_planning_first_action)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(6.dp).background(dotColor.copy(alpha = alpha), RoundedCornerShape(50)))
-                    Text(currentAction, style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (narration != null && !pendingTakeover) {
-                    Text(narration, modifier = Modifier.padding(start = 14.dp), maxLines = 2,
-                        overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            if (preview != null) {
-                val openLabel = stringResource(R.string.chat_secondary_preview)
-                Surface(
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color.Black,
-                    modifier = Modifier.size(width = 54.dp, height = 96.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(role = Role.Button, onClickLabel = openLabel, onClick = onPreview),
-                ) {
-                    Image(
-                        bitmap = remember(preview) { preview.asImageBitmap() },
-                        contentDescription = stringResource(R.string.chat_secondary_live_screen),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit,
-                    )
-                }
-            }
-        }
     }
 }

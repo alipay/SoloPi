@@ -9,6 +9,7 @@ import com.alipay.pi.data.model.AppLanguage
 import com.alipay.pi.data.repository.SoloPiSettingsRepository
 import com.alipay.pi.service.adb.AdbManager
 import com.alipay.pi.service.adb.AdbResult
+import com.alipay.pi.service.agent.PrimaryDisplayVisibility
 import com.alipay.pi.testing.SoloPiRetentionCleaner
 import com.alipay.pi.testing.NetworkRestrictionController
 import com.alipay.pi.notificationdaily.DailySummaryScheduler
@@ -55,6 +56,7 @@ class QwenPawApplication : Application() {
         super.onCreate()
         AppLanguage.initialize(this)
         registerActivityLifecycleCallbacks(permissionSetupNavigator)
+        registerActivityLifecycleCallbacks(PrimaryDisplayVisibility)
         // Build the registrar eagerly so A2A specialists are registered at startup (its init{}
         // does the registration). Referencing it avoids lazy-deferral until first sendTask.
         @Suppress("UNUSED_EXPRESSION")

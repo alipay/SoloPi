@@ -90,7 +90,7 @@ import com.alipay.pi.ui.navigation.WorkspaceTopBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsTab(
-    onOpenDrawer: (() -> Unit)? = null
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -197,7 +197,7 @@ fun SettingsTab(
 
     Scaffold(
         topBar = {
-            WorkspaceTopBar(title = stringResource(R.string.solopi_settings_title), onOpenDrawer = onOpenDrawer)
+            WorkspaceTopBar(title = stringResource(R.string.solopi_settings_title), onBack = onBack)
         }
     ) { padding ->
         LazyColumn(
@@ -354,7 +354,7 @@ internal fun SoloPiSettingsDetailScreen(
                     }
                     item { SwitchRow(stringResource(R.string.solopi_display_system_apps), stringResource(R.string.solopi_display_system_apps_desc), settings.displaySystemApp) { soloPiViewModel.update { s -> s.copy(displaySystemApp = it) } } }
                     item { SwitchRow(stringResource(R.string.solopi_secondary_display_control), stringResource(R.string.solopi_secondary_display_control_desc), settings.secondaryDisplayControlEnabled) { soloPiViewModel.update { s -> s.copy(secondaryDisplayControlEnabled = it) } } }
-                    item { SwitchRow(stringResource(R.string.secondary_display_interactive_focus), stringResource(R.string.secondary_display_interactive_focus_desc), settings.secondaryDisplayInteractiveFocusEnabled, subtitleMaxLines = Int.MAX_VALUE) { soloPiViewModel.update { s -> s.copy(secondaryDisplayInteractiveFocusEnabled = it) } } }
+                    item { SwitchRow(stringResource(R.string.secondary_display_interactive_focus), stringResource(R.string.secondary_display_interactive_focus_desc), settings.secondaryDisplayInteractiveFocusEnabled) { soloPiViewModel.update { s -> s.copy(secondaryDisplayInteractiveFocusEnabled = it) } } }
                     item { SwitchRow(stringResource(R.string.secondary_display_preview), stringResource(R.string.secondary_display_preview_desc), settings.secondaryDisplayPreviewEnabled) { soloPiViewModel.update { s -> s.copy(secondaryDisplayPreviewEnabled = it) } } }
                     item {
                         TextRow(
@@ -643,16 +643,20 @@ fun SectionHeader(title: String) {
 
 // === Switch Row ===
 @Composable
-fun SwitchRow(title: String, subtitle: String, checked: Boolean, subtitleMaxLines: Int = 2, onCheckedChange: (Boolean) -> Unit) {
-    Row(
+fun SwitchRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Column(
         modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = subtitleMaxLines, overflow = TextOverflow.Ellipsis)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     HorizontalDivider(modifier = Modifier.padding(start = 16.dp))
 }
@@ -663,7 +667,7 @@ fun TextRow(title: String, subtitle: String, value: String, onClick: () -> Unit)
     Column(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

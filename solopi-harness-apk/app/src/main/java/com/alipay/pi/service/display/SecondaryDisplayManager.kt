@@ -123,27 +123,34 @@ class SecondaryDisplayManager internal constructor(
     private val frameLock = Any()
     private val _previewFrame = MutableStateFlow<Bitmap?>(null)
     val previewFrame = _previewFrame.asStateFlow()
+    private val _displayPreviewFrame = MutableStateFlow<Pair<Int, Bitmap>?>(null)
+    internal val displayPreviewFrame = _displayPreviewFrame.asStateFlow()
     private var previewEnabled = false
     private var frameSession = 0L
 
     fun setPreviewEnabled(enabled: Boolean) {
         synchronized(frameLock) {
             previewEnabled = enabled
-            if (!enabled) _previewFrame.value = null
+            if (!enabled) clearPreviewFrame()
         }
     }
 
     private fun beginFrames(): Long = synchronized(frameLock) {
         frameSession++
-        _previewFrame.value = null
+        clearPreviewFrame()
         frameSession
     }
 
     private fun endFrames(session: Long) = synchronized(frameLock) {
         if (frameSession == session) {
             frameSession++
-            _previewFrame.value = null
+            clearPreviewFrame()
         }
+    }
+
+    private fun clearPreviewFrame() {
+        _displayPreviewFrame.value = null
+        _previewFrame.value = null
     }
 
     suspend fun start(focusMode: SecondaryDisplayFocusMode = SecondaryDisplayFocusMode.ISOLATED): Result<SecondaryDisplaySession> =
@@ -240,8 +247,10 @@ class SecondaryDisplayManager internal constructor(
                             if (synchronized(frameLock) { previewEnabled }) renderPreview(source, metrics.widthPixels, metrics.heightPixels, rotation) else null
                         }.getOrNull()
                         if (bitmap != null) synchronized(frameLock) {
-                            if (previewEnabled && frameSession == session) _previewFrame.value = bitmap
-                            else bitmap.recycle()
+                            if (previewEnabled && frameSession == session) {
+                                _displayPreviewFrame.value = id to bitmap
+                                _previewFrame.value = bitmap
+                            } else bitmap.recycle()
                         }
                     }
                 } finally { image.close() }

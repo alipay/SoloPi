@@ -1,10 +1,13 @@
 package com.alipay.pi.data.repository
 
 import com.alipay.pi.ui.chat.StreamEvent
+import com.alipay.pi.ui.chat.draftReply
 import com.google.gson.Gson
 import java.io.BufferedReader
 import java.io.StringReader
 import java.io.IOException
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -18,6 +21,41 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ChatToolStreamTest {
+    @Test
+    fun previewCanShowThreeTextChunksBeforeTerminalEventIsReleased() = runBlocking {
+        val frames = listOf("First", " **second**", " third").map { text ->
+            "data: {\"choices\":[{\"delta\":{\"content\":\"$text\"}}]}"
+        } + "data: [DONE]"
+        val available = Semaphore(0)
+        val reader = object : BufferedReader(StringReader("")) {
+            var index = 0
+            override fun readLine(): String? {
+                check(available.tryAcquire(3, TimeUnit.SECONDS))
+                return frames.getOrNull(index++)
+            }
+        }
+        val events = Channel<StreamEvent>(1)
+        val producer = async(Dispatchers.IO) {
+            try {
+                readToolStream(reader, Gson(), { events.trySendBlocking(it).isSuccess }, strict = true)
+            } finally {
+                events.close()
+            }
+        }
+        withTimeout(5_000) {
+            val draft = StringBuilder()
+            for (expected in listOf("First", "First **second**", "First **second** third")) {
+                available.release()
+                draft.append((events.receive() as StreamEvent.Content).text)
+                assertEquals(expected, draftReply(draft.toString(), emptySet()))
+                assertTrue(events.tryReceive().isFailure)
+            }
+            available.release()
+            assertEquals(StreamEvent.Done(null), events.receive())
+            producer.await()
+        }
+    }
+
     @Test
     fun slowConsumerReceivesEveryChunkInOrder() = runBlocking {
         val payload = buildString {
