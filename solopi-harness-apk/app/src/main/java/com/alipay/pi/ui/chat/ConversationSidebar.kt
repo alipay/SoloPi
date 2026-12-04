@@ -46,6 +46,7 @@ fun ConversationDrawerContent(
     viewModel: ConversationListViewModel = hiltViewModel(),
     selectedTab: BottomNavTab = BottomNavTab.CHAT,
     canChangeConversation: Boolean = true,
+    taskRunning: Boolean = false,
     onTabSelected: (BottomNavTab) -> Unit = {}
 ) {
     val conversations by viewModel.conversationsWithLastMessage.collectAsStateWithLifecycle()
@@ -89,6 +90,14 @@ fun ConversationDrawerContent(
                     Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.drawer_new_chat))
+                }
+                if (taskRunning) {
+                    Text(
+                        text = stringResource(R.string.drawer_new_chat_task_running),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             item { DrawerSectionTitle(stringResource(R.string.drawer_tools)) }

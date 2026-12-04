@@ -63,11 +63,6 @@ class AgentExecutionService : Service() {
 
         private class StopAction(val callback: () -> Unit, val token: String = UUID.randomUUID().toString())
         private var stopAction: StopAction? = null
-        private val chatStatusVisible = MutableStateFlow(false)
-        private val taskUsedTools = MutableStateFlow(false)
-        internal fun setChatStatusVisible(visible: Boolean) {
-            chatStatusVisible.value = visible
-        }
         private val reviewCoordinator = MutableStateFlow<SecondaryReviewCoordinator?>(null)
         private var takeoverOwner: SecondaryTakeover? = null
         private val _takeoverPrompt = MutableStateFlow<TakeoverPrompt?>(null)
@@ -101,7 +96,6 @@ class AgentExecutionService : Service() {
 
         fun registerStopAction(action: () -> Unit) {
             stopAction = StopAction(action)
-            taskUsedTools.value = false
         }
 
         fun clearStopAction(action: () -> Unit) {
@@ -135,12 +129,8 @@ class AgentExecutionService : Service() {
 
         private val _agentState = MutableStateFlow(AgentState.IDLE)
         val agentState: StateFlow<AgentState> = _agentState.asStateFlow()
-        private val overlayVisible = combine(agentState, chatStatusVisible, taskUsedTools) { state, inChat, usedTools ->
-            state != AgentState.IDLE && (!inChat || usedTools)
-        }.distinctUntilChanged()
 
         fun updateAgentState(state: AgentState) {
-            if (state == AgentState.EXECUTING_TOOLS) taskUsedTools.value = true
             _agentState.value = state
             // Trigger notification update on the running service
             instance?.updateNotification(state)
@@ -163,6 +153,9 @@ class AgentExecutionService : Service() {
         private var instance: AgentExecutionService? = null
     }
 
+    private val overlayVisible = combine(agentState, PrimaryDisplayVisibility.visible) { state, inSoloPi ->
+        state != AgentState.IDLE && !inSoloPi
+    }.distinctUntilChanged()
     private var floatingOverlay: AgentFloatingOverlay? = null
     private var reviewOverlayEnabled = false
     private var overlayStartResolved = false

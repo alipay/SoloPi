@@ -1,5 +1,7 @@
 <resources>
     <string name="drawer_new_chat">New chat</string>
+    <string name="drawer_new_chat_task_running">This chat is still running. Finish or stop the task before starting a new chat.</string>
+    <string name="drawer_new_chat_failed">Couldn’t start a new chat. Try again.</string>
     <string name="drawer_recent">Recent</string>
     <string name="drawer_conversation_actions">Conversation actions</string>
     <string name="drawer_delete_chat">Delete conversation</string>

@@ -10,6 +10,8 @@
     <string name="hint_message">输入消息...</string>
     <string name="chat_save_case">保存用例</string>
     <string name="chat_add_attachment">添加附件</string>
+    <string name="chat_close_attachment_picker">收起附件选项</string>
+    <string name="chat_attachment_picker_unavailable">无法打开系统文件选择器</string>
     <string name="chat_execution_turn_limit">本次任务已达到操作轮次上限，尚未完成。你可以发送“继续”接着处理。</string>
     <string name="chat_stop_execution">停止执行</string>
     <string name="chat_execution_stopping">正在停止…</string>
@@ -53,7 +55,17 @@
     <string name="settings_running_config_desc">配置 Agent 运行时行为参数</string>
 
     <!-- Skill Management -->
-    <string name="skill_management_title">Skill 工具管理</string>
+    <string name="skill_management_title">技能管理</string>
+    <string name="skill_list_intro">技能是 SoloPi 在对话中可调用的工具。开启后，SoloPi 会按任务需要使用它。</string>
+    <string name="skill_details_id">技能 ID：%1$s</string>
+    <string name="skill_toggle_named">%1$s 开关</string>
+    <string name="skill_show_details">展开详情</string>
+    <string name="skill_hide_details">收起详情</string>
+    <string name="chat_start_title">想让 SoloPi 帮你做什么？</string>
+    <string name="chat_start_description">用一句话交代任务。SoloPi 可以打开应用、操作页面，也能帮你整理测试步骤。</string>
+    <string name="chat_start_examples">试一个任务</string>
+    <string name="chat_start_star_github">帮我给Solopi的github仓库点个star</string>
+    <string name="chat_start_device_model">帮我读取系统设备信息，告诉我手机型号和 Android 版本</string>
     <string name="skill_tools_label">提供工具: %s</string>
     <string name="skill_empty_list">暂无已注册的 Skill 工具</string>
     <string name="skill_category_builtin">内置技能</string>
@@ -163,11 +175,15 @@
     <string name="solopi_settings_model_desc">管理 LLM 模型配置和多档切换</string>
     <string name="solopi_settings_runtime">运行配置</string>
     <string name="solopi_settings_runtime_desc">配置 Agent 运行时参数</string>
-    <string name="solopi_settings_skill">Skill 管理</string>
-    <string name="solopi_settings_skill_desc">启用、禁用和配置内置 Skill</string>
+    <string name="solopi_settings_skill">技能管理</string>
+    <string name="solopi_settings_skill_desc">管理 SoloPi 在对话中可用的工具</string>
     <string name="solopi_settings_compatibility">SoloPi 兼容能力</string>
     <string name="solopi_settings_compatibility_desc">查看原版插件能力的内置替代状态</string>
     <string name="solopi_settings_permissions">权限设置</string>
+    <string name="permission_shell_test_title">Shell 功能测试</string>
+    <string name="permission_shell_test_description">检查当前设备是否支持常用的 Shell 命令，以及读取界面和截屏。</string>
+    <string name="permission_shell_test_start">开始测试</string>
+    <string name="permission_shell_test_running">正在测试…</string>
     <string name="solopi_settings_permissions_desc">管理辅助功能、浮窗等权限</string>
     <string name="solopi_settings_a2a">A2A 端点</string>
     <string name="solopi_settings_a2a_desc">配置 A2A 远程协作端点</string>

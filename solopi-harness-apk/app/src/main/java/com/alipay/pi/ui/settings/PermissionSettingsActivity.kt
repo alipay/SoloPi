@@ -71,6 +71,7 @@ fun PermissionSettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reconnecting by remember { mutableStateOf(false) }
+    var testingShell by remember { mutableStateOf(false) }
     val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         scope.launch { viewModel.refreshAll() }
     }
@@ -156,33 +157,28 @@ fun PermissionSettingsScreen(
                 }
             }
 
-            // Shell 功能测试
-            ConfigSection(title = "Shell 功能测试") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "检测 Shell 命令可用性",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text(
-                            text = "验证 input/uiautomator/screencap 等命令是否可用",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Button(
-                        onClick = {
-                            scope.launch { viewModel.runShellTest() }
+            ConfigSection(title = stringResource(R.string.permission_shell_test_title)) {
+                Text(
+                    text = stringResource(R.string.permission_shell_test_description),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !testingShell,
+                    onClick = {
+                        testingShell = true
+                        scope.launch {
+                            try {
+                                viewModel.runShellTest()
+                            } finally {
+                                testingShell = false
+                            }
                         }
-                    ) {
-                        Text("开始测试")
                     }
+                ) {
+                    Text(stringResource(if (testingShell) R.string.permission_shell_test_running else R.string.permission_shell_test_start))
                 }
 
                 // 显示测试结果
@@ -290,7 +286,7 @@ fun PermissionItemRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (item.isOpenSystemPage) Modifier.clickable { onAction() } else Modifier),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(

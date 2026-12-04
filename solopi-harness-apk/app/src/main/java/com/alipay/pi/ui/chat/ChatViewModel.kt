@@ -44,6 +44,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -86,8 +87,17 @@ class ChatViewModel @Inject constructor(
         private const val MAX_FILE_SIZE = 20 * 1024 * 1024 // 20MB max file size for attachments
     }
 
-    private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
-    val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
+    private val _timeline = MutableStateFlow(ChatTimeline())
+    internal val timeline = _timeline.asStateFlow()
+    private val messages get() = _timeline.value.messages
+
+    private fun updateMessages(transform: (List<ChatMessage>) -> List<ChatMessage>) {
+        _timeline.update { it.copy(messages = transform(it.messages)) }
+    }
+
+    private fun updateReplyDraft(draft: ChatMessage?) {
+        _timeline.update { it.copy(replyDraft = draft) }
+    }
 
     internal val memoryNotices = memoryLearning.notices
 
@@ -130,7 +140,21 @@ class ChatViewModel @Inject constructor(
     internal val secondaryReview = secondaryReviewCoordinator.request
     internal val secondarySendUnresolved = secondaryReviewCoordinator.sendUnresolved
     internal val takeoverPrompt = AgentExecutionService.takeoverPrompt
-    internal val secondaryPreview = secondaryDisplayManager.previewFrame
+    private val displayPreviewOwner = MutableStateFlow<DisplayControlContext?>(null)
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    internal val secondaryPreview = displayPreviewOwner.flatMapLatest { owner ->
+        if (owner == null) flowOf(ChatPreviewFrame(open = false)) else {
+            val health = flow {
+                while (true) {
+                    emit(owner.activeDisplayId())
+                    delay(500)
+                }
+            }
+            combine(secondaryDisplayManager.displayPreviewFrame, health) { frame, activeId ->
+                ChatPreviewFrame(open = true, bitmap = frame?.takeIf { it.first == activeId }?.second)
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ChatPreviewFrame(open = false))
     private val _canRequestTakeover = MutableStateFlow(false)
     internal val canRequestTakeover = _canRequestTakeover.asStateFlow()
     private val _pendingTakeover = MutableStateFlow(false)
@@ -204,22 +228,31 @@ class ChatViewModel @Inject constructor(
         if (_isLoading.value) return null
         conversationLoadJob?.cancel()
         _loadedConversationId.value = null
+        _currentConversationId.value = conversationId
+        _timeline.value = ChatTimeline()
         return viewModelScope.launch {
-            _currentConversationId.value = conversationId
             try {
                 val persisted = conversationRepository.getMessages(conversationId)
-                _messages.value = persisted
-                conversationRepository.touchConversation(conversationId)
+                _timeline.value = ChatTimeline(persisted, conversationId = conversationId)
                 _loadedConversationId.value = conversationId
             } catch (e: android.database.sqlite.SQLiteBlobTooBigException) {
                 Log.e(TAG, "Conversation $conversationId has messages too large for CursorWindow", e)
                 _error.emit("会话消息过大，无法加载。请删除包含超大图片的消息。")
-                _messages.value = emptyList()
+                _timeline.value = ChatTimeline(conversationId = conversationId, historyLoadFailed = true)
+                return@launch
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e(TAG, "Failed to load conversation $conversationId", e)
                 _error.emit("加载会话失败: ${e.message}")
-                _messages.value = emptyList()
+                _timeline.value = ChatTimeline(conversationId = conversationId, historyLoadFailed = true)
+                return@launch
+            }
+            try {
+                conversationRepository.touchConversation(conversationId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(TAG, "Unable to update conversation recency", error)
             }
         }.also { conversationLoadJob = it }
     }
@@ -231,8 +264,8 @@ class ChatViewModel @Inject constructor(
     fun startNewConversation(conversationId: String? = null) {
         if (_isLoading.value) return
         conversationLoadJob?.cancel()
-        _messages.value = emptyList()
         _currentConversationId.value = conversationId
+        _timeline.value = ChatTimeline(conversationId = conversationId)
         _loadedConversationId.value = conversationId
     }
 
@@ -242,7 +275,7 @@ class ChatViewModel @Inject constructor(
     fun clearChat() {
         if (_isLoading.value) return
         val convId = _currentConversationId.value
-        _messages.value = emptyList()
+        _timeline.value = ChatTimeline(conversationId = convId)
         if (convId != null) {
             viewModelScope.launch {
                 conversationRepository.deleteMessages(convId)
@@ -336,10 +369,10 @@ class ChatViewModel @Inject constructor(
         val userMessage = ChatMessage(
             role = "user",
             content = userInput.ifBlank { "" },
-            timestamp = nextMessageTimestamp(_messages.value),
+            timestamp = nextMessageTimestamp(messages),
             attachments = attachments
         )
-        _messages.update { it + userMessage }
+        updateMessages { it + userMessage }
 
         // Auto-generate title from first user message
         val convId = _currentConversationId.value
@@ -397,11 +430,13 @@ class ChatViewModel @Inject constructor(
                     if (focusMode != null) {
                         val displayContext = DisplayControlContext(secondaryDisplayManager, focusMode)
                         val takeover = createTakeover(displayContext, lease)
+                        displayPreviewOwner.value = displayContext
                         try {
                             val intent = SecondaryWechatUserIntent(userInput, lease)
                             if (directWechatSend) Log.i(TAG, "WeChat chat route=reviewed_input")
                             withContext(displayContext + secondaryReviewCoordinator + intent) { executeAgentLoop(agent, modelForTurn, takeover) }
                         } finally {
+                            displayPreviewOwner.value = null
                             try {
                                 withContext(NonCancellable) {
                                     try {
@@ -428,11 +463,11 @@ class ChatViewModel @Inject constructor(
                     val notice = ChatMessage(
                         role = "assistant",
                         content = permissionSetup.blockedMessage(requiredPermission),
-                        timestamp = nextMessageTimestamp(_messages.value)
+                        timestamp = nextMessageTimestamp(messages)
                     )
                     if (convId != null) conversationRepository.saveMessage(convId, notice)
                     if (_currentConversationId.value == convId) {
-                        _messages.update { it + notice }
+                        updateMessages { it + notice }
                         if (fromChatComposer) {
                             permissionSetup.openMissing(requiredPermission, requireWindowFocus = true)
                         }
@@ -443,9 +478,9 @@ class ChatViewModel @Inject constructor(
                     val stopped = ChatMessage(
                         role = "assistant",
                         content = appContext.getString(com.alipay.pi.R.string.chat_execution_stopped),
-                        timestamp = nextMessageTimestamp(_messages.value)
+                        timestamp = nextMessageTimestamp(messages)
                     )
-                    _messages.update { it + stopped }
+                    updateMessages { it + stopped }
                     if (convId != null) {
                         conversationRepository.saveMessage(convId, stopped)
                         conversationRepository.touchConversation(convId)
@@ -454,8 +489,20 @@ class ChatViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Agent loop failed", e)
-                _error.emit("请求失败: ${e.message}")
+                val httpCode = e.message?.let { Regex("HTTP ([45][0-9]{2})").matchEntire(it)?.groupValues?.get(1) }
+                val message = when {
+                    e is EmptyChatReply -> appContext.getString(com.alipay.pi.R.string.chat_reply_empty)
+                    httpCode != null -> appContext.getString(com.alipay.pi.R.string.chat_reply_http_error, httpCode)
+                    else -> appContext.getString(com.alipay.pi.R.string.chat_reply_failed)
+                }
+                val notice = ChatMessage("assistant", message, nextMessageTimestamp(messages))
+                updateMessages { it + notice }
+                if (convId != null) {
+                    conversationRepository.saveMessage(convId, notice)
+                    conversationRepository.touchConversation(convId)
+                }
             } finally {
+                updateReplyDraft(null)
                 _canRequestTakeover.value = false
                 _pendingTakeover.value = false
                 _activeChatTool.value = null
@@ -517,7 +564,7 @@ class ChatViewModel @Inject constructor(
         val ocrLoopGuard = if (displayControl != null) SecondaryOcrLoopGuard() else null
         val takeoverContinuation = TakeoverContinuation()
         val userRequestsTakeover = takeover != null && !directWechatSend &&
-            _messages.value.lastOrNull { it.role == "user" }?.content?.let(::requestsTakeoverAtEnd) == true
+            messages.lastOrNull { it.role == "user" }?.content?.let(::requestsTakeoverAtEnd) == true
         var attemptedTakeover = false
         val convId = _currentConversationId.value
 
@@ -547,9 +594,9 @@ class ChatViewModel @Inject constructor(
             _agentState.value = AgentState.WAITING_FOR_RESPONSE
             AgentExecutionService.updateAgentState(AgentState.WAITING_FOR_RESPONSE)
 
-            val assistantMessage = ChatMessage(role = "assistant", content = "")
-            val assistantIndex = _messages.value.size
-            _messages.update { it + assistantMessage }
+            val assistantMessage = ChatMessage(role = "assistant", content = "", timestamp = nextMessageTimestamp(messages))
+            val assistantIndex = messages.size
+            updateMessages { it + assistantMessage }
             var assistantCommitted = false
 
             try {
@@ -563,7 +610,7 @@ class ChatViewModel @Inject constructor(
                     if (!systemPrompt.isNullOrBlank()) {
                         add(ChatMessage(role = "system", content = systemPrompt))
                     }
-                    addAll(_messages.value.dropLast(1)) // exclude empty assistant placeholder
+                    addAll(messages.dropLast(1)) // exclude empty assistant placeholder
                 }
                 val preparedMessages = toolScreenshotBudgeter.prepare(
                     rawMessagesForApi,
@@ -576,6 +623,14 @@ class ChatViewModel @Inject constructor(
                     takeoverContinuation.isOffered(it.function.name)
                 }
                 val takeoverOffered = toolDefinitions.any { it.function.name == takeoverTool }
+                val toolNames = toolDefinitions.mapTo(mutableSetOf()) { it.function.name }
+                var hasToolDelta = false
+                val allowDraft = canStreamReplyDraft(
+                    toolsOffered = toolDefinitions.isNotEmpty(),
+                    startWithTakeover = startWithTakeover,
+                    userRequestsTakeover = userRequestsTakeover,
+                    directWechatSend = directWechatSend,
+                )
                 if (!startWithTakeover || !takeoverOffered) chatRepository.streamChatWithTools(
                     config = model,
                     messages = messagesForApi,
@@ -586,18 +641,13 @@ class ChatViewModel @Inject constructor(
                     when (event) {
                         is StreamEvent.Content -> {
                             sb.append(event.text)
-                            // First content token arrived — switch to THINKING
-                            if (sb.length == event.text.length) {
-                                _agentState.value = AgentState.THINKING
-                                AgentExecutionService.updateAgentState(AgentState.THINKING)
-                            }
-                            _messages.update { msgs ->
-                                val updated = msgs.toMutableList()
-                                updated[updated.lastIndex] = assistantMessage.copy(content = sb.toString())
-                                updated
+                            if (allowDraft && !hasToolDelta && !_pendingTakeover.value) {
+                                updateReplyDraft(draftReply(sb.toString(), toolNames)?.let { assistantMessage.copy(content = it) })
                             }
                         }
                         is StreamEvent.ToolCallDelta -> {
+                            hasToolDelta = true
+                            updateReplyDraft(null)
                             toolCallsAccumulator.append(event)
                         }
                         is StreamEvent.Done -> { finishReason = event.reason }
@@ -610,7 +660,7 @@ class ChatViewModel @Inject constructor(
 
                 if (modelToolCalls.isEmpty()) {
                     check(finishReason == null || finishReason == "stop") { "Model reply did not complete" }
-                    check(!containsLeakedModelToolCall(sb.toString(), toolDefinitions.map { it.function.name }.toSet())) {
+                    check(!containsLeakedModelToolCall(sb.toString(), toolNames)) {
                         "模型工具调用格式异常，此次工具调用未执行；请检查模型服务的工具调用兼容性"
                     }
                 }
@@ -634,28 +684,20 @@ class ChatViewModel @Inject constructor(
                 }
 
                 if (validatedToolCalls.isEmpty()) {
-                    if (sb.isNotEmpty() || finishReason != null) {
-                        _messages.update { msgs ->
-                            val updated = msgs.toMutableList()
-                            val current = updated.lastOrNull()
-                            if (current?.role == "assistant" && current.content != sb.toString()) {
-                                updated[updated.lastIndex] = current.copy(content = sb.toString())
-                            }
-                            updated
-                        }
-                    }
-                    // Persist the final assistant message
+                    val text = sb.toString()
+                    if (draftReply(text, toolNames) == null) throw EmptyChatReply()
+                    val finalMsg = assistantMessage.copy(content = text)
                     if (convId != null) {
-                        val finalMsg = _messages.value.lastOrNull()
-                        if (finalMsg != null) {
-                            conversationRepository.saveMessage(convId, finalMsg)
-                            conversationRepository.touchConversation(convId)
-                        }
+                        conversationRepository.saveMessage(convId, finalMsg)
+                        conversationRepository.touchConversation(convId)
                     }
+                    _timeline.update { it.commitReply(assistantIndex, finalMsg) }
                     assistantCommitted = true
-                    if (sb.isNotBlank()) memoryTurn?.finalReplyTimestamp = assistantMessage.timestamp
+                    memoryTurn?.finalReplyTimestamp = assistantMessage.timestamp
                     return null
                 }
+
+                updateReplyDraft(null)
 
                 // Build the OpenAIToolCallMsg list for API context
                 val completedToolCalls = validatedToolCalls.map { it.message }
@@ -683,7 +725,7 @@ class ChatViewModel @Inject constructor(
                 try {
                     withContext(NonCancellable) {
                         if (convId != null) conversationRepository.saveMessage(convId, updatedAssistant)
-                        _messages.update { msgs ->
+                        updateMessages { msgs ->
                             val updated = msgs.toMutableList()
                             updated[updated.lastIndex] = updatedAssistant
                             updated
@@ -748,14 +790,14 @@ class ChatViewModel @Inject constructor(
                         val toolMessage = ChatMessage(
                             role = "tool",
                             content = displayContent,
-                            timestamp = nextMessageTimestamp(_messages.value),
+                            timestamp = nextMessageTimestamp(messages),
                             toolCallId = toolCall.id,
                             toolName = toolCall.name,
                             attachments = screenshotAttachments
                         )
                         withContext(NonCancellable) {
                             if (convId != null) conversationRepository.saveMessage(convId, toolMessage)
-                            _messages.update { it + toolMessage }
+                            updateMessages { it + toolMessage }
                             completedIds.add(toolCall.id)
                         }
                         requiredPermission = rawResult.requiredPermission
@@ -775,11 +817,11 @@ class ChatViewModel @Inject constructor(
                     _activeChatTool.value = null
                     if (assistantCommitted) withContext(NonCancellable) {
                         for (message in interruptedToolMessages(
-                            validatedToolCalls, completedIds, nextMessageTimestamp(_messages.value),
+                            validatedToolCalls, completedIds, nextMessageTimestamp(messages),
                             pausedForPermission = requiredPermission != null
                         )) {
                             if (convId != null) conversationRepository.saveMessage(convId, message)
-                            _messages.update { it + message }
+                            updateMessages { it + message }
                         }
                     }
                 }
@@ -788,9 +830,9 @@ class ChatViewModel @Inject constructor(
                     val notice = ChatMessage(role = "assistant", content = appContext.getString(
                         if (terminalTakeoverStatus == "timed_out") com.alipay.pi.R.string.takeover_timeout
                         else com.alipay.pi.R.string.takeover_unconfirmed
-                    ), timestamp = nextMessageTimestamp(_messages.value))
+                    ), timestamp = nextMessageTimestamp(messages))
                     if (convId != null) conversationRepository.saveMessage(convId, notice)
-                    _messages.update { it + notice }
+                    updateMessages { it + notice }
                     return null
                 }
                 if (repeatedOcrFailure) {
@@ -809,18 +851,20 @@ class ChatViewModel @Inject constructor(
                             ocrLoopGuard?.lastObservationOutcome() == SecondaryOcrOutcome.SCREEN_CHANGED -> com.alipay.pi.R.string.chat_secondary_screen_changed_stop
                             else -> com.alipay.pi.R.string.chat_secondary_ocr_repeated_failure
                         }),
-                        timestamp = nextMessageTimestamp(_messages.value)
+                        timestamp = nextMessageTimestamp(messages)
                     )
                     if (convId != null) {
                         conversationRepository.saveMessage(convId, notice)
                         conversationRepository.touchConversation(convId)
                     }
-                    _messages.update { it + notice }
+                    updateMessages { it + notice }
                     return null
                 }
             } finally {
                 if (!assistantCommitted && _currentConversationId.value == convId) {
-                    _messages.update { discardModelPlaceholder(it, assistantIndex, assistantMessage.timestamp) }
+                    _timeline.update {
+                        it.copy(messages = discardModelPlaceholder(it.messages, assistantIndex, assistantMessage.timestamp), replyDraft = null)
+                    }
                 }
             }
         }
@@ -828,13 +872,13 @@ class ChatViewModel @Inject constructor(
         val notice = ChatMessage(
             role = "assistant",
             content = appContext.getString(com.alipay.pi.R.string.chat_execution_turn_limit),
-            timestamp = nextMessageTimestamp(_messages.value)
+            timestamp = nextMessageTimestamp(messages)
         )
         if (convId != null) {
             conversationRepository.saveMessage(convId, notice)
             conversationRepository.touchConversation(convId)
         }
-        _messages.update { it + notice }
+        updateMessages { it + notice }
         return null
     }
 
@@ -991,6 +1035,8 @@ class ChatViewModel @Inject constructor(
 }
 
 /** Sealed class for stream events */
+private class EmptyChatReply : Exception()
+
 sealed class StreamEvent {
     data class Content(val text: String) : StreamEvent()
     data class ToolCallDelta(val index: Int, val id: String?, val name: String?, val arguments: String?) : StreamEvent()

@@ -1,5 +1,7 @@
 <resources>
     <string name="drawer_new_chat">新對話</string>
+    <string name="drawer_new_chat_task_running">目前對話仍在執行。結束或停止任務後可開啟新對話。</string>
+    <string name="drawer_new_chat_failed">無法開啟新對話，請重試。</string>
     <string name="drawer_recent">最近</string>
     <string name="drawer_conversation_actions">對話操作</string>
     <string name="drawer_delete_chat">刪除對話</string>

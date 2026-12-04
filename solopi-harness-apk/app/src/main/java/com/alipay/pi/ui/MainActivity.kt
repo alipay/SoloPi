@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.view.inputmethod.InputMethodManager
 import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +18,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.alipay.pi.BuildConfig
+import com.alipay.pi.R
 import com.alipay.pi.ui.chat.ChatScreen
 import com.alipay.pi.ui.chat.ChatViewModel
 import com.alipay.pi.ui.chat.ConversationDrawerContent
@@ -43,6 +47,7 @@ import com.alipay.pi.ui.setup.FirstRunSetupScreen
 import com.alipay.pi.ui.setup.FirstRunSetupViewModel
 import com.alipay.pi.ui.setup.FirstRunStage
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -156,6 +161,7 @@ fun SoloPiApp(
     val pendingMessages by pendingChatMessages.pending.collectAsStateWithLifecycle()
     val loadedConversationId by chatViewModel.loadedConversationId.collectAsStateWithLifecycle()
     val isChatLoading by chatViewModel.isLoading.collectAsStateWithLifecycle()
+    var creatingConversation by remember { mutableStateOf(false) }
 
     // Currently active conversation ID
     var currentConversationId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -172,7 +178,8 @@ fun SoloPiApp(
         if (chatViewModel.currentConversationId.value != id) chatViewModel.loadConversation(id)
     }
 
-    LaunchedEffect(pendingMessages, currentConversationId, loadedConversationId, isChatLoading) {
+    LaunchedEffect(pendingMessages, currentConversationId, loadedConversationId, isChatLoading, creatingConversation) {
+        if (creatingConversation) return@LaunchedEffect
         val loadedId = chatViewModel.loadedConversationId.value.takeIf {
             chatViewModel.currentConversationId.value == currentConversationId
         }
@@ -182,9 +189,10 @@ fun SoloPiApp(
         }
     }
 
+    val returnToChat: () -> Unit = { selectedTab = BottomNavTab.CHAT }
     BackHandler(enabled = drawerState.isOpen || selectedTab != BottomNavTab.CHAT) {
         if (drawerState.isOpen) scope.launch { drawerState.close() }
-        else selectedTab = BottomNavTab.CHAT
+        else returnToChat()
     }
 
     val openDrawer: () -> Unit = {
@@ -196,14 +204,26 @@ fun SoloPiApp(
         scope.launch { drawerState.open() }
     }
     val newConversation: () -> Unit = {
-        scope.launch {
-            if (chatViewModel.isLoading.value) return@launch
-            val newId = conversationListViewModel.createConversation()
-            if (chatViewModel.isLoading.value) return@launch
-            selectedTab = BottomNavTab.CHAT
-            currentConversationId = newId
-            chatViewModel.loadConversation(newId)
-            drawerState.close()
+        if (!creatingConversation && !chatViewModel.isLoading.value) {
+            creatingConversation = true
+            scope.launch {
+                try {
+                    val newId = conversationListViewModel.createConversation()
+                    if (!chatViewModel.isLoading.value) {
+                        chatViewModel.startNewConversation(newId)
+                        currentConversationId = newId
+                        selectedTab = BottomNavTab.CHAT
+                        drawerState.close()
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Log.e("MainActivity", "Unable to create conversation", error)
+                    Toast.makeText(context, R.string.drawer_new_chat_failed, Toast.LENGTH_SHORT).show()
+                } finally {
+                    creatingConversation = false
+                }
+            }
         }
     }
 
@@ -218,7 +238,7 @@ fun SoloPiApp(
                     scope.launch { drawerState.close() }
                 },
                 onConversationSelected = { id ->
-                    if (!chatViewModel.isLoading.value) {
+                    if (!creatingConversation && !chatViewModel.isLoading.value) {
                         selectedTab = BottomNavTab.CHAT
                         currentConversationId = id
                         chatViewModel.loadConversation(id)
@@ -226,18 +246,21 @@ fun SoloPiApp(
                     }
                 },
                 onNewConversation = newConversation,
-                canChangeConversation = !isChatLoading,
+                canChangeConversation = !isChatLoading && !creatingConversation,
+                taskRunning = isChatLoading,
                 viewModel = conversationListViewModel
             )
         }
     ) {
         when (selectedTab) {
             BottomNavTab.CHAT -> {
-                ChatScreen(
-                    conversationId = currentConversationId,
-                    onOpenDrawer = openDrawer,
-                    viewModel = chatViewModel
-                )
+                key(currentConversationId) {
+                    ChatScreen(
+                        conversationId = currentConversationId,
+                        onOpenDrawer = openDrawer,
+                        viewModel = chatViewModel
+                    )
+                }
             }
             BottomNavTab.RECORD -> {
                 recordStateHolder.SaveableStateProvider("record") {
@@ -263,7 +286,7 @@ fun SoloPiApp(
                 )
             }
             BottomNavTab.SETTINGS -> {
-                SettingsTab(onOpenDrawer = openDrawer)
+                SettingsTab(onBack = returnToChat)
             }
         }
     }

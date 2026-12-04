@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import java.security.MessageDigest
 
 internal data class OcrWindowObservation(
     val signature: String,
@@ -12,6 +13,7 @@ internal data class OcrWindowObservation(
     val topApplicationBounds: Rect,
     val protectedBounds: List<Rect>,
     val imeBounds: List<Rect>,
+    val nodeFingerprint: List<Byte>,
 )
 internal data class OcrWindowInspection(val observation: OcrWindowObservation?, val reason: String?)
 
@@ -31,28 +33,36 @@ internal fun inspectOcrWindows(displayId: Int): OcrWindowInspection {
     val windowSignature = StringBuilder()
     val protected = mutableListOf<Rect>()
     val imeBounds = mutableListOf<Rect>()
+    val fingerprint = OcrNodeFingerprint()
     var visited = 0
     var topApplicationBounds: Rect? = null
     var failure: String? = null
-    fun collect(node: AccessibilityNodeInfo, depth: Int): Boolean {
+    fun collect(node: AccessibilityNodeInfo, depth: Int, privateAncestor: Boolean = false): Boolean {
         if (++visited > 1_500 || depth > 40) {
             failure = "node_limit"
             return false
         }
-        if (node.isPassword) {
-            val bounds = Rect().also { node.getBoundsInScreen(it) }
+        val bounds = Rect().also { node.getBoundsInScreen(it) }
+        val password = node.isPassword
+        val private = privateAncestor || password
+        if (password) {
             if (bounds.isEmpty) {
                 failure = "password_bounds_empty"
                 return false
             }
             protected.add(bounds)
         }
-        for (i in 0 until node.childCount) {
+        val childCount = node.childCount
+        fingerprint.record(depth.toString(), childCount.toString(), bounds.toShortString(), node.className,
+            node.viewIdResourceName, node.isVisibleToUser.toString(), node.isClickable.toString(),
+            node.isEnabled.toString(), node.isScrollable.toString(), password.toString(),
+            if (private) null else node.text, if (private) null else node.contentDescription)
+        for (i in 0 until childCount) {
             val child = node.getChild(i) ?: run {
                 failure = "child_unavailable"
                 return false
             }
-            val valid = try { collect(child, depth + 1) } finally { @Suppress("DEPRECATION") child.recycle() }
+            val valid = try { collect(child, depth + 1, private) } finally { @Suppress("DEPRECATION") child.recycle() }
             if (!valid) return false
         }
         return true
@@ -74,12 +84,25 @@ internal fun inspectOcrWindows(displayId: Int): OcrWindowInspection {
                 ?: return unavailable("application_package_unavailable")
             windowSignature.append(packageName).append('\n')
             if (!collect(root, 0)) return unavailable(failure ?: "node_unavailable")
-            val tree = UiTreeExtractor().extractRoot(root)
-            if (tree.contains("[UI tree truncated]")) return unavailable("ui_tree_truncated")
-            signature.append(tree)
+            signature.append(UiTreeExtractor().extractRoot(root))
             topApplicationBounds = bounds
         } finally { @Suppress("DEPRECATION") root.recycle() }
     }
     val topBounds = topApplicationBounds ?: return unavailable("no_application_window")
-    return OcrWindowInspection(OcrWindowObservation(signature.toString(), windowSignature.toString(), topBounds, protected, imeBounds), null)
+    return OcrWindowInspection(OcrWindowObservation(signature.toString(), windowSignature.toString(), topBounds, protected, imeBounds,
+        fingerprint.finish()), null)
+}
+
+internal class OcrNodeFingerprint {
+    private val digest = MessageDigest.getInstance("SHA-256")
+
+    fun record(vararg fields: CharSequence?) {
+        for (field in fields) {
+            val bytes = field?.toString()?.toByteArray(Charsets.UTF_8)
+            digest.update("${bytes?.size ?: -1}:".toByteArray(Charsets.UTF_8))
+            if (bytes != null) digest.update(bytes)
+        }
+    }
+
+    fun finish(): List<Byte> = digest.digest().toList()
 }
